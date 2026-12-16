@@ -17,6 +17,7 @@ import time
 from typing import Callable, Optional
 
 from .scoring import PENALTY_PER_WRONG_MIN, derive
+from .store import is_throttle
 
 
 def _problem_cell(entries: dict, contest_start: int) -> Optional[dict]:
@@ -61,16 +62,22 @@ class BoardCache:
     """Per-process cache. Single-flight: concurrent requests during a refresh wait for ONE database read, not N."""
 
     def __init__(self, store, contest_id: str, ttl_s: float = 5.0, clock: Callable[[], float] = time.time,
-                 now: Optional[Callable[[], float]] = None):
+                 now: Optional[Callable[[], float]] = None, retry_s: float = 2.0, max_stale_s: float = 60.0):
         """clock drives the TTL; now (default: clock) is the contest time shown in the `frozen` banner. They differ only in dev, where contest time is simulated."""
         self.store, self.cid, self.ttl_s, self.clock = store, contest_id, ttl_s, clock
         self.now = now or clock
         self._entries, self._lock = {}, threading.Lock()
         self.refreshes, self.rcu = 0, 0.0
+        # When DynamoDB refuses the refresh for lack of throughput: keep serving the last good board (at most max_stale_s old) and do not try again
+        # for retry_s. Without this every viewer's next poll repeats the whole refresh, which spends the read budget the judge also needs.
+        self.retry_s, self.max_stale_s = retry_s, max_stale_s
+        self._failed = {}                                   # view -> (retry not before, the throttle error)
+        self.stale_served, self.refresh_throttled = 0, 0
 
     def invalidate(self) -> None:
         with self._lock:
-            self._entries.clear()
+            self._entries.clear()                           # also forgets stale boards: after an unfreeze nobody may be served the frozen one
+            self._failed.clear()
 
     def get(self, view: str = "public", *, admin: bool = False) -> dict:
         if view not in ("public", "full"):
@@ -81,11 +88,28 @@ class BoardCache:
             e = self._entries.get(view)
             now = self.clock()
             if e is None or now - e[0] >= self.ttl_s:
-                contest = self.store.get_contest(self.cid)
-                parts, r1 = self.store.list_participants(self.cid)
-                rows, r2 = self.store.all_user_rows(self.cid)
+                f = self._failed.get(view)
+                if f and now < f[0]:                                              # refused a moment ago: no database call at all
+                    return self._stale_or_raise(view, e, now, f[1])
+                try:
+                    contest = self.store.get_contest(self.cid)
+                    parts, r1 = self.store.list_participants(self.cid)
+                    rows, r2 = self.store.all_user_rows(self.cid)
+                except Exception as err:
+                    if not is_throttle(err):
+                        raise
+                    self.refresh_throttled += 1
+                    self._failed[view] = (now + self.retry_s, err)
+                    return self._stale_or_raise(view, e, now, err)
+                self._failed.pop(view, None)
                 self.refreshes += 1
                 self.rcu += r1 + r2
                 e = (now, build_board(contest, parts, rows, now=self.now(), public=(view == "public")))
                 self._entries[view] = e
             return e[1]
+
+    def _stale_or_raise(self, view, e, now, err):
+        if e is not None and now - e[0] <= self.max_stale_s:
+            self.stale_served += 1
+            return e[1]
+        raise err
