@@ -58,3 +58,36 @@ class ContainerJudge:
     def close(self):
         if self._w:
             self._w.close(); self._w = None
+
+
+class LambdaJudge:
+    """Invokes the judge Lambda synchronously (the dispatcher's backend on AWS). Same contract as ContainerJudge: returns a verdict dict, raises
+    JudgeInvocationError when the INFRASTRUCTURE failed (throttled, timed out, environment crashed or tainted -> exit 86, unreadable answer).
+    botocore's own retries are OFF (max_attempts=1): a blind retry could judge twice; the queue's redelivery and the state machine handle retries.
+    `client` is injectable so tests can stand in for Lambda; nothing here is run against real Lambda yet."""
+
+    def __init__(self, function_name: str, client=None, read_timeout_s: int = 45):
+        self.function_name = function_name
+        if client is None:
+            import boto3
+            from botocore.config import Config
+            client = boto3.client("lambda", config=Config(read_timeout=read_timeout_s, connect_timeout=5, retries={"max_attempts": 1, "mode": "standard"}))
+        self.client = client
+
+    def judge(self, event: dict) -> dict:
+        from . import wire
+        payload = wire.serialize_request(event)
+        try:
+            r = self.client.invoke(FunctionName=self.function_name, InvocationType="RequestResponse", Payload=payload)
+            raw = r["Payload"].read()
+        except Exception as e:                                      # throttling, timeout, network, permission: never a verdict
+            raise JudgeInvocationError(f"invoke failed: {type(e).__name__}: {e}")
+        if r.get("FunctionError"):                                  # handler raised, timed out, or the environment died (exit 86 shows up here)
+            raise JudgeInvocationError(f"judge function error ({r['FunctionError']}): {raw[:300].decode('utf-8', 'replace')}")
+        try:
+            verdict = __import__("json").loads(raw)
+        except ValueError:
+            raise JudgeInvocationError("judge returned something that is not JSON")
+        if not isinstance(verdict, dict) or verdict.get("tainted") or "verdict" not in verdict:
+            raise JudgeInvocationError("judge result missing or tainted")
+        return verdict

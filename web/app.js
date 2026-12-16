@@ -81,15 +81,16 @@ function authForm(kind, onDone) {
   const isReg = kind === "register";
   const user = h("input", { type: "text", id: `${isReg ? "reg" : "login"}-user`, name: "username", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, maxlength: 20 });
   const pass = h("input", { type: "password", id: `${isReg ? "reg" : "login"}-pass`, name: "password", autocomplete: isReg ? "new-password" : "current-password", required: true, maxlength: 128 });
+  const invite = isReg && state.contest.invite_required ? h("input", { type: "text", id: "reg-invite", name: "invite", autocomplete: "off", autocapitalize: "none", spellcheck: "false", required: true, maxlength: 200 }) : null;
   const errBox = h("div", { role: "alert", "data-testid": `${kind}-error` });
   const btn = h("button", { type: "submit", class: "primary", id: `${isReg ? "reg" : "login"}-submit` }, isReg ? "Create account" : "Sign in");
   const form = h("form", { class: "panel", "data-testid": `${kind}-form`, novalidate: true, onsubmit: async (e) => {
     e.preventDefault(); errBox.replaceChildren(); btn.disabled = true;
-    const r = await api("POST", isReg ? "/api/register" : "/api/login", { username: user.value, password: pass.value });
+    const r = await api("POST", isReg ? "/api/register" : "/api/login", { username: user.value, password: pass.value, ...(invite ? { invite: invite.value } : {}) });
     btn.disabled = false;
     if (!r.ok) { errBox.replaceChildren(h("div", { class: "msg error" }, (r.data && r.data.message) || "Could not do that. Try again.")); return; }
     try { localStorage.setItem("verdict-last-user", user.value.trim().toLowerCase()); } catch (_) { /* private mode */ }
-    pass.value = ""; state.pending = null; state.attempt = null; state.lastSubmission = null;
+    pass.value = ""; if (invite) invite.value = ""; state.pending = null; state.attempt = null; state.lastSubmission = null;
     onDone();
   } },
     h("h2", {}, isReg ? "Create account" : "Sign in"),
@@ -97,6 +98,7 @@ function authForm(kind, onDone) {
     isReg ? h("div", { class: "hint" }, "3 to 20 characters: lowercase letters, digits, underscore.") : "",
     h("label", { for: pass.id }, "Password"), pass,
     isReg ? h("div", { class: "hint" }, "At least 8 characters. Use something you do not use anywhere else.") : "",
+    invite ? [h("label", { for: "reg-invite" }, "Invite code"), invite, h("div", { class: "hint" }, "This contest is invite-only. The organizer gives you the code.")] : "",
     errBox, h("div", { class: "row" }, btn));
   return form;
 }

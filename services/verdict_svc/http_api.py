@@ -7,6 +7,8 @@ Cache rules (the part that is easy to get wrong):
   EVERYTHING ELSE (sessions, personal verdicts, organizer data, every POST) is `Cache-Control: private, no-store` + `Vary: Cookie`, so a CDN
     or proxy must not store it or hand it to someone else.
 Access rules: no cookie = 401; wrong role = 403; someone else's submission = 404 (indistinguishable from a missing one)."""
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -47,7 +49,9 @@ def err(status, code, message, headers=None, **extra):
 class App:
     def __init__(self, store, queue, cache, sessions: Sessions, *, contest_id: str, clock: Callable[[], float], statements_dir: str,
                  web_dir: str, dev: bool = False, secure_cookie: bool = True, on_dev_clock: Optional[Callable[[float], None]] = None,
-                 config_ttl_s: float = 5.0, reject_ttl_s: float = 2.0):
+                 config_ttl_s: float = 5.0, reject_ttl_s: float = 2.0, invite_sha256: Optional[str] = None):
+        self.invite_sha256 = invite_sha256 and invite_sha256.lower()     # short invite-only demo: sign-up needs the code (only its hash is configured)
+        self._invite_fails = []
         self.store, self.queue, self.cache, self.sessions = store, queue, cache, sessions
         self.cid, self.clock, self.statements_dir, self.web_dir = contest_id, clock, statements_dir, web_dir
         self.dev, self.secure_cookie, self.on_dev_clock = dev, secure_cookie, on_dev_clock
@@ -153,7 +157,7 @@ class App:
         if (m, p) == ("GET", "/api/contest"):
             c = self._contest()
             return 200, {"Cache-Control": PUBLIC_CC}, {"id": c["id"], "name": c["name"], "start": c["start"], "end": c["end"],
-                                                      "freeze_min": c["freeze_min"], "min_interval_s": int(c.get("min_interval_s") or 0), "demo": bool(self.dev), "problems": [{"label": x["label"], "title": x.get("title", x["label"])} for x in c["problems"]]}
+                                                      "freeze_min": c["freeze_min"], "min_interval_s": int(c.get("min_interval_s") or 0), "invite_required": bool(self.invite_sha256), "demo": bool(self.dev), "problems": [{"label": x["label"], "title": x.get("title", x["label"])} for x in c["problems"]]}
         if m == "GET" and p.startswith("/api/problems/"):
             c, label = self._contest(), p.rsplit("/", 1)[1]
             prob = next((x for x in c["problems"] if x["label"] == label), None)
@@ -174,6 +178,7 @@ class App:
         # ---- accounts and session ------------------------------------------------------------------------------------
         if (m, p) == ("POST", "/api/register"):
             d = self._json(h, body)
+            self._check_invite(d.get("invite"))
             user, pw = d.get("username"), d.get("password")
             user = user.strip().lower() if isinstance(user, str) else user
             problem = check_username(user) or check_password(pw, user if isinstance(user, str) else "")
@@ -307,6 +312,20 @@ class App:
             self.cache.invalidate()
             return 200, {}, {"ok": True, "already": False, "unfrozen_at": int(self.clock())}
         raise err(404, "not_found", "Not found.")
+
+    def _check_invite(self, code) -> None:
+        """Invite gate for sign-up (login is never gated: only people who got in can have an account). The code is compared by its SHA-256 in constant
+        time. Wrong guesses are counted per process (per warm Lambda environment); this is a speed bump, the real protection is a long random code."""
+        if not self.invite_sha256:
+            return
+        now = self._clk()
+        self._invite_fails = [t for t in self._invite_fails if now - t < 300]
+        if len(self._invite_fails) >= 10:
+            raise err(429, "invite_locked", "Too many wrong invite codes. Try again in a few minutes.", headers={"Retry-After": "300"}, retry_after_s=300)
+        ok = isinstance(code, str) and 0 < len(code) <= 200 and hmac.compare_digest(hashlib.sha256(code.strip().encode()).hexdigest(), self.invite_sha256)
+        if not ok:
+            self._invite_fails.append(now)
+            raise err(403, "invite_required", "Sign-up needs the invite code from the organizer.")
 
     @staticmethod
     def _too_soon(wait_s):

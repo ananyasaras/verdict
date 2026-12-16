@@ -135,7 +135,7 @@ class Stack:
     def __init__(self, ddb_url, sqs_url, *, host="127.0.0.1", port=0, judge="container", dev=True, ttl_s=5.0, contest_id="demo", workers=1, config_ttl_s=0.0, reject_ttl_s=0.0, fake_delay=0.0, advancing_clock=False,
                  users=None, contest_config=None, ddb_max_attempts=None, judge_overhead_s=0.0,
                  visibility_s=30, lease_s=60, max_receives=5, worker_ddb_attempts=None,
-                 table=None, demo=True, contest_hours=168.0, session_cache_s=0.0, sweep_s=0.0):
+                 table=None, demo=True, contest_hours=168.0, session_cache_s=0.0, sweep_s=0.0, invite_sha256=None):
         if not _is_loopback(host):
             raise SystemExit("refusing to bind the local dev stack (test identities, no passwords) to a non-loopback address")
         self.tmp = tempfile.TemporaryDirectory(prefix="verdict-dev-")
@@ -177,7 +177,7 @@ class Stack:
         self.cache = BoardCache(self.store, contest_id, ttl_s=ttl_s, clock=time.monotonic, now=self.clock)   # TTL in real time, banner in contest time
         self.app = App(self.store, self.queue, self.cache, Sessions(self.store, cache_s=session_cache_s), contest_id=contest_id, clock=self.clock,
                        statements_dir=os.path.join(REPO, "examples", "statements"), web_dir=os.path.join(REPO, "web"), dev=dev and demo,
-                       secure_cookie=False, on_dev_clock=(self.clock.set if demo else None), config_ttl_s=config_ttl_s, reject_ttl_s=reject_ttl_s)
+                       secure_cookie=False, on_dev_clock=(self.clock.set if demo else None), config_ttl_s=config_ttl_s, reject_ttl_s=reject_ttl_s, invite_sha256=invite_sha256)
         _Handler.app = self.app
         self.httpd = ThreadingHTTPServer((host, port), _Handler)
         self.httpd.daemon_threads = True
