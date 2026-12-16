@@ -13,7 +13,8 @@ Last researched: 2026-12-16. Limits come from AWS pages (search-result summaries
 | SQS (+DLQ) | M3 | thousands of requests | 1M requests per month, always free | https://aws.amazon.com/sqs/pricing/ | Verified |
 | CloudWatch Logs | M2+ | KBs, 7-day retention | 5 GB combined (ingest, storage, Insights scans) | https://aws.amazon.com/cloudwatch/pricing/ | Verified |
 | CloudFront | M4/M5 | small | 1 TB transfer per month, always free, pay-as-you-go. Request allowance not confirmed. | https://aws.amazon.com/cloudfront/pricing/ | Partial. Do not use flat-rate plans. |
-| VPC, private subnets, no NAT/endpoints | M2 | none | Lambda VPC attachment charge: **unverified**. The docs I could read are silent. | https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html | **Blocked until resolved** |
+| VPC, isolated subnets, no NAT/endpoints/public IPv4 | M2 | 1 VPC, 2 subnets, 1 SG | **Still unverified (2nd attempt 2026-12-16).** The Lambda FAQ, VPC pricing page and Lambda networking docs have no sentence saying VPC attachment is free. VPC pricing page lists as billed: NAT gateway-hours, public IPv4, interface endpoints. Gateway endpoints are free. It lists no charge for VPC/subnets/SGs, but does not say free. An unverified *summary* of the Lambda pricing page claims VPC use with Event functions "will incur additional charges" (probably data transfer, not checked verbatim). | https://aws.amazon.com/vpc/pricing/ , https://aws.amazon.com/lambda/pricing/ | **ASK USER before creating** |
+| Lambda layer (C++ toolchain) | M2 | 34.5 MB zip, 97 MB unzipped | Lambda code storage allowance not yet verified; 50 MB direct-upload limit and 250 MB unzipped limit are respected | https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html | Verify storage free allowance |
 | Lambda function URLs | M3 | small | no separate charge (to verify) | TODO | Pending |
 | API Gateway, ECR, Cognito | - | none | - | - | **Not planned. Ask first.** |
 

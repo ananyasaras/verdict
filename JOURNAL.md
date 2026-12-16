@@ -33,3 +33,10 @@ Accepted behaviour: kill_parent cannot be prevented (SIGKILL, same uid): the att
 MLE is detected heuristically (MemoryError/bad_alloc text, or RSS >= 90% of cap). A program that handles MemoryError and prints the right answer still gets MLE.
 NOT proven: any of this on Lambda (M2). Local container != Lambda kernel/Firecracker. Verdict latency not measured yet.
 Month-to-date cost: not checked this milestone (no AWS resources exist; AWS not touched in M1).
+
+## 2026-12-16 — M2 start: feasibility checks (no AWS resources created)
+- C++ on Lambda: a trimmed g++ toolchain built from the AL2023 Lambda base image is **34.5 MB zipped, 97 MB unzipped** (`scripts/build_cpp_layer.sh`).
+  Smoke test (local Docker, clean AL2023 Lambda image, layer mounted read-only at /opt): compiled and ran a C++17 program. NOT yet tested on real Lambda.
+  Needed: --sysroot=/opt, -B/opt/usr/bin, -fno-use-linker-plugin, LD_LIBRARY_PATH=/opt/usr/lib64 for the compiler only, `lib64 -> usr/lib64` symlink.
+  Mistakes on the way: extra packages not in the base image (glibc-headers-x86, jansson, libmpc), an over-broad exclude pattern that removed strings.h, `ld` symlink into /etc/alternatives, a heredoc delimiter collision in my own script. ECR is NOT needed.
+- VPC attachment cost: still unverified from official pages (see COSTS.md). Asked the user.
