@@ -56,7 +56,7 @@ function renderShell() {
   }
   const who = $("#who"); who.replaceChildren();
   if (state.me) {
-    who.append(h("span", { "data-testid": "who" }, `${state.me.name} (${state.me.role}) `), h("button", { id: "logout", onclick: logout }, "Sign out"));
+    who.append(h("span", { "data-testid": "who" }, state.me.name, h("span", { class: "who-role" }, ` (${state.me.role})`)), h("button", { id: "logout", onclick: logout }, "Sign out"));
   } else {
     who.append(h("button", { id: "to-login", onclick: () => go("login") }, "Sign in"));
   }
@@ -83,35 +83,42 @@ function authForm(kind, onDone) {
   const pass = h("input", { type: "password", id: `${isReg ? "reg" : "login"}-pass`, name: "password", autocomplete: isReg ? "new-password" : "current-password", required: true, maxlength: 128 });
   const errBox = h("div", { role: "alert", "data-testid": `${kind}-error` });
   const btn = h("button", { type: "submit", class: "primary", id: `${isReg ? "reg" : "login"}-submit` }, isReg ? "Create account" : "Sign in");
-  const form = h("form", { class: "card", "data-testid": `${kind}-form`, novalidate: true, onsubmit: async (e) => {
+  const form = h("form", { class: "panel", "data-testid": `${kind}-form`, novalidate: true, onsubmit: async (e) => {
     e.preventDefault(); errBox.replaceChildren(); btn.disabled = true;
     const r = await api("POST", isReg ? "/api/register" : "/api/login", { username: user.value, password: pass.value });
     btn.disabled = false;
     if (!r.ok) { errBox.replaceChildren(h("div", { class: "msg error" }, (r.data && r.data.message) || "Could not do that. Try again.")); return; }
+    try { localStorage.setItem("verdict-last-user", user.value.trim().toLowerCase()); } catch (_) { /* private mode */ }
     pass.value = ""; state.pending = null; state.attempt = null; state.lastSubmission = null;
     onDone();
   } },
     h("h2", {}, isReg ? "Create account" : "Sign in"),
     h("label", { for: user.id }, "Username"), user,
-    isReg ? h("div", { class: "muted" }, "3 to 20 characters: lowercase letters, digits, underscore.") : "",
+    isReg ? h("div", { class: "hint" }, "3 to 20 characters: lowercase letters, digits, underscore.") : "",
     h("label", { for: pass.id }, "Password"), pass,
-    isReg ? h("div", { class: "muted" }, "At least 8 characters. Use something you do not use anywhere else.") : "",
+    isReg ? h("div", { class: "hint" }, "At least 8 characters. Use something you do not use anywhere else.") : "",
     errBox, h("div", { class: "row" }, btn));
   return form;
 }
 
 async function viewLogin(main) {
-  main.append(h("h1", { class: "hero" }, state.contest.name),
-              h("p", {}, "Sign in, or create an account, to take part. Your submissions and your standing are kept, so you can come back later. The leaderboard is public."),
-              h("div", { class: "auth" }, authForm("login", boot), authForm("register", boot)));
+  const wrap = h("div", { class: "auth-wrap" });
+  const login = authForm("login", boot), reg = authForm("register", boot);
+  let last = ""; try { last = localStorage.getItem("verdict-last-user") || ""; } catch (_) { /* none */ }
+  login.querySelector("input[name=username]").value = last;                // a returning contestant only types the password
+  wrap.append(h("h1", {}, "Verdict"),
+              h("p", { class: "lead" }, `${state.contest.name}. Sign in to pick up where you left off: your submissions and standing are kept. New here? Create an account on the right. The leaderboard is public.`),
+              h("div", { class: "auth" }, login, reg));
+  main.append(wrap);
+  (last ? login.querySelector("input[type=password]") : login.querySelector("input[name=username]")).focus();
   if (!state.contest.demo) return;                                  // identities exist only when the server was started in DEMO/TEST mode
   const r = await api("GET", "/api/dev/identities");
   if (!r.ok) return;
   state.demo = true;
-  const box = h("div", { class: "card", "data-testid": "demo-identities" }, h("h2", {}, "Demo / test identities"),
+  const box = h("div", { class: "panel mt", "data-testid": "demo-identities" }, h("h2", {}, "Demo / test identities"),
     h("p", { class: "msg warn" }, "DEMO MODE. No passwords here and nothing is real: pick who you want to be. A normal server does not offer this."));
   for (const i of r.data.identities) box.append(h("button", { class: "ident", "data-user": i.user, onclick: () => demoLogin(i.user) }, `${i.name} · ${i.role}`));
-  main.append(box);
+  wrap.append(box);
 }
 async function demoLogin(user) {
   const r = await api("POST", "/api/dev/login", { user });
@@ -121,38 +128,66 @@ async function demoLogin(user) {
 async function viewEnter(main) {
   if (!state.me) return go("login");
   const err = h("div", { role: "alert" });
-  main.append(h("h2", {}, `Welcome, ${state.me.name}`),
-    h("div", { class: "card" }, h("p", {}, `You are signed in. To submit solutions, enter ${state.contest.name}. You can read the leaderboard without entering.`),
+  main.append(h("div", { class: "auth-wrap narrow" }, h("h1", {}, `Welcome, ${state.me.name}`),
+    h("div", { class: "panel mt" }, h("p", { class: "flush" }, `You are signed in. To submit solutions, enter ${state.contest.name}. You can read the leaderboard without entering.`),
       err, h("div", { class: "row" }, h("button", { id: "enter", class: "primary", onclick: async () => {
         const r = await api("POST", "/api/enter", {});
         if (!r.ok) { err.replaceChildren(h("div", { class: "msg error" }, (r.data && r.data.message) || "Could not enter. Try again.")); return; }
         await boot();
-      } }, "Enter contest"))));
+      } }, "Enter contest")))));
 }
 
 // ---------------------------------------------------------------------------------------------------- problem + submit
+// The statement file is plain text with "## Example" and "## Limits" sections; anything else is shown as paragraphs.
+function parseStatement(text) {
+  const out = { intro: [], examples: [], limits: [] }; let sec = "intro", cur = null, para = [];
+  const flush = () => { if (para.length) out.intro.push(para.join(" ")); para = []; };
+  for (const raw of String(text).split("\n")) {
+    const line = raw.trimEnd(), m = line.match(/^##\s+(.*)$/);
+    if (m) { flush(); const t = m[1].toLowerCase(); sec = t.startsWith("example") ? "example" : t.startsWith("limit") ? "limits" : "intro"; if (sec === "example") { cur = { input: [], output: [], mode: null }; out.examples.push(cur); } continue; }
+    if (!line.trim()) { if (sec === "intro") flush(); continue; }
+    if (sec === "intro") para.push(line.trim());
+    else if (sec === "limits") out.limits.push(line.trim());
+    else { const io = line.match(/^(input|output):\s*(.*)$/i); if (io) { cur.mode = io[1].toLowerCase(); cur[cur.mode].push(io[2]); } else if (cur.mode) cur[cur.mode].push(line); }
+  }
+  flush(); return out;
+}
+function statementView(text) {
+  const st = parseStatement(text), box = h("div", { class: "statement", "data-testid": "statement" });
+  for (const para of st.intro) box.append(h("p", {}, para));
+  st.examples.forEach((e, i) => box.append(h("h3", {}, st.examples.length > 1 ? `Example ${i + 1}` : "Example"),
+    h("div", { class: "sample" }, h("b", {}, "input"), h("span", {}, e.input.join("\n")), h("b", {}, "output"), h("span", {}, e.output.join("\n")))));
+  if (st.limits.length) box.append(h("h3", {}, "Limits"), h("ul", { class: "limits" }, st.limits.map((l) => h("li", {}, l))));
+  return box;
+}
+
 async function viewProblem(main) {
   if (!state.me) return go("login");
   if (state.me.entered === false) return go("enter");
   const label = state.contest.problems[0].label;
   const r = await api("GET", `/api/problems/${encodeURIComponent(label)}`);
   const limit = r.ok ? r.data.source_limit_bytes : 65536;
-  main.append(h("h2", {}, `Problem ${label}: ${r.ok ? r.data.title : ""}`),
-              h("div", { class: "card" }, h("pre", { class: "statement", "data-testid": "statement" }, r.ok ? r.data.statement : "Could not load the statement.")));
+  const readPane = h("section", { class: "pane", id: "read-pane", "aria-label": "Problem" },
+    h("div", { class: "pane-head" }, h("span", { class: "tag" }, label), h("h2", {}, r.ok ? r.data.title : "")),
+    r.ok ? statementView(r.data.statement) : h("div", { class: "statement", "data-testid": "statement" }, "Could not load the statement."));
 
   const draft = loadDraft();
   const lang = h("select", { id: "lang", "aria-label": "Language" }, h("option", { value: "python" }, "Python 3"), h("option", { value: "cpp" }, "C++17"));
-  const src = h("textarea", { id: "source", spellcheck: "false", "aria-label": "Your code", placeholder: "Paste your solution here" });
+  const src = h("textarea", { id: "source", spellcheck: "false", "aria-label": "Your code", placeholder: "Paste or write your solution here" });
   lang.value = draft.lang; src.value = draft.source;
   const count = h("span", { id: "count", class: "count", "data-testid": "count" });
+  const cool = h("span", { class: "cool", id: "cooldown", role: "status", "data-testid": "cooldown" });
   const note = h("div", { id: "form-msg", role: "status" });          // live byte-count warning (rewritten on every keystroke)
   const srv = h("div", { id: "server-msg", role: "alert" });          // what the SERVER said about the last submit (kept until the next edit or submit)
   const btn = h("button", { id: "submit", class: "primary", onclick: submit }, "Submit");
   const bytes = () => new TextEncoder().encode(src.value).length;
-  const result = h("div", { id: "result", "aria-live": "polite" });
+  const result = h("div", { id: "result", class: "result", "aria-live": "polite" });
+  const startCooldown = (s) => { state.cooldownUntil = Date.now() + s * 1000; tickCool(); };
+  function tickCool() { const left = Math.ceil(((state.cooldownUntil || 0) - Date.now()) / 1000); cool.textContent = left > 0 ? `Next submission in ${left} s` : ""; }
+  const iv = setInterval(() => { if (!cool.isConnected) clearInterval(iv); else tickCool(); }, 500);
   function update() {
     const n = bytes(), over = n > limit;
-    count.textContent = `${kb(n)} KB of ${kb(limit)} KB`;
+    count.textContent = `${kb(n)} / ${kb(limit)} KB`;
     count.classList.toggle("over", over);
     btn.disabled = over || n === 0;
     note.replaceChildren(over ? h("div", { class: "msg error", "data-testid": "too-large" }, `Your code is ${kb(n)} KB; the limit is ${kb(limit)} KB. Shorten it to submit.`) : "");
@@ -168,10 +203,18 @@ async function viewProblem(main) {
   }
   const onEdit = () => { saveDraft({ lang: lang.value, source: src.value }); srv.replaceChildren(); update(); };
   src.addEventListener("input", onEdit); lang.addEventListener("change", onEdit);
-  main.append(h("div", { class: "card" }, h("div", { class: "row" }, lang, count), src, note, srv, h("div", { class: "row" }, btn), result));
+  src.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !btn.disabled) { e.preventDefault(); submit(); } });
+  const codePane = h("section", { class: "pane editor-pane", id: "code-pane", "aria-label": "Solution" },
+    h("div", { class: "toolbar" }, lang, count, cool, h("span", { class: "spacer" }), h("span", { class: "muted small kbdhint" }, h("kbd", {}, "Ctrl"), " + ", h("kbd", {}, "Enter")), btn),
+    src, note, srv, result);
+  const ws = h("div", { class: "ws", "data-view": state.view || "read" }, 
+    h("div", { class: "tabs-m", role: "group", "aria-label": "Switch between problem and code" },
+      ["read", "code"].map((v) => h("button", { "data-view": v, "aria-pressed": String((state.view || "read") === v), onclick: () => { state.view = v; ws.dataset.view = v; ws.querySelectorAll(".tabs-m button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v))); if (v === "code") src.focus(); } }, v === "read" ? "Problem" : "Code"))),
+    readPane, codePane);
+  main.append(ws);
   const paint = () => { showResult(result, state.attempt, state.lastSubmission && state.lastSubmission.id === (state.attempt || {}).id ? state.lastSubmission : null); syncChanged(); };
   const resume = () => { if (state.attempt) { paint(); if (!state.lastSubmission || state.lastSubmission.status !== "DONE" || state.lastSubmission.id !== state.attempt.id) poll(result, state.attempt, syncChanged); } };
-  update(); resume();
+  update(); resume(); tickCool();
 
   async function submit() {
     btn.disabled = true; srv.replaceChildren();
@@ -180,11 +223,13 @@ async function viewProblem(main) {
     if (!state.pending || state.pending.lang !== snap.lang || state.pending.source !== snap.source) state.pending = { id: crypto.randomUUID(), ...snap };
     const r = await api("POST", "/api/submissions", { label, lang: snap.lang, source: snap.source, client_id: state.pending.id });
     if (!r.ok) {
+      if (r.data && r.data.error === "too_soon" && r.data.retry_after_s) startCooldown(r.data.retry_after_s);
       srv.replaceChildren(h("div", { class: "msg error", "data-testid": "form-error" }, (r.data && r.data.message) || "Could not submit. Try again."));
       update(); return;
     }
-    state.attempt = { id: r.data.id, lang: snap.lang, source: snap.source };   // the editor is NOT touched: the code stays where it is
+    state.attempt = { id: r.data.id, lang: snap.lang, source: snap.source };   // the editor is NOT touched: the code and the cursor stay where they are
     state.lastSubmission = null; state.pending = null;
+    if (state.contest.min_interval_s) startCooldown(state.contest.min_interval_s);
     update(); paint();
     poll(result, state.attempt, syncChanged);
   }
@@ -211,32 +256,32 @@ function poll(result, attempt, after) {
 function showResult(result, attempt, s) {
   if (!attempt) { result.replaceChildren(); return; }
   const when = s && s.submitted_at ? ` · submitted ${clockS(s.submitted_at)}` : "";
-  const head = h("div", { class: "attempt-head", "data-testid": "attempt-head" }, `Attempt ${short(attempt.id)} · ${LANG_NAME[attempt.lang] || attempt.lang}${when} `,
+  const head = h("div", { class: "attempt-head", "data-testid": "attempt-head" }, `Attempt ${short(attempt.id)} · ${LANG_NAME[attempt.lang] || attempt.lang}${when}`,
     h("button", { class: "linklike", "data-testid": "view-attempt", onclick: () => go("code", attempt.id) }, "View code"));
   const slot = h("div", { "data-slot": "changed" });
-  if (!s || s.status !== "DONE") { result.replaceChildren(h("div", { class: "card" }, head, h("div", { class: "msg info", "data-testid": "pending" }, "Submitted. Judging…"), slot)); return; }
-  const kids = [head, h("div", { class: `verdict ${s.verdict}`, "data-testid": "verdict" }, s.verdict), h("div", {}, VERDICT_TEXT[s.verdict] || s.verdict)];
-  if (s.verdict !== "IE") kids.push(h("div", { class: "muted" }, `${s.time_ms} ms · ${kb(s.mem_kb)} MB`));
+  if (!s || s.status !== "DONE") { result.replaceChildren(h("div", { "data-testid": "pending-box" }, head, h("div", { class: "judging", "data-testid": "pending" }, "Judging…"), slot)); return; }
+  const kids = [head, h("div", { class: "verdict-line" }, h("span", { class: `verdict big ${s.verdict}`, "data-testid": "verdict" }, s.verdict), h("span", {}, VERDICT_TEXT[s.verdict] || s.verdict))];
+  if (s.verdict !== "IE") kids.push(h("div", { class: "muted mono small" }, `${s.time_ms} ms · ${kb(s.mem_kb)} MB`));
   if (s.detail) kids.push(h("pre", { class: "detail", "data-testid": "detail" }, s.detail));
-  result.replaceChildren(h("div", { class: "card", "data-id": s.id }, kids, slot));
+  result.replaceChildren(h("div", { "data-id": s.id }, kids, slot));
 }
 
 async function viewMine(main) {
   if (!state.me) return go("login");
   // Read cost matters (25 RCU shared by everyone): load the list ONCE, then poll only the rows still judging, one small read each.
-  main.append(h("h2", {}, "My submissions"));
+  main.append(h("div", { class: "row between" }, h("h2", {}, "My submissions"), h("button", { id: "refresh-mine", onclick: () => load() }, "Refresh")));
   const box = h("div", { "data-testid": "mine" });
-  main.append(h("div", { class: "row" }, h("button", { id: "refresh-mine", onclick: () => load() }, "Refresh")), box);
-  const row = (s) => h("tr", { "data-id": s.id }, h("td", {}, s.problem), h("td", {}, s.lang),
-    h("td", {}, s.status === "DONE" ? h("span", { class: `verdict ${s.verdict}` }, s.verdict) : "judging…"),
-    h("td", { class: "num" }, s.status === "DONE" ? `${s.time_ms} ms` : ""), h("td", {}, clockS(s.submitted_at)),
+  main.append(box);
+  const row = (s) => h("tr", { "data-id": s.id }, h("td", {}, s.problem), h("td", {}, LANG_NAME[s.lang] || s.lang),
+    h("td", {}, s.status === "DONE" ? h("span", { class: `verdict ${s.verdict}` }, s.verdict) : h("span", { class: "muted" }, "judging…")),
+    h("td", { class: "num" }, s.status === "DONE" ? `${s.time_ms} ms` : ""), h("td", { class: "num" }, clockS(s.submitted_at)),
     h("td", {}, h("button", { class: "linklike", "data-testid": "view-code", onclick: () => go("code", s.id) }, "View code")));
   async function load() {
     clearTimers();
     const r = await api("GET", "/api/submissions");
     if (!r.ok) return;
     const rows = r.data.submissions.map(row);
-    box.replaceChildren(rows.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Problem", "Language", "Verdict", "Time", "Submitted", ""].map((t) => h("th", {}, t)))), h("tbody", {}, rows)) : h("p", { class: "muted" }, "Nothing submitted yet."));
+    box.replaceChildren(rows.length ? h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, [["Problem"], ["Language"], ["Verdict"], ["Time", "num"], ["Submitted", "num"], [""]].map(([t, c]) => h("th", { class: c || "" }, t)))), h("tbody", {}, rows))) : h("p", { class: "muted" }, "Nothing submitted yet."));
     const pending = r.data.submissions.filter((x) => x.status !== "DONE").map((x) => x.id);
     if (pending.length) every(3000, async () => {
       for (const id of pending.slice()) {
@@ -255,33 +300,66 @@ async function viewCode(main, id) {
   const r = await api("GET", `/api/submissions/${encodeURIComponent(id)}/source`);
   if (!r.ok) { main.append(h("div", { class: "msg error", "data-testid": "code-error" }, r.status === 404 ? "That submission was not found." : ((r.data && r.data.message) || "Could not load it."))); return; }
   const v = r.data;
-  main.append(h("h2", {}, `Attempt ${short(v.id)}`),
-    h("p", { class: "muted", "data-testid": "code-meta" }, `Problem ${v.problem} · ${LANG_NAME[v.lang] || v.lang} · submitted ${clockS(v.submitted_at)}`),
-    h("div", { class: "row" }, v.status === "DONE" ? h("span", { class: `verdict ${v.verdict}`, "data-testid": "code-verdict" }, v.verdict) : h("span", { class: "msg info" }, "Still judging…")),
-    h("p", { class: "muted" }, "Read-only snapshot of exactly what you submitted. Editing the editor does not change it."),
-    h("textarea", { readonly: true, "data-testid": "snapshot", "aria-label": "Submitted code (read only)", class: "snapshot" }));
+  main.append(h("div", { class: "pane wide" },
+    h("div", { class: "pane-head" }, h("h2", {}, `Attempt ${short(v.id)}`),
+      v.status === "DONE" ? h("span", { class: `verdict ${v.verdict}`, "data-testid": "code-verdict" }, v.verdict) : h("span", { class: "muted" }, "Still judging…")),
+    h("p", { class: "muted mono pad", "data-testid": "code-meta" }, `Problem ${v.problem} · ${LANG_NAME[v.lang] || v.lang} · submitted ${clockS(v.submitted_at)}`),
+    h("textarea", { readonly: true, "data-testid": "snapshot", "aria-label": "Submitted code (read only)", class: "snapshot" }),
+    h("p", { class: "muted pad" }, "Read-only snapshot of exactly what you submitted. Editing the editor does not change it.")));
   $("[data-testid=snapshot]").value = v.source;                      // set as a property: the text is never parsed as markup
 }
 
 // ---------------------------------------------------------------------------------------------------- boards
+function noteCell(c) {
+  const wrong = c.solved ? c.tries - 1 : c.tries;
+  const text = c.solved ? `+${wrong || ""} (${c.minute})` : `−${c.tries}`;
+  const tip = c.solved
+    ? `Solved at minute ${c.minute} of the contest after ${wrong} wrong ${wrong === 1 ? "try" : "tries"}. Penalty: ${c.minute} + 20 × ${wrong} = ${c.minute + 20 * wrong} minutes.`
+    : `${c.tries} wrong ${c.tries === 1 ? "try" : "tries"}, not solved yet. Wrong tries cost 20 penalty minutes each once the problem is solved.`;
+  const t = h("span", { class: "tip", role: "tooltip" }, tip);
+  const b = h("button", { class: "note", type: "button", "aria-label": `${text}. ${tip}`, onclick: (e) => { e.stopPropagation(); const open = !b.classList.contains("open"); closeTips(); b.classList.toggle("open", open); placeTip(b); },
+    onmouseenter: () => placeTip(b), onfocus: () => placeTip(b) }, text, t);
+  return b;
+}
+function placeTip(b) {                                              // position:fixed so the table's horizontal scroll box cannot clip it
+  const t = b.querySelector(".tip"); if (!t) return;
+  const r = b.getBoundingClientRect(), w = Math.min(240, innerWidth - 16);
+  t.style.maxWidth = `${w}px`; t.style.top = `${Math.round(r.bottom + 6)}px`; t.style.left = `${Math.round(Math.max(8, Math.min(innerWidth - w - 8, r.right - w)))}px`;
+}
+const closeTips = () => document.querySelectorAll("button.note.open").forEach((x) => x.classList.remove("open"));
+document.addEventListener("click", closeTips);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTips(); });
+
 function boardTable(b) {
   const labels = state.contest.problems.map((p) => p.label);
-  const head = h("tr", {}, h("th", { class: "num" }, "#"), h("th", {}, "Name"), h("th", { class: "num" }, "Solved"), h("th", { class: "num" }, "Penalty"), labels.map((l) => h("th", {}, l)));
-  const rows = b.rows.map((r) => h("tr", { "data-user": r.user }, h("td", { class: "num" }, r.rank), h("td", {}, r.name), h("td", { class: "num", "data-col": "solved" }, r.solved), h("td", { class: "num", "data-col": "penalty" }, r.penalty),
-    labels.map((l) => { const c = r.problems[l]; return h("td", { class: c ? (c.solved ? "cell-ok" : "cell-bad") : "" }, c ? (c.solved ? `+${c.tries - 1 || ""} (${c.minute})` : `−${c.tries}`) : ""); })));
-  return h("table", { "data-testid": "board" }, h("thead", {}, head), h("tbody", {}, rows));
+  const head = h("tr", {}, h("th", { class: "num" }, "Rank"), h("th", {}, "Contestant"), h("th", { class: "num" }, "Solved"), h("th", { class: "num" }, "Penalty"), labels.map((l) => h("th", { class: "num" }, l)));
+  const mine = state.me && state.me.role === "contestant" ? state.me.user : null;
+  const rows = b.rows.map((r) => h("tr", { "data-user": r.user, class: r.user === mine ? "me" : "", "aria-current": r.user === mine ? "true" : null },
+    h("td", { class: "num" }, r.rank), h("td", {}, r.name, r.user === mine ? h("span", { class: "you" }, "you") : ""),
+    h("td", { class: "num", "data-col": "solved" }, r.solved), h("td", { class: "num", "data-col": "penalty" }, r.penalty),
+    labels.map((l) => { const c = r.problems[l]; return h("td", { class: `num ${c ? (c.solved ? "cell-ok" : "cell-bad") : ""}` }, c ? noteCell(c) : ""); })));
+  return h("div", { class: "table-wrap" }, h("table", { class: "board", "data-testid": "board" }, h("thead", {}, head), h("tbody", {}, rows)));
 }
 
 async function viewBoard(main) {
-  main.append(h("h2", {}, "Leaderboard"));
+  main.append(h("div", { class: "row between" }, h("h2", {}, "Leaderboard")));
   const box = h("div", {}); main.append(box);
   const load = async () => {
     const r = await api("GET", "/api/board");
     if (!r.ok) return;
+    const sig = JSON.stringify([r.data.frozen, r.data.rows]);
+    if (sig === box.dataset.sig && box.firstChild) { const ref = box.querySelector("[data-testid=refreshed]"); if (ref) ref.textContent = `Refreshed ${new Date().toLocaleTimeString()} (your clock). May lag the judges by several seconds.`; return; }
+    box.dataset.sig = sig;
+    const active = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("note") ? document.activeElement.closest("tr").dataset.user + "|" + document.activeElement.closest("td").cellIndex : null;
+    const open = box.querySelector("button.note.open");                 // a refresh must not close a tip the reader is looking at
+    const openKey = open ? open.closest("tr").dataset.user + "|" + open.closest("td").cellIndex : null;
     box.replaceChildren(
       r.data.frozen ? h("div", { class: "msg warn", "data-testid": "frozen-banner" }, `The scoreboard is frozen. Submissions made after ${clock(state.contest.end - state.contest.freeze_min * 60)} are not shown until the organizers unfreeze it. You still see your own verdicts.`) : "",
       boardTable(r.data),
-      h("p", { class: "muted", "data-testid": "refreshed" }, `Refreshed ${new Date().toLocaleTimeString()} (your clock). May lag the judges by several seconds.`));
+      h("p", { class: "legend" }, h("code", {}, "+1 (60)"), " = solved at minute 60 after 1 wrong try. ", h("code", {}, "+ (12)"), " = solved at minute 12 first time. ", h("code", {}, "−2"), " = 2 wrong tries, unsolved. Penalty = solve minute + 20 per wrong try, summed over solved problems. Focus or tap a cell for its meaning."),
+      h("p", { class: "muted small", "data-testid": "refreshed" }, `Refreshed ${new Date().toLocaleTimeString()} (your clock). May lag the judges by several seconds.`));
+    if (openKey) { const [u, ci] = openKey.split("|"); const tr = box.querySelector(`tr[data-user="${CSS.escape(u)}"]`); const b = tr && tr.cells[+ci] && tr.cells[+ci].querySelector("button.note"); if (b) { b.classList.add("open"); placeTip(b); } }
+    if (active) { const [u, ci] = active.split("|"); const tr = box.querySelector(`tr[data-user="${CSS.escape(u)}"]`); const b = tr && tr.cells[+ci] && tr.cells[+ci].querySelector("button.note"); if (b) b.focus(); }
   };
   await load(); every(2000, load);
 }

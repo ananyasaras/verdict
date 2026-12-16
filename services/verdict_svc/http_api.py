@@ -23,7 +23,7 @@ from .views import submission_view
 MAX_BODY = 512 * 1024                 # 64 KB of source can JSON-escape to ~6x; this is generous and bounds memory
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-          "/style.css": ("style.css", "text/css; charset=utf-8")}
+          "/style.css": ("style.css", "text/css; charset=utf-8"), "/favicon.svg": ("favicon.svg", "image/svg+xml")}
 SECURITY = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
             "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
 PUBLIC_CC = "public, max-age=2"
@@ -153,7 +153,7 @@ class App:
         if (m, p) == ("GET", "/api/contest"):
             c = self._contest()
             return 200, {"Cache-Control": PUBLIC_CC}, {"id": c["id"], "name": c["name"], "start": c["start"], "end": c["end"],
-                                                      "freeze_min": c["freeze_min"], "demo": bool(self.dev), "problems": [{"label": x["label"], "title": x.get("title", x["label"])} for x in c["problems"]]}
+                                                      "freeze_min": c["freeze_min"], "min_interval_s": int(c.get("min_interval_s") or 0), "demo": bool(self.dev), "problems": [{"label": x["label"], "title": x.get("title", x["label"])} for x in c["problems"]]}
         if m == "GET" and p.startswith("/api/problems/"):
             c, label = self._contest(), p.rsplit("/", 1)[1]
             prob = next((x for x in c["problems"] if x["label"] == label), None)
