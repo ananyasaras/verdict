@@ -1,0 +1,84 @@
+{
+ "rules": "Rules used: write 1 WCU per KB of item (rounded up), transactional write x2; read 1 RCU per 4 KB strongly consistent, 0.5 eventually consistent.",
+ "assumptions": [
+  "source 2 KB (typical) and 5 KB (conservative)",
+  "standings row <= 4 KB",
+  "peak submission rate = 3 x average (my assumption)",
+  "burst capacity NOT counted unless stated"
+ ],
+ "per_submission": {
+  "src_2KB": {
+   "WCU": 21,
+   "RCU_judging": 3.5,
+   "RCU_polling": 1.2,
+   "polls": 2.5,
+   "WCU_parts": {
+    "submit": 12,
+    "claim": 1,
+    "complete": 8
+   }
+  },
+  "src_5KB": {
+   "WCU": 27,
+   "RCU_judging": 4.5,
+   "RCU_polling": 1.2,
+   "polls": 2.5,
+   "WCU_parts": {
+    "submit": 18,
+    "claim": 1,
+    "complete": 8
+   }
+  }
+ },
+ "sustained": {
+  "src_2KB": {
+   "max_submissions_per_s_by_writes": 1.19,
+   "max_per_s_by_reads_ignoring_board": 4.68
+  },
+  "src_5KB": {
+   "max_submissions_per_s_by_writes": 0.93,
+   "max_per_s_by_reads_ignoring_board": 3.86
+  }
+ },
+ "burst_60": {
+  "src_2KB": {
+   "WCU_needed": 1260,
+   "seconds_to_write_at_25WCU": 50.4,
+   "RCU_needed": 282.0,
+   "seconds_to_read_at_25RCU": 11.3,
+   "fits_in_banked_burst_if_table_was_idle": true
+  },
+  "src_5KB": {
+   "WCU_needed": 1620,
+   "seconds_to_write_at_25WCU": 64.8,
+   "RCU_needed": 342.0,
+   "seconds_to_read_at_25RCU": 13.7,
+   "fits_in_banked_burst_if_table_was_idle": true
+  }
+ },
+ "sizing": {
+  "1_submission_per_person_every_2_min": {
+   "max_contestants_peak_3x_src5KB": 37,
+   "max_contestants_peak_3x_src2KB": 47
+  },
+  "1_submission_per_person_every_5_min": {
+   "max_contestants_peak_3x_src5KB": 93,
+   "max_contestants_peak_3x_src2KB": 118
+  },
+  "1_submission_per_person_every_10_min": {
+   "max_contestants_peak_3x_src5KB": 186,
+   "max_contestants_peak_3x_src2KB": 237
+  }
+ },
+ "board_refresh_RCU_per_env": {
+  "per_refresh_60_users": 4.5,
+  "max_refresh_rate_per_env_per_s": 0.2,
+  "RCU_per_s_per_env": 0.9,
+  "how": "get_contest 1 + participants query ~1 + user rows query ~2.5 (eventually consistent), at most once per 5 s per warm environment"
+ },
+ "refused_submission_RCU": {
+  "first_refusal_per_user_per_2s_per_env": 1.5,
+  "repeats_within_2s_in_same_env": 0.0,
+  "how": "0.5 eventual pre-check + 1 consistent confirm; then an in-process 2 s memo refuses with no database call"
+ }
+}

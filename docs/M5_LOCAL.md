@@ -37,7 +37,8 @@ Use separate browser profiles or a private window per person (cookies are per br
 1. **Frontend is plain JavaScript, not React.** There is no Node on this machine, and a build step adds nothing to this flow. The original plan said React; switching later means rewriting `web/app.js` only.
 2. **Unfreeze is allowed only after the contest end (12:00), needs `{"confirm":"unfreeze"}` (a checkbox in the UI) and cannot be undone.** You asked for explicit; the "after the end" rule is mine.
 3. **Organizers see the failing test number and bundle id** on a submission; contestants never do (decision 2 from M4, unchanged).
-4. **"My submissions" shows the newest 10** and polls only rows still judging (read-cost reasons, see COSTS.md).
+4. **Burst fairness**: at most 2 submissions waiting per contestant, optional minimum interval between submissions (off). See docs/BURST_FAIRNESS.md.
+4b. **"My submissions" shows the newest 10** and polls only rows still judging (read-cost reasons, see COSTS.md).
 5. **No rate limit on submissions yet.** Burst fairness is deferred as you asked; until it exists one contestant can enqueue as fast as the API accepts.
 6. **Sessions cannot be revoked** before they expire (8 h): they are signed cookies, not database rows.
 
