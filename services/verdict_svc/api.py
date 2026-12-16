@@ -26,6 +26,7 @@ def submit(store, queue, *, contest: str, contest_start: int, user: str, problem
     sid = submission_id or str(uuid.uuid4())
     meta = {"id": sid, "contest": contest, "contest_start": int(contest_start), "user": user, "problem": problem, "lang": lang,
             "submitted_at": int(time.time() if now is None else now)}
+    meta["submitted_ms"] = int((time.time() if now is None else now) * 1000)      # sub-second order: two attempts in one second must still score in the order they were made
     if bundle:
         meta["bundle"] = bundle                       # PINNED: retries judge against this exact test bundle
     if problem_ref:

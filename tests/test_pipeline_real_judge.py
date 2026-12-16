@@ -115,7 +115,7 @@ def test_200_scripted_submissions_give_exactly_200_verdicts_and_no_duplicates(ma
     for sid, m in metas.items():
         cls = verdict_class(m["verdict"])
         if cls:
-            want.setdefault((m["user"], m["problem"]), {})[sid] = {"ts": m["submitted_at"], "cls": cls}
+            want.setdefault((m["user"], m["problem"]), {})[sid] = {"ts": m["submitted_at"], "ms": m.get("submitted_ms", 0), "cls": cls}
     rows = {r["user"]: r for r in env.scan("STAND#")}                          # ONE row per user
     got = {(u, p): led for u, r in rows.items() for p, led in r["ledger"].items()}
     assert got == want                                                          # same ledgers as recomputed from raw submissions
@@ -130,3 +130,10 @@ def test_200_scripted_submissions_give_exactly_200_verdicts_and_no_duplicates(ma
     redelivered = sum(1 for m in metas.values() if m["attempt"] > 1)
     print(f"\nLOCAL Docker run: 200 submissions + 60 duplicate messages, 3 worker processes, 1 kill -9 ({killed}), "
           f"{elapsed:.0f}s wall, {redelivered} submissions needed >1 claim")
+
+
+def test_two_attempts_in_the_same_second_score_in_the_order_they_were_made_whatever_their_ids():
+    from verdict_svc.scoring import derive
+    for wrong_id, right_id in (("zzz", "aaa"), ("aaa", "zzz")):                   # ids must not decide the order
+        led = {wrong_id: {"ts": 1000, "ms": 1000_100, "cls": "WRONG"}, right_id: {"ts": 1000, "ms": 1000_900, "cls": "AC"}}
+        assert derive(led, 1000) == {"solved": True, "penalty": 20, "wrong": 1}

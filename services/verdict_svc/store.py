@@ -428,7 +428,7 @@ class Store:
             if cls is not None:
                 cur = self.get_user_row(meta["contest"], meta["user"])
                 ledger = {p: dict(v) for p, v in (cur["ledger"] if cur else {}).items()}
-                ledger.setdefault(meta["problem"], {})[sid] = {"ts": int(meta["submitted_at"]), "cls": cls}   # keyed by id: re-applying is a no-op
+                ledger.setdefault(meta["problem"], {})[sid] = {"ts": int(meta["submitted_at"]), "ms": int(meta.get("submitted_ms", 0)), "cls": cls}   # keyed by id: re-applying is a no-op
                 row = {"PK": f"STAND#{meta['contest']}", "SK": f"U#{meta['user']}", "contest": meta["contest"], "user": meta["user"],
                        "contest_start": int(meta["contest_start"]), "ledger": ledger, "ver": (cur["ver"] + 1) if cur else 1}
                 cond = "attribute_not_exists(PK)" if cur is None else "ver = :ev"
