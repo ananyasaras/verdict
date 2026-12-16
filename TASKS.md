@@ -4,6 +4,7 @@
 - M3: local parts DONE incl. sweeper (acceptance, late-message and overlapping-sweeper tests pass; 12 pipeline mutants killed). 151 tests. No AWS resources exist.
 - M4 local parts done: ADR 0001 APPROVED (local), bundle pinning, request-size enforcement, secrecy checks, contest model, 30-minute freeze, cached leaderboard. Not deployed.
 - Accounts + code snapshot done locally (docs/HOSTING.md has the public-hosting research; nothing deployed).
+- Redesign + recording kit done locally (docs/RECORDING.md, docs/screenshots). AWS demo ON HOLD: docs/AWS_DEMO_PLAN.md (0 rupees not establishable; dispatcher, API entry, Terraform for DynamoDB/SQS, access gate missing).
 ## Next (local, no AWS)
 - [x] M4 locally: contest/problem/participant model, freeze (last 30 min), cached leaderboard, bundle id on every submission
 - [x] M5 local: HTTP handlers + roles + cache rules + browser acceptance flow (docs/M5_LOCAL.md)
