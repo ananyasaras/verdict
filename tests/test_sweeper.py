@@ -41,7 +41,7 @@ def stranded(env, sid, source="AC", user="u1", age_s=0, contest_start=None):
 
 
 def mk_worker(env, backend, name="w", lease_s=60):
-    return Worker(env.store, env.queue, backend, lambda p: PROBLEMS[p], lease_s=lease_s, name=name)
+    return Worker(env.store, env.queue, backend, lambda p, b=None: PROBLEMS[p], lease_s=lease_s, name=name)
 
 
 def drain(env, workers, timeout=30):

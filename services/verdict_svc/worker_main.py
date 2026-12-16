@@ -26,7 +26,7 @@ def main():
         backend = FakeJudge(delay=delay)
     else:
         backend = ContainerJudge()
-    w = Worker(store, queue, backend, lambda p: problems[p], lease_s=a.lease, name=a.name)
+    w = Worker(store, queue, backend, lambda p, b=None: problems[p], lease_s=a.lease, name=a.name)
     idle_since = time.time()
     print(f"[{a.name}] started", flush=True)
     while True:

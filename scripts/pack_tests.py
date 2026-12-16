@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-"""Pack problems into a Lambda layer zip (extracts to /opt/verdict/tests). Hidden tests must come from a gitignored directory.
-usage: pack_tests.py <problems_dir> <out.zip> [--allow-tracked]"""
+"""Pack problems into a versioned test bundle inside a Lambda layer zip (extracts to /opt/verdict/tests/<bundle_id>/...).
+Hidden tests must come from a gitignored directory. Bundle ids are content hashes; older bundles are carried over with --keep so
+submissions pinned to them can still be retried.
+usage: pack_tests.py <problems_dir> <out.zip> [--allow-tracked] [--keep <extracted tests root with older bundles>]"""
 import hashlib
 import json
+import shutil
 import os
 import re
 import subprocess
 import sys
 import zipfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "services"))
+from verdict_svc import wire  # noqa: E402
+from verdict_svc.problems import BUNDLE_RE, bundle_id_of  # noqa: E402
 
 MAX_PROBLEM_BYTES = 5 * 1024 * 1024
 MAX_ZIP_BYTES = 45 * 1024 * 1024        # under the 50 MB direct-upload limit with headroom
@@ -19,8 +26,12 @@ def die(msg):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    allow_tracked = "--allow-tracked" in sys.argv
+    argv = sys.argv[1:]
+    keep = None
+    if "--keep" in argv:
+        i = argv.index("--keep"); keep = argv[i + 1]; del argv[i:i + 2]
+    args = [a for a in argv if not a.startswith("--")]
+    allow_tracked = "--allow-tracked" in argv
     if len(args) != 2:
         die(__doc__)
     src, out = os.path.abspath(args[0]), args[1]
@@ -52,20 +63,37 @@ def main():
             entry[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
         if size > MAX_PROBLEM_BYTES:
             die(f"{pid}: {size} bytes of test data exceeds the {MAX_PROBLEM_BYTES} byte per-problem cap (6 MB invoke payload)")
+        tests = [{"input": open(os.path.join(pdir, t["in"]), encoding="utf-8").read(),
+                  "expected": open(os.path.join(pdir, t["out"]), encoding="utf-8").read()} for t in spec["tests"]]
+        try:                                                    # the REAL serialized request, worst-case source included
+            wire.tests_budget_ok(tests)
+        except wire.RequestTooLarge as e:
+            die(f"{pid}: {e}")
         manifest[pid] = {"bytes": size, "files": entry}
         total += size
     if not manifest:
         die("no problems found")
+    bid = bundle_id_of(manifest)
+    base = f"verdict/tests/{bid}"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        z.writestr("verdict/tests/MANIFEST.json", json.dumps({"problems": manifest}, indent=1, sort_keys=True))
+        z.writestr(f"{base}/MANIFEST.json", json.dumps({"problems": manifest}, indent=1, sort_keys=True))
         for pid, ent in manifest.items():
             for rel in ent["files"]:
-                z.write(os.path.join(src, pid, rel), f"verdict/tests/{pid}/{rel}")
+                z.write(os.path.join(src, pid, rel), f"{base}/{pid}/{rel}")
+        carried = []
+        if keep:
+            for d in sorted(os.listdir(keep)):
+                if BUNDLE_RE.match(d) and d != bid and os.path.isfile(os.path.join(keep, d, "MANIFEST.json")):
+                    for dp, _, fns in os.walk(os.path.join(keep, d)):
+                        for fn in fns:
+                            full = os.path.join(dp, fn)
+                            z.write(full, f"verdict/tests/{os.path.relpath(full, keep)}")
+                    carried.append(d)
     zsize = os.path.getsize(out)
     if zsize > MAX_ZIP_BYTES:
         os.unlink(out)
         die(f"zip is {zsize} bytes, over the {MAX_ZIP_BYTES} byte budget for one layer")
-    print(f"packed {len(manifest)} problem(s), {total} bytes of tests, zip {zsize} bytes -> {out}")
+    print(f"bundle {bid}: {len(manifest)} problem(s), {total} bytes of tests, carried-over bundles {carried}, zip {zsize} bytes -> {out}")
 
 
 if __name__ == "__main__":

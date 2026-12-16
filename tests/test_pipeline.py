@@ -38,7 +38,7 @@ def run_until_idle(workers, env, timeout=40):
 
 
 def mk_worker(env, backend, name="w", lease_s=60):
-    return Worker(env.store, env.queue, backend, lambda p: PROBLEMS[p], lease_s=lease_s, name=name)
+    return Worker(env.store, env.queue, backend, lambda p, b=None: PROBLEMS[p], lease_s=lease_s, name=name)
 
 
 def standing(env, user="u1", problem="A"):
@@ -224,8 +224,8 @@ def test_a_failed_score_write_rolls_back_the_verdict(make_env, monkeypatch):
         assert env.store.claim(sid, "t-" + sid, 60)[0] == "claimed"
     assert env.store.complete(first, "t-" + first, {"verdict": "AC"}) == "applied"     # standings row now exists (ver 1)
 
-    real_get, real_tx, observed = env.store.get_standing, env.store.c.transact_write_items, []
-    stale = real_get("c1", "u1", "A")
+    real_get, real_tx, observed = env.store.get_user_row, env.store.c.transact_write_items, []
+    stale = real_get("c1", "u1")
     calls = {"n": 0}
 
     def stale_once(*a, **k):                              # first read returns an out-of-date row => our write will conflict
@@ -238,7 +238,7 @@ def test_a_failed_score_write_rolls_back_the_verdict(make_env, monkeypatch):
         except Exception:
             observed.append(env.store.get_meta(second)["status"])   # state RIGHT AFTER the failed transaction
             raise
-    monkeypatch.setattr(env.store, "get_standing", stale_once)
+    monkeypatch.setattr(env.store, "get_user_row", stale_once)
     monkeypatch.setattr(env.store.c, "transact_write_items", watch)
     assert env.store.complete(second, "t-" + second, {"verdict": "WA"}) == "applied"   # succeeds on the retry
     assert observed == ["RUNNING"]                         # the failed attempt left no verdict behind

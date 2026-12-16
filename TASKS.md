@@ -2,9 +2,10 @@
 ## Status
 - M0 done. M1 done locally (85 tests). M2: **local C++17 smoke test passed; AWS deployment and billing unverified** (apply ON HOLD, plan saved).
 - M3: local parts DONE incl. sweeper (acceptance, late-message and overlapping-sweeper tests pass; 12 pipeline mutants killed). 151 tests. No AWS resources exist.
-- M4 started: hidden-test loading ADR 0001 PROPOSED, loader + packer built locally. Rest of M4 not started.
+- M4 local parts done: ADR 0001 APPROVED (local), bundle pinning, request-size enforcement, secrecy checks, contest model, 30-minute freeze, cached leaderboard. Not deployed.
 ## Next (local, no AWS)
-- [ ] M4 locally: contest/problem/participant model, freeze (last 30 min), cached leaderboard, record test-set hash on verdicts
+- [x] M4 locally: contest/problem/participant model, freeze (last 30 min), cached leaderboard, bundle id on every submission
+- [ ] M4 still open: HTTP layer for the board/submission views (M5), admin/unfreeze endpoint auth (M5), real-Lambda payload limit check (needs deployment)
 - [ ] Where does the sweeper run on AWS (EventBridge Scheduler cost UNVERIFIED, or inside the dispatcher)? Decide at deploy time
 - [ ] DEFERRED until the contest flow works end to end: burst fairness, per-user rate limits, wait-time estimates
 ## Needs the owner

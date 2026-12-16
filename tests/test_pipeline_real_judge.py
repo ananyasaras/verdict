@@ -41,7 +41,7 @@ def test_end_to_end_with_the_real_judge(make_env):
     ids = {k: submit(env, "u1", "A", k, m, f"e2e-{k[0]}-{k[1]}")["id"] for m, k in enumerate(KINDS, start=1)}
     backend = ContainerJudge()
     try:
-        w = Worker(env.store, env.queue, backend, lambda p: PROBLEMS[p], lease_s=30)
+        w = Worker(env.store, env.queue, backend, lambda p, b=None: PROBLEMS[p], lease_s=30)
         t0 = time.time()
         while not env.wait_idle(1) or env.queue.depth()["visible"]:
             w.run_once(wait_s=1)
@@ -116,17 +116,17 @@ def test_200_scripted_submissions_give_exactly_200_verdicts_and_no_duplicates(ma
         cls = verdict_class(m["verdict"])
         if cls:
             want.setdefault((m["user"], m["problem"]), {})[sid] = {"ts": m["submitted_at"], "cls": cls}
-    rows = {(r["user"], r["problem"]): r for r in env.scan("STAND#")}
-    assert set(rows) == set(want)
+    rows = {r["user"]: r for r in env.scan("STAND#")}                          # ONE row per user
+    got = {(u, p): led for u, r in rows.items() for p, led in r["ledger"].items()}
+    assert got == want                                                          # same ledgers as recomputed from raw submissions
     scored = sum(len(v) for v in want.values())
     assert scored == 160
-    assert sum(len(r["ledger"]) for r in rows.values()) == 160                  # no submission scored twice, none missed
+    assert sum(len(l) for l in got.values()) == 160                             # no submission scored twice, none missed
     assert sum(r["ver"] for r in rows.values()) == 160                          # exactly one score change per scoring verdict
-    for key, led in want.items():
-        r = rows[key]
-        assert r["ledger"] == led
+    for (u, p), led in want.items():
+        st = env.store.get_standing("c1", u, p)
         d = derive(led, START)
-        assert (r["solved"], r["penalty"], r["wrong"]) == (d["solved"], d["penalty"], d["wrong"])
+        assert (st["solved"], st["penalty"], st["wrong"]) == (d["solved"], d["penalty"], d["wrong"])
     redelivered = sum(1 for m in metas.values() if m["attempt"] > 1)
     print(f"\nLOCAL Docker run: 200 submissions + 60 duplicate messages, 3 worker processes, 1 kill -9 ({killed}), "
           f"{elapsed:.0f}s wall, {redelivered} submissions needed >1 claim")

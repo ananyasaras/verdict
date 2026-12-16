@@ -15,8 +15,10 @@ mutant nonproc sandbox.py "resource.setrlimit(resource.RLIMIT_NPROC, (nproc, npr
 mutant noas    sandbox.py "resource.setrlimit(resource.RLIMIT_AS, (mem, mem))" "pass"
 mutant nokillpg sandbox.py "def _killpg(pgid: int) -> None:" $'def _killpg(pgid: int) -> None:\n    return'
 mutant nowall  sandbox.py "if time.monotonic() - t0 > lim.wall():" "if False:"
+mutant leakexp judge.py '                    res = run_sandboxed(argv, t["input"].encode(), rundir, lim)' '                    open(os.path.join(rundir, "expected.txt"), "w").write(t["expected"])
+                    res = run_sandboxed(argv, t["input"].encode(), rundir, lim)'
 fail=0
-for m in nodump:read_parent_proc nofsdiff:tamper_tmp nonproc:fork_limit noas:memory_cap nokillpg:background_same_group nowall:sleep_dodge_py; do
+for m in nodump:read_parent_proc nofsdiff:tamper_tmp nonproc:fork_limit noas:memory_cap nokillpg:background_same_group nowall:sleep_dodge_py leakexp:find_expected; do
   img=${m%%:*}; k=${m##*:}
   if VERDICT_IMAGE=verdict-judge:mut-$img timeout 150 .venv/bin/pytest tests/test_escape.py -q -k "$k" >/dev/null 2>&1; then
     echo "SURVIVED (bad): without '$img' test '$k' still passes"; fail=1

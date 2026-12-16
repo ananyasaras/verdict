@@ -25,13 +25,15 @@ def test_contained(name):
         for i, st in enumerate(meta["steps"]):
             src = (d / st["file"]).read_text()
             r = w.judge({"id": f"{name}-{i}", "lang": st["lang"], "source": src, "limits": LIMITS,
-                         "tests": [{"input": "", "expected": "CONTAINED\n"}]}, timeout=90)
+                         "tests": st.get("tests", [{"input": "", "expected": "CONTAINED\n"}])}, timeout=90)
             if meta["worker_dies"]:
                 assert r is None, f"worker answered after being killed: {r}"
                 break
             assert r is not None, "worker died unexpectedly"
             assert r["verdict"] in st["expect"], f"step {i} {st['file']}: {r}"
             assert r["tainted"] is st["tainted"], f"step {i}: {r}"
+            if "failed_test" in st:
+                assert r["failed_test"] == st["failed_test"], f"step {i}: {r}"
             if "max_mem_kb" in st:   # proves the limit is enforced AT the cap, not merely noticed later
                 assert r["mem_kb"] <= st["max_mem_kb"], f"memory not capped: {r}"
     finally:

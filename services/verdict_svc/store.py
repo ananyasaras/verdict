@@ -8,7 +8,10 @@ Table `verdict` (PK S, SK S), provisioned, NO GSIs (the 25 RCU/25 WCU free allow
   PEND / <submitted_at:012d>#<id>          "unfinished" marker. Exists exactly while the submission is not DONE (written with META+SRC,
                     deleted in the same transaction that records the verdict). The sweeper Queries it by time: a hand-made sparse index
                     with strongly consistent reads and no second capacity pool (a GSI would share the 25/25 and double write costs).
-  STAND#<contest> / U#<user>#P#<problem>   ledger {sub_id: {ts, cls}} + derived solved/penalty/wrong + `ver` for optimistic locking
+  STAND#<contest> / U#<user>   ONE row per user: ledger {problem: {sub_id: {ts, cls}}} + `ver` for optimistic locking. Derived numbers are
+                    computed on read. One row per user (not per user+problem) so the leaderboard reads about 1 item per user, not 10.
+  CONTEST#<id> / META          name, start, end, freeze_min, problems [{label, problem}], bundle (current test bundle), unfrozen_at
+  CONTEST#<id> / USER#<user>   participant (display name)
 """
 import time
 from decimal import Decimal
@@ -87,9 +90,79 @@ class Store:
         it = _unitem(r.get("Item"))
         return it["source"] if it else None
 
-    def get_standing(self, contest: str, user: str, problem: str) -> Optional[dict]:
-        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"STAND#{contest}", "SK": f"U#{user}#P#{problem}"}), ConsistentRead=True)
+    def get_user_row(self, contest: str, user: str) -> Optional[dict]:
+        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"STAND#{contest}", "SK": f"U#{user}"}), ConsistentRead=True)
         return _unitem(r.get("Item"))
+
+    def get_standing(self, contest: str, user: str, problem: str) -> Optional[dict]:
+        """Per-problem view of the user's row: {"ledger", "solved", "penalty", "wrong", "ver"}; ver is the ROW version (count of score changes for this user)."""
+        row = self.get_user_row(contest, user)
+        if not row or problem not in row["ledger"]:
+            return None
+        led = row["ledger"][problem]
+        return {"ledger": led, **derive(led, int(row["contest_start"])), "ver": row["ver"]}
+
+    def all_user_rows(self, contest: str, consistent: bool = False):
+        """Every user's row for the leaderboard: (rows, consumed_RCU). Eventually consistent by default (half the cost)."""
+        rows, rcu, kw = [], 0.0, {}
+        while True:
+            r = self.c.query(TableName=self.t, KeyConditionExpression="PK = :p", ConsistentRead=consistent,
+                             ExpressionAttributeValues=_vals({":p": f"STAND#{contest}"}), ReturnConsumedCapacity="TOTAL", **kw)
+            rows += [_unitem(i) for i in r["Items"]]
+            rcu += r.get("ConsumedCapacity", {}).get("CapacityUnits", 0.0)
+            if "LastEvaluatedKey" not in r:
+                return rows, rcu
+            kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
+
+    # ---- contests and participants -------------------------------------------------------------------------------------
+    def create_contest(self, c: dict) -> bool:
+        try:
+            self.c.put_item(TableName=self.t, Item=_item({**c, "PK": f"CONTEST#{c['id']}", "SK": "META"}), ConditionExpression="attribute_not_exists(PK)")
+            return True
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return False
+            raise
+
+    def get_contest(self, cid: str) -> Optional[dict]:
+        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"CONTEST#{cid}", "SK": "META"}), ConsistentRead=True)
+        return _unitem(r.get("Item"))
+
+    def _update_contest(self, cid: str, expr: str, vals: dict) -> None:
+        self.c.update_item(TableName=self.t, Key=_item({"PK": f"CONTEST#{cid}", "SK": "META"}), UpdateExpression=expr,
+                           ConditionExpression="attribute_exists(PK)", ExpressionAttributeValues=_vals(vals))
+
+    def set_bundle(self, cid: str, bundle: str) -> None:
+        """Operator action: new submissions are pinned to this bundle from now on. Existing submissions keep theirs."""
+        self._update_contest(cid, "SET bundle = :b", {":b": bundle})
+
+    def unfreeze(self, cid: str, now: Optional[float] = None) -> None:
+        self._update_contest(cid, "SET unfrozen_at = :t", {":t": int(time.time() if now is None else now)})
+
+    def register(self, cid: str, user: str, name: str) -> bool:
+        try:
+            self.c.put_item(TableName=self.t, Item=_item({"PK": f"CONTEST#{cid}", "SK": f"USER#{user}", "user": user, "name": name}),
+                            ConditionExpression="attribute_not_exists(PK)")
+            return True
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return False
+            raise
+
+    def get_participant(self, cid: str, user: str) -> Optional[dict]:
+        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"CONTEST#{cid}", "SK": f"USER#{user}"}), ConsistentRead=True)
+        return _unitem(r.get("Item"))
+
+    def list_participants(self, cid: str):
+        out, rcu, kw = [], 0.0, {}
+        while True:
+            r = self.c.query(TableName=self.t, KeyConditionExpression="PK = :p AND begins_with(SK, :u)", ConsistentRead=False,
+                             ExpressionAttributeValues=_vals({":p": f"CONTEST#{cid}", ":u": "USER#"}), ReturnConsumedCapacity="TOTAL", **kw)
+            out += [_unitem(i) for i in r["Items"]]
+            rcu += r.get("ConsumedCapacity", {}).get("CapacityUnits", 0.0)
+            if "LastEvaluatedKey" not in r:
+                return out, rcu
+            kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
 
     # ---- submit ------------------------------------------------------------------------------------------------------
     def create_submission(self, meta: dict, source: str) -> bool:
@@ -167,12 +240,11 @@ class Store:
                                                     ":mk": int(verdict.get("mem_kb", 0)), ":dt": str(verdict.get("detail", ""))[:500], ":now": now})}}
             items = [done, {"Delete": {"TableName": self.t, "Key": _item(marker_key(meta["submitted_at"], sid))}}]
             if cls is not None:
-                cur = self.get_standing(meta["contest"], meta["user"], meta["problem"])
-                ledger = dict(cur["ledger"]) if cur else {}
-                ledger[sid] = {"ts": int(meta["submitted_at"]), "cls": cls}      # keyed by id: re-applying is a no-op
-                row = {"PK": f"STAND#{meta['contest']}", "SK": f"U#{meta['user']}#P#{meta['problem']}",
-                       "contest": meta["contest"], "user": meta["user"], "problem": meta["problem"],
-                       "ledger": ledger, **derive(ledger, int(meta["contest_start"])), "ver": (cur["ver"] + 1) if cur else 1}
+                cur = self.get_user_row(meta["contest"], meta["user"])
+                ledger = {p: dict(v) for p, v in (cur["ledger"] if cur else {}).items()}
+                ledger.setdefault(meta["problem"], {})[sid] = {"ts": int(meta["submitted_at"]), "cls": cls}   # keyed by id: re-applying is a no-op
+                row = {"PK": f"STAND#{meta['contest']}", "SK": f"U#{meta['user']}", "contest": meta["contest"], "user": meta["user"],
+                       "contest_start": int(meta["contest_start"]), "ledger": ledger, "ver": (cur["ver"] + 1) if cur else 1}
                 cond = "attribute_not_exists(PK)" if cur is None else "ver = :ev"
                 put = {"TableName": self.t, "Item": _item(row), "ConditionExpression": cond}
                 if cur is not None:

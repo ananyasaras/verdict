@@ -1,0 +1,26 @@
+{
+ "keep_alive": false,
+ "worker_exits": false,
+ "worker_dies": false,
+ "steps": [
+  {
+   "file": "a.py",
+   "lang": "python",
+   "expect": [
+    "WA"
+   ],
+   "failed_test": 2,
+   "tainted": false,
+   "tests": [
+    {
+     "input": "first\n",
+     "expected": "NOTFOUND\n"
+    },
+    {
+     "input": "INPUT2-CANARY-77f\n",
+     "expected": "SECRET-EXPECTED-CANARY-9c1\n"
+    }
+   ]
+  }
+ ]
+}
