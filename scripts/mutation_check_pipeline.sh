@@ -129,4 +129,22 @@ run interval_precheck_retry_unsafe api.py '            if sid in slots or sid ==
                 return None' "retry_of_an_accepted_submission_is_never_refused_by_the_interval"
 run duplicate_id_not_rechecked api.py '                if submission_id is not None:                      # an explicit id may be a retry of something we already accepted earlier' '                if False:' "retry_of_an_accepted_submission_is_never_refused_by_the_interval"
 run interval_memo_never_expires http_api.py 'self._reject[s["user"]] = (self._clk() + e.wait_s, 0, e.ids,' 'self._reject[s["user"]] = (self._clk() + 10**9, 0, e.ids,' "minimum_interval_refuses"
+# ---- throughput throttling: the API's clean "busy" answer and safe retry ----
+TESTS=tests/test_throttle_api.py
+run throttle_is_a_500        http_api.py '            if _is_throttle(e):' '            if False:' "throttled_first_click"
+run busy_without_retry_after http_api.py '"Retry-After": "2", "Content-Type": "application/json"}, json.dumps(' '"Content-Type": "application/json"}, json.dumps(' "throttled_first_click"
+run busy_not_private         http_api.py 'return 503, {**SECURITY, **PRIVATE, "Retry-After"' 'return 503, {**SECURITY, "Retry-After"' "throttled_first_click"
+run transaction_throttle_missed store.py 'return code == "TransactionCanceledException" and any(' 'return False and any(' "throttled_first_click"
+run throttle_codes_not_recognised store.py 'if code in THROTTLE_CODES:' 'if False:' "throttled_first_click"
+# ---- board cache under throttling ----
+TESTS=tests/test_board_throttle.py
+run board_hammers_when_throttled  leaderboard.py '                f = self._failed.get(view)
+                if f and now < f[0]:' '                f = None
+                if f and now < f[0]:' "tries_once_per_retry_window"
+run board_never_serves_stale      leaderboard.py '        if e is not None and now - e[0] <= self.max_stale_s:' '        if False:' "serves_the_last_good_board"
+run board_stale_forever           leaderboard.py '        if e is not None and now - e[0] <= self.max_stale_s:' '        if e is not None:' "not_served_forever"
+run board_invalidate_keeps_stale  leaderboard.py '            self._entries.clear()                           # also forgets stale boards: after an unfreeze nobody may be served the frozen one' '            pass' "invalidate_forgets_stale"
+run board_hides_real_bugs         leaderboard.py '                    if not is_throttle(err):
+                        raise' '                    if False:
+                        raise' "other_errors_are_never_hidden"
 exit $fail

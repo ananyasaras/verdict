@@ -1,0 +1,183 @@
+diff --git a/services/verdict_svc/worker.py b/services/verdict_svc/worker.py
+index b2b0fb6..cf68e0e 100644
+--- a/services/verdict_svc/worker.py
++++ b/services/verdict_svc/worker.py
+@@ -10,21 +10,24 @@ Rules that make duplicates and crashes safe:
+      only find it 'busy'.
+ """
+ import logging
++import random
+ import time
+ import uuid
+ 
+ from . import wire
+ from .backends import JudgeInvocationError
+ from .problems import BundleUnavailable, ProblemNotFound
++from .store import is_throttle
+ 
+ log = logging.getLogger("worker")
+ 
+ 
+ class Worker:
+     def __init__(self, store, queue, backend, load_problem, lease_s: float = 60.0, name: str = "w",
+-                 max_request_bytes: int = wire.MAX_REQUEST_BYTES, clock=None):
++                 max_request_bytes: int = wire.MAX_REQUEST_BYTES, clock=None, db_retry_s: float = 0.0):
+         self.store, self.queue, self.backend, self.load_problem = store, queue, backend, load_problem
+         self.lease_s, self.name, self.max_request_bytes = lease_s, name, max_request_bytes
++        self.db_retry_s = db_retry_s             # how long to keep retrying a THROTTLED database call before giving the message back (0 = never, the old behaviour)
+         self.clock = clock or time.time          # injectable so tests can say "judged at 11:31"
+         self.stats = {"claimed": 0, "applied": 0, "lost": 0, "dup_done": 0, "busy": 0, "infra_error": 0, "too_large": 0}
+ 
+@@ -34,11 +37,26 @@ class Worker:
+             self.process(m)
+         return bool(msgs)
+ 
++    def _db(self, fn, *a, **k):
++        """Run a database call; if DynamoDB says throughput is exhausted, retry with jittered backoff for up to `db_retry_s` seconds.
++        Why: the expensive part (judging) is already done. Giving the message back costs a whole queue visibility timeout (a minute) and a re-judge;
++        waiting a second or two for the table's budget costs a second or two. Only throttling is retried here: every other error propagates."""
++        deadline, delay = time.monotonic() + self.db_retry_s, 0.1
++        while True:
++            try:
++                return fn(*a, **k)
++            except Exception as e:
++                if not is_throttle(e) or time.monotonic() + delay >= deadline:
++                    raise
++                self.stats["db_throttled_retries"] = self.stats.get("db_throttled_retries", 0) + 1
++                time.sleep(random.uniform(delay / 2, delay))
++                delay = min(delay * 2, 2.0)
++
+     def process(self, msg) -> str:
+         import json
+         sid = json.loads(msg["Body"])["submission_id"]
+         token = f"{self.name}-{uuid.uuid4().hex[:8]}"
+-        state, meta = self.store.claim(sid, token, self.lease_s)
++        state, meta = self._db(self.store.claim, sid, token, self.lease_s)
+         if state == "done":                       # duplicate delivery of a finished submission: nothing to do
+             self.stats["dup_done"] += 1
+             self.queue.delete(msg)
+@@ -48,7 +66,7 @@ class Worker:
+             return state
+         self.stats["claimed"] += 1
+         try:
+-            source = self.store.get_source(sid)
++            source = self._db(self.store.get_source, sid)
+             # pinned: the bundle recorded at submit time, never "whatever is current now"
+             prob = self.load_problem(meta.get("problem_ref", meta["problem"]), meta.get("bundle"))
+             event = {"id": sid, "lang": meta["lang"], "source": source, "tests": prob["tests"],
+@@ -57,15 +75,15 @@ class Worker:
+             verdict = self.backend.judge(event)
+         except wire.RequestTooLarge as e:                         # can never succeed: finish as IE instead of retrying forever
+             self.stats["too_large"] += 1
+-            self.store.fail(sid, f"request too large: {e}", now=self.clock())
++            self._db(self.store.fail, sid, f"request too large: {e}", now=self.clock())
+             self.queue.delete(msg)
+             return "too_large"
+         except (JudgeInvocationError, BundleUnavailable, ProblemNotFound) as e:   # infrastructure/config failure, not a verdict
+             self.stats["infra_error"] += 1
+             log.warning("cannot judge %s: %s: %s", sid, type(e).__name__, e)
+-            self.store.release(sid, token)
++            self._db(self.store.release, sid, token)
+             return "infra_error"                                  # message NOT deleted -> redelivery; DLQ + IE if it never works
+-        result = self.store.complete(sid, token, verdict, now=self.clock())
++        result = self._db(self.store.complete, sid, token, verdict, now=self.clock())
+         self.stats["applied" if result == "applied" else "lost"] += 1
+         self.queue.delete(msg)                    # done by us, or by whoever took over: either way this message is finished
+         return result
+diff --git a/tests/test_worker_patience.py b/tests/test_worker_patience.py
+new file mode 100644
+index 0000000..f02a6d2
+--- /dev/null
++++ b/tests/test_worker_patience.py
+@@ -0,0 +1,91 @@
++"""The worker's patience with a throttled database: the judging work is already done, so wait a little for the table's budget before giving the
++message back (which costs a whole queue visibility timeout plus a second judging). Only THROTTLING is retried."""
++import time
++
++import pytest
++from botocore.exceptions import ClientError
++from test_pipeline import PROBLEMS, START, submit
++from verdict_svc.backends import FakeJudge
++from verdict_svc.worker import Worker
++
++pytestmark = pytest.mark.local_aws
++
++
++def throttle_error(op="TransactWriteItems"):
++    return ClientError({"Error": {"Code": "ProvisionedThroughputExceededException", "Message": "simulated"}}, op)
++
++
++class Flaky:
++    """Wrap Store.complete: raise `err` for the first n calls, then work."""
++    def __init__(self, store, n, err):
++        self.real, self.n, self.err, self.calls = store.complete, n, err, 0
++        store.complete = self
++
++    def __call__(self, *a, **k):
++        self.calls += 1
++        if self.calls <= self.n:
++            raise self.err
++        return self.real(*a, **k)
++
++
++def worker(env, retry_s):
++    return Worker(env.store, env.queue, FakeJudge(), lambda p, b=None: PROBLEMS[p], lease_s=60, name="w", db_retry_s=retry_s, clock=lambda: START + 400)
++
++
++def test_throttled_complete_is_retried_and_the_verdict_is_recorded_once(make_env):
++    env = make_env(visibility_s=30)
++    sid = submit(env)["id"]
++    flaky = Flaky(env.store, 3, throttle_error())
++    w = worker(env, 20.0)
++    t0 = time.monotonic()
++    assert w.run_once(wait_s=2) is True
++    assert flaky.calls == 4 and w.stats["db_throttled_retries"] == 3 and w.stats["applied"] == 1
++    assert time.monotonic() - t0 < 10                                       # a few hundred ms of backoff, not a visibility timeout
++    meta = env.store.get_meta(sid)
++    assert meta["status"] == "DONE" and meta["verdict"] == "AC"
++    assert env.queue.depth() == {"visible": 0, "in_flight": 0, "delayed": 0} or env.wait_idle(5)   # message was deleted
++
++
++def test_other_errors_are_not_retried(make_env):
++    env = make_env(visibility_s=30)
++    submit(env)
++    other = ClientError({"Error": {"Code": "ValidationException", "Message": "nope"}}, "TransactWriteItems")
++    flaky = Flaky(env.store, 5, other)
++    w = worker(env, 20.0)
++    with pytest.raises(ClientError):
++        w.run_once(wait_s=2)
++    assert flaky.calls == 1 and not w.stats.get("db_throttled_retries")
++
++
++def test_gives_the_message_back_when_the_budget_is_spent(make_env):
++    env = make_env(visibility_s=2)
++    sid = submit(env)["id"]
++    flaky = Flaky(env.store, 10_000, throttle_error())
++    w = worker(env, 0.5)
++    t0 = time.monotonic()
++    with pytest.raises(ClientError):
++        w.run_once(wait_s=2)
++    assert 0.2 < time.monotonic() - t0 < 5                                  # it waited about its budget, then stopped
++    assert env.store.get_meta(sid)["status"] == "RUNNING"                  # claimed, never completed: the lease protects it, redelivery will pick it up
++
++
++def test_default_is_the_old_behaviour_no_waiting(make_env):
++    env = make_env(visibility_s=30)
++    submit(env)
++    flaky = Flaky(env.store, 1, throttle_error())
++    w = worker(env, 0.0)
++    t0 = time.monotonic()
++    with pytest.raises(ClientError):
++        w.run_once(wait_s=2)
++    assert flaky.calls == 1 and time.monotonic() - t0 < 2
++
++
++def test_a_transaction_cancelled_for_throttling_counts_as_throttling(make_env):
++    env = make_env(visibility_s=30)
++    sid = submit(env)["id"]
++    cancelled = ClientError({"Error": {"Code": "TransactionCanceledException", "Message": "x"},
++                             "CancellationReasons": [{"Code": "None"}, {"Code": "ThrottlingError"}]}, "TransactWriteItems")
++    flaky = Flaky(env.store, 2, cancelled)
++    w = worker(env, 20.0)
++    assert w.run_once(wait_s=2) is True and flaky.calls == 3
++    assert env.store.get_meta(sid)["status"] == "DONE"
