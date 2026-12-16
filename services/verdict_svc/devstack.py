@@ -19,6 +19,7 @@ from .contest_config import COLLEGE_CONTEST
 from .backends import ContainerJudge, FakeJudge
 from .http_api import MAX_BODY, App
 from .leaderboard import BoardCache
+from .sweeper import Sweeper
 from .problems import ProblemStore
 from .worker import Worker
 
@@ -65,6 +66,12 @@ def seed(store, bundle: str, contest_id: str = "demo", users=None, config=None) 
     for u, n in (users if users is not None else DEMO_USERS):
         store.register(contest_id, u, n)
     store.add_organizer(contest_id, "olga", "Olga (organizer)")
+
+
+def seed_real(store, bundle: str, contest_id: str, hours: float, now: float, config=None) -> None:
+    """The contest for normal (non-demo) local use: starts now, runs `hours`, REAL clock, no preset people (accounts come from sign-up)."""
+    store.create_contest({"id": contest_id, "name": "Verdict practice contest", "start": int(now), "end": int(now + hours * 3600), "freeze_min": 30,
+                          "problems": [{"label": "A", "problem": "aplusb", "title": "A + B"}], "bundle": bundle, **(config or {})})
 
 
 def _is_loopback(host: str) -> bool:
@@ -127,17 +134,25 @@ class _Gated:
 class Stack:
     def __init__(self, ddb_url, sqs_url, *, host="127.0.0.1", port=0, judge="container", dev=True, ttl_s=5.0, contest_id="demo", workers=1, config_ttl_s=0.0, reject_ttl_s=0.0, fake_delay=0.0, advancing_clock=False,
                  users=None, contest_config=None, ddb_max_attempts=None, judge_overhead_s=0.0,
-                 visibility_s=30, lease_s=60, max_receives=5, worker_ddb_attempts=None):
+                 visibility_s=30, lease_s=60, max_receives=5, worker_ddb_attempts=None,
+                 table=None, demo=True, contest_hours=168.0, session_cache_s=0.0, sweep_s=0.0):
         if not _is_loopback(host):
             raise SystemExit("refusing to bind the local dev stack (test identities, no passwords) to a non-loopback address")
         self.tmp = tempfile.TemporaryDirectory(prefix="verdict-dev-")
-        self.clock = SimClock(at(10, 0), advancing=advancing_clock)
+        self.demo = demo                          # demo/test mode: preset identities, no-password sign-in, simulated clock panel. OFF in normal use.
+        self.clock = SimClock(at(10, 0), advancing=advancing_clock) if demo else time.time
         ddb, sqs = storemod.make_client(ddb_url, max_attempts=ddb_max_attempts), queueing.make_client(sqs_url)
         from .throttle_sim import ThrottleModel
         self.throttle = ThrottleModel(ddb)          # created OFF; a rehearsal switches it on after setup (.enabled = True)
-        table = "dev" + uuid.uuid4().hex[:8]
-        storemod.create_table(ddb, table)
+        self.persistent = table is not None       # a named table lives in the database's own files and survives restarts
+        table = table or "dev" + uuid.uuid4().hex[:8]
+        try:
+            storemod.create_table(ddb, table)
+            fresh = True
+        except ddb.exceptions.ResourceInUseException:
+            fresh = False                         # the table (and everything in it) is already there from an earlier run
         self.store = storemod.Store(ddb, table)
+        self.table = table
         if worker_ddb_attempts:                      # the dispatcher/judge side gets its OWN client (own retry budget) but shares the table, hence the same throttle bucket
             wc = storemod.make_client(ddb_url, max_attempts=worker_ddb_attempts)
             self.throttle.attach(wc)
@@ -147,21 +162,30 @@ class Stack:
         qurl, dlq = queueing.create_queues(sqs, "dev" + uuid.uuid4().hex[:8], visibility_s, max_receives)
         self.queue, self.dlq = queueing.Queue(sqs, qurl), queueing.Queue(sqs, dlq)
         root, bundle = build_bundle(self.tmp.name)
-        seed(self.store, bundle, contest_id, users=users, config=contest_config)
+        if self.store.get_contest(contest_id) is None:           # only the FIRST start of a persistent database seeds anything
+            if demo:
+                seed(self.store, bundle, contest_id, users=users, config=contest_config)
+            else:
+                seed_real(self.store, bundle, contest_id, contest_hours, time.time(), config=contest_config)
         self._stop, self.paused = threading.Event(), threading.Event()     # paused: test hook to hold judging while the contest clock moves
         problems = ProblemStore(root)
         self.judges = [_Gated(ContainerJudge() if judge == "container" else FakeJudge(delay=fake_delay), self.paused, judge_overhead_s) for _ in range(workers)]
         self.worker_errors = collections.Counter()
+        self._last_sweep = time.monotonic()
         self.workers = [Worker(self.worker_store, self.queue, j, problems.load, lease_s=lease_s, clock=self.clock, name=f"w{i}") for i, j in enumerate(self.judges)]
         self.judge, self.worker = self.judges[0], self.workers[0]
         self.cache = BoardCache(self.store, contest_id, ttl_s=ttl_s, clock=time.monotonic, now=self.clock)   # TTL in real time, banner in contest time
-        self.app = App(self.store, self.queue, self.cache, Sessions(), contest_id=contest_id, clock=self.clock,
-                       statements_dir=os.path.join(REPO, "examples", "statements"), web_dir=os.path.join(REPO, "web"), dev=dev,
-                       secure_cookie=False, on_dev_clock=self.clock.set, config_ttl_s=config_ttl_s, reject_ttl_s=reject_ttl_s)
+        self.app = App(self.store, self.queue, self.cache, Sessions(self.store, cache_s=session_cache_s), contest_id=contest_id, clock=self.clock,
+                       statements_dir=os.path.join(REPO, "examples", "statements"), web_dir=os.path.join(REPO, "web"), dev=dev and demo,
+                       secure_cookie=False, on_dev_clock=(self.clock.set if demo else None), config_ttl_s=config_ttl_s, reject_ttl_s=reject_ttl_s)
         _Handler.app = self.app
         self.httpd = ThreadingHTTPServer((host, port), _Handler)
         self.httpd.daemon_threads = True
         self.url = f"http://{host}:{self.httpd.server_address[1]}"
+        self.sweeper = Sweeper(self.worker_store, self.queue, grace_s=10.0)
+        if sweep_s:                               # after a restart the (in-memory) queue is empty: put unfinished submissions back on it
+            self.sweeper.run_once(now=self.clock())
+        self.sweep_s = sweep_s
         self._threads = [threading.Thread(target=self.httpd.serve_forever, daemon=True)] + [threading.Thread(target=self._work, args=(w,), daemon=True) for w in self.workers]
 
     def scan(self, prefix: str) -> list:
@@ -181,6 +205,8 @@ class Stack:
             try:
                 if time.monotonic() - last_drain > 5:        # the dead-letter drain (design: finish poisoned submissions as IE) runs on a timer here
                     last_drain = time.monotonic(); drain_dlq(self.worker_store, self.dlq)
+                if self.sweep_s and worker is self.workers[0] and time.monotonic() - self._last_sweep > self.sweep_s:
+                    self._last_sweep = time.monotonic(); self.sweeper.run_once(now=self.clock())
                 worker.run_once(wait_s=1)
             except Exception as e:
                 self.worker_errors[type(e).__name__ + (":" + e.response["Error"]["Code"] if hasattr(e, "response") else "")] += 1
@@ -205,9 +231,18 @@ def main():
     ap.add_argument("--ddb", required=True); ap.add_argument("--sqs", required=True)
     ap.add_argument("--host", default="127.0.0.1"); ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--judge", choices=["container", "fake"], default="container")
+    ap.add_argument("--demo", action="store_true", help="DEMO/TEST MODE: preset identities (Alice, Bob, Olga...) with no password and a simulated clock")
+    ap.add_argument("--table", default=None, help="persistent table name (data survives restarts); default: throw-away table")
+    ap.add_argument("--contest", default=None); ap.add_argument("--contest-hours", type=float, default=168.0)
+    ap.add_argument("--state-file", default=None, help="write the emulator endpoints here so scripts/create_organizer.py can find them")
     a = ap.parse_args()
-    s = Stack(a.ddb, a.sqs, host=a.host, port=a.port, judge=a.judge, config_ttl_s=5.0, reject_ttl_s=2.0).start()   # same cache settings as the design
-    print(f"\nVerdict (LOCAL, test identities, simulated clock) -> {s.url}\nCtrl-C to stop.\n", flush=True)
+    cid = a.contest or ("demo" if a.demo else "club")
+    s = Stack(a.ddb, a.sqs, host=a.host, port=a.port, judge=a.judge, config_ttl_s=5.0, reject_ttl_s=2.0, contest_config=COLLEGE_CONTEST, demo=a.demo, table=a.table,
+              contest_id=cid, contest_hours=a.contest_hours, session_cache_s=5.0, sweep_s=30.0, advancing_clock=False).start()
+    if a.state_file:
+        with open(a.state_file, "w") as f:
+            json.dump({"ddb": a.ddb, "sqs": a.sqs, "table": s.table, "contest": cid, "url": s.url}, f)
+    print(f"\nVerdict (LOCAL, {'DEMO MODE: preset identities, simulated clock' if a.demo else 'real accounts, real clock'}) -> {s.url}\nCtrl-C to stop.\n", flush=True)
     try:
         while True:
             time.sleep(3600)
