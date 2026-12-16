@@ -28,4 +28,9 @@ run editor_cleared_on_success web/app.js '    state.lastSubmission = null; state
 run edited_retry_reuses_old_id web/app.js 'if (!state.pending || state.pending.lang !== snap.lang || state.pending.source !== snap.source)' 'if (!state.pending)' tests/test_browser_limit.py
 run snapshot_is_editable    web/app.js 'h("textarea", { readonly: true, "data-testid": "snapshot"' 'h("textarea", { "data-testid": "snapshot"' tests/test_browser_accounts.py
 run changed_note_never_shown web/app.js 'const differs = a && (src.value !== a.source || lang.value !== a.lang);' 'const differs = false;' tests/test_browser_accounts.py
+run my_row_not_marked       web/app.js 'class: r.user === mine ? "me" : ""' 'class: ""' tests/test_browser_design.py
+run tap_does_not_open_tip   web/app.js 'b.classList.toggle("open", open); placeTip(b); },' 'placeTip(b); },' tests/test_browser_design.py
+run refresh_drops_open_tip  web/app.js 'if (b) { b.classList.add("open"); placeTip(b); } }' 'if (false) { }' tests/test_browser_design.py
+run cooldown_never_started  web/app.js 'if (state.contest.min_interval_s) startCooldown(state.contest.min_interval_s);' '' tests/test_browser_design.py
+run mobile_tab_loses_draft  web/app.js 'ws.dataset.view = v;' 'ws.dataset.view = v; src.value = "";' tests/test_browser_design.py
 exit $fail
