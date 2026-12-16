@@ -1,0 +1,238 @@
+"""The HTTP layer: one pure function `App.handle(method, path, headers, body) -> (status, headers, body)`, so the same code runs behind the local
+dev server and (later) a Lambda function URL. Roles are enforced HERE, in the handlers, not in the frontend.
+
+Cache rules (the part that is easy to get wrong):
+  PUBLIC endpoints (/api/board, /api/contest, /api/problems/*, static files) ignore cookies completely, never Set-Cookie, and may be cached
+    by a shared cache for a few seconds: `Cache-Control: public, max-age=2` (board/contest).
+  EVERYTHING ELSE (sessions, personal verdicts, organizer data, every POST) is `Cache-Control: private, no-store` + `Vary: Cookie`, so a CDN
+    or proxy must not store it or hand it to someone else.
+Access rules: no cookie = 401; wrong role = 403; someone else's submission = 404 (indistinguishable from a missing one)."""
+import json
+import os
+import re
+import uuid
+from typing import Callable, Optional, Tuple
+
+from . import api, contest_api, wire
+from .auth import COOKIE, Sessions, parse_cookies
+from .views import submission_view
+
+MAX_BODY = 512 * 1024                 # 64 KB of source can JSON-escape to ~6x; this is generous and bounds memory
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+          "/style.css": ("style.css", "text/css; charset=utf-8")}
+SECURITY = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+            "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
+PUBLIC_CC = "public, max-age=2"
+PRIVATE = {"Cache-Control": "private, no-store", "Vary": "Cookie"}
+
+
+class Resp(Exception):
+    def __init__(self, status, payload, headers=None):
+        self.status, self.payload, self.headers = status, payload, headers or {}
+
+
+def err(status, code, message, **extra):
+    return Resp(status, {"error": code, "message": message, **extra})
+
+
+class App:
+    def __init__(self, store, queue, cache, sessions: Sessions, *, contest_id: str, clock: Callable[[], float], statements_dir: str,
+                 web_dir: str, dev: bool = False, secure_cookie: bool = True, on_dev_clock: Optional[Callable[[float], None]] = None):
+        self.store, self.queue, self.cache, self.sessions = store, queue, cache, sessions
+        self.cid, self.clock, self.statements_dir, self.web_dir = contest_id, clock, statements_dir, web_dir
+        self.dev, self.secure_cookie, self.on_dev_clock = dev, secure_cookie, on_dev_clock
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def handle(self, method: str, path: str, headers: dict, body: bytes = b"") -> Tuple[int, dict, bytes]:
+        headers = {k.lower(): v for k, v in (headers or {}).items()}
+        try:
+            try:
+                status, hdrs, payload = self._route(method.upper(), path.split("?", 1)[0], headers, body)
+            except Resp as r:
+                status, payload = r.status, r.payload
+                hdrs = {**r.headers}
+            if isinstance(payload, (dict, list)):
+                payload = json.dumps(payload, separators=(",", ":")).encode()
+                hdrs.setdefault("Content-Type", "application/json")
+            # a response that did not say it is public is private: default-deny for caches
+            if "Cache-Control" not in hdrs:
+                hdrs.update(PRIVATE)
+            return status, {**SECURITY, **hdrs}, payload
+        except Exception:                                    # never leak internals or stack traces
+            import logging
+            logging.getLogger("http").exception("unhandled")
+            return 500, {**SECURITY, **PRIVATE, "Content-Type": "application/json"}, b'{"error":"internal","message":"Something went wrong on our side."}'
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def _session(self, headers) -> Optional[dict]:
+        return self.sessions.verify(parse_cookies(headers.get("cookie", "")).get(COOKIE), self.clock())
+
+    def _require(self, headers, role: str) -> dict:
+        s = self._session(headers)
+        if s is None:
+            raise err(401, "login_required", "Please sign in.")
+        if s["role"] != role:
+            raise err(403, "forbidden", "You do not have access to this.")
+        return s
+
+    def _json(self, headers, body) -> dict:
+        if len(body) > MAX_BODY:
+            raise err(413, "body_too_large", "That request is too large.")
+        if not headers.get("content-type", "").startswith("application/json"):
+            raise err(415, "json_required", "Expected a JSON request.")
+        try:
+            d = json.loads(body or b"{}")
+        except ValueError:
+            raise err(400, "bad_json", "Malformed request.")
+        if not isinstance(d, dict):
+            raise err(400, "bad_json", "Malformed request.")
+        return d
+
+    def _csrf(self, headers):
+        """State-changing requests must carry a custom header (a cross-site page cannot add one without a CORS preflight we never allow)
+        and, if the browser sent an Origin, it must be this site. SameSite=Strict on the cookie is the first wall; this is the second."""
+        if headers.get("x-verdict") != "1":
+            raise err(403, "csrf", "Missing request header.")
+        origin, host = headers.get("origin"), headers.get("host", "")
+        if origin and origin.split("://", 1)[-1] != host:
+            raise err(403, "csrf", "Cross-site request refused.")
+
+    def _cookie(self, token: str, max_age: int) -> str:
+        c = f"{COOKIE}={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={max_age}"
+        return c + ("; Secure" if self.secure_cookie else "")
+
+    def _contest(self) -> dict:
+        c = self.store.get_contest(self.cid)
+        if c is None:
+            raise err(404, "no_contest", "No such contest.")
+        return c
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def _route(self, m, p, h, body):
+        if m == "GET" and p in STATIC:
+            name, ctype = STATIC[p]
+            with open(os.path.join(self.web_dir, name), "rb") as f:
+                return 200, {"Content-Type": ctype, "Cache-Control": "public, max-age=60"}, f.read()
+        if not p.startswith("/api/"):
+            raise err(404, "not_found", "Not found.")
+        if m == "POST":
+            self._csrf(h)
+
+        # ---- public: no cookies read, none set, shared caches allowed -------------------------------------------------
+        if (m, p) == ("GET", "/api/contest"):
+            c = self._contest()
+            return 200, {"Cache-Control": PUBLIC_CC}, {"id": c["id"], "name": c["name"], "start": c["start"], "end": c["end"],
+                                                      "freeze_min": c["freeze_min"], "problems": [{"label": x["label"], "title": x.get("title", x["label"])} for x in c["problems"]]}
+        if m == "GET" and p.startswith("/api/problems/"):
+            c, label = self._contest(), p.rsplit("/", 1)[1]
+            prob = next((x for x in c["problems"] if x["label"] == label), None)
+            if prob is None or not re.match(r"^[A-Za-z0-9_-]{1,32}$", prob["problem"]):
+                raise err(404, "not_found", "No such problem.")
+            with open(os.path.join(self.statements_dir, prob["problem"] + ".md"), encoding="utf-8") as f:
+                return 200, {"Cache-Control": PUBLIC_CC}, {"label": label, "title": prob.get("title", label), "statement": f.read(),
+                                                          "source_limit_bytes": api.MAX_SOURCE_BYTES}
+        if (m, p) == ("GET", "/api/board"):
+            return 200, {"Cache-Control": PUBLIC_CC}, self.cache.get("public")
+
+        # ---- dev-only helpers (refuse to exist unless the server was started in dev mode) --------------------------------
+        if p.startswith("/api/dev/"):
+            if not self.dev:
+                raise err(404, "not_found", "Not found.")
+            return self._dev(m, p, h, body)
+
+        # ---- session ------------------------------------------------------------------------------------------------
+        if (m, p) == ("POST", "/api/logout"):
+            return 200, {**PRIVATE, "Set-Cookie": self._cookie("", 0)}, {"ok": True}
+        if (m, p) == ("GET", "/api/me"):
+            s = self._require_any(h)
+            who = self.store.get_organizer(self.cid, s["user"]) if s["role"] == "organizer" else self.store.get_participant(self.cid, s["user"])
+            if who is None:
+                raise err(401, "login_required", "Please sign in.")
+            return 200, {}, {"user": s["user"], "role": s["role"], "name": who["name"], "now": int(self.clock())}
+
+        # ---- contestant ---------------------------------------------------------------------------------------------
+        if (m, p) == ("POST", "/api/submissions"):
+            s = self._require(h, "contestant")
+            d = self._json(h, body)
+            lang, label, source, cid = d.get("lang"), d.get("label"), d.get("source"), d.get("client_id")
+            if not isinstance(source, str) or not isinstance(label, str) or lang not in api.LANGS:
+                raise err(400, "bad_request", "Choose a problem and a language, and paste your code.")
+            n = len(source.encode("utf-8"))
+            if n == 0:
+                raise err(400, "empty_source", "Your code is empty.")
+            if n > api.MAX_SOURCE_BYTES:                     # the PUBLISHED limit, enforced here as well as in the form
+                raise err(413, "source_too_large", f"Your code is {n / 1024:.1f} KB; the limit is {api.MAX_SOURCE_BYTES // 1024} KB. Shorten it and submit again.",
+                          size_bytes=n, limit_bytes=api.MAX_SOURCE_BYTES)
+            if cid is not None and not (isinstance(cid, str) and UUID_RE.match(cid)):
+                raise err(400, "bad_request", "Malformed request.")
+            try:
+                r = contest_api.submit(self.store, self.queue, contest_id=self.cid, user=s["user"], label=label, lang=lang, source=source,
+                                       submission_id=cid, now=self.clock())
+            except api.BadRequest as e:
+                raise err(400, "rejected", str(e).capitalize() + ".")
+            return 202, {}, {"id": r["id"], "created": r["created"]}
+        if (m, p) == ("GET", "/api/submissions"):
+            s = self._require(h, "contestant")
+            return 200, {}, {"submissions": [submission_view(x) for x in self.store.list_user_submissions(self.cid, s["user"], limit=10)]}
+        if m == "GET" and p.startswith("/api/submissions/"):
+            s = self._require_any(h)
+            sid = p.rsplit("/", 1)[1]
+            meta = self.store.get_meta(sid) if UUID_RE.match(sid) else None
+            organizer = s["role"] == "organizer"
+            if meta is None or meta["contest"] != self.cid or (not organizer and meta["user"] != s["user"]):
+                raise err(404, "not_found", "No such submission.")      # same answer for "not yours" and "does not exist"
+            return 200, {}, submission_view(meta, include_internal=organizer)
+
+        # ---- organizer ----------------------------------------------------------------------------------------------
+        if (m, p) == ("GET", "/api/admin/board"):
+            self._require(h, "organizer")
+            c = self._contest()
+            freeze_start = c["end"] - c["freeze_min"] * 60
+            state = {"public_frozen": self.clock() >= freeze_start and not c.get("unfrozen_at"), "unfrozen_at": c.get("unfrozen_at"),
+                     "ended": self.clock() >= c["end"]}
+            return 200, {}, {"board": self.cache.get("full", admin=True), "public_state": state}
+        if (m, p) == ("POST", "/api/admin/unfreeze"):
+            self._require(h, "organizer")
+            d = self._json(h, body)
+            if d.get("confirm") != "unfreeze":
+                raise err(400, "confirm_required", 'Send {"confirm": "unfreeze"} to confirm. This cannot be undone.')
+            c = self._contest()
+            if self.clock() < c["end"]:
+                raise err(409, "contest_running", "The contest has not ended yet.")
+            if c.get("unfrozen_at"):
+                return 200, {}, {"ok": True, "already": True, "unfrozen_at": c["unfrozen_at"]}
+            self.store.unfreeze(self.cid, now=self.clock())
+            self.cache.invalidate()
+            return 200, {}, {"ok": True, "already": False, "unfrozen_at": int(self.clock())}
+        raise err(404, "not_found", "Not found.")
+
+    def _require_any(self, headers) -> dict:
+        s = self._session(headers)
+        if s is None:
+            raise err(401, "login_required", "Please sign in.")
+        return s
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def _dev(self, m, p, h, body):
+        """TEST IDENTITIES ONLY. Exists only when the server is started with --dev on loopback. No passwords: choosing a name signs you in."""
+        if (m, p) == ("GET", "/api/dev/identities"):
+            parts, _ = self.store.list_participants(self.cid)
+            orgs = self.store.list_organizers(self.cid)
+            return 200, {**PRIVATE}, {"identities": [{"user": o["user"], "name": o["name"], "role": "organizer"} for o in orgs] +
+                                      [{"user": x["user"], "name": x["name"], "role": "contestant"} for x in parts]}
+        if (m, p) == ("POST", "/api/dev/login"):
+            user = self._json(h, body).get("user")
+            org = self.store.get_organizer(self.cid, user) if isinstance(user, str) else None
+            who = org or (self.store.get_participant(self.cid, user) if isinstance(user, str) else None)
+            if who is None:
+                raise err(404, "unknown_identity", "No such test identity.")
+            role = "organizer" if org else "contestant"
+            return 200, {**PRIVATE, "Set-Cookie": self._cookie(self.sessions.issue(user, role, self.clock()), 8 * 3600)}, {"user": user, "role": role}
+        if (m, p) == ("POST", "/api/dev/clock"):
+            t = self._json(h, body).get("t")
+            if not isinstance(t, (int, float)) or self.on_dev_clock is None:
+                raise err(400, "bad_request", "Need a number.")
+            self.on_dev_clock(float(t))
+            return 200, {**PRIVATE}, {"now": int(self.clock())}
+        raise err(404, "not_found", "Not found.")

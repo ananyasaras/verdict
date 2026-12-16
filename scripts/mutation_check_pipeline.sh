@@ -66,4 +66,36 @@ run cache_not_single_flight leaderboard.py '        with self._lock:            
 run full_board_public   leaderboard.py '        if view == "full" and not admin:' '        if False:' "admin_only"
 run view_passthrough    views.py   'if meta["verdict"] in VISIBLE_DETAIL_FOR and meta.get("detail"):' 'if meta.get("detail"):' "whitelist"
 run view_shows_test_idx views.py   '    if include_internal:' '    if True:' "whitelist"
+
+# ---- M5: HTTP handlers, sessions, caches ----
+TESTS=tests/test_http.py
+run role_admin_board_any_user  http_api.py 'self._require(h, "organizer")
+            c = self._contest()
+            freeze_start' 'self._require_any(h)
+            c = self._contest()
+            freeze_start' "anonymous_gets_401 or private_responses or contestant_403"
+run role_unfreeze_any_user     http_api.py 'self._require(h, "organizer")
+            d = self._json(h, body)' 'self._require_any(h)
+            d = self._json(h, body)' "unfreeze_is_organizer_only"
+run role_submit_any_user       http_api.py 's = self._require(h, "contestant")
+            d = self._json(h, body)' 's = self._require_any(h)
+            d = self._json(h, body)' "organizer_cannot_submit"
+run owner_check_removed        http_api.py 'or (not organizer and meta["user"] != s["user"])' 'or False' "bobs_verdict_is_private"
+run unfreeze_no_confirmation   http_api.py 'if d.get("confirm") != "unfreeze":' 'if False:' "unfreeze_is_organizer_only"
+run unfreeze_while_running     http_api.py 'if self.clock() < c["end"]:' 'if False:' "unfreeze_is_organizer_only"
+run no_default_private         http_api.py 'if "Cache-Control" not in hdrs:
+                hdrs.update(PRIVATE)' 'pass' "private_responses"
+run admin_board_public_cache   http_api.py 'return 200, {}, {"board": self.cache.get("full", admin=True)' 'return 200, {"Cache-Control": PUBLIC_CC}, {"board": self.cache.get("full", admin=True)' "private_responses"
+run csrf_header_not_required   http_api.py 'if headers.get("x-verdict") != "1":' 'if False:' "custom_header"
+run csrf_origin_not_checked    http_api.py 'if origin and origin.split("://", 1)[-1] != host:' 'if False:' "custom_header"
+run source_limit_not_enforced  http_api.py 'if n > api.MAX_SOURCE_BYTES:                     # the PUBLISHED limit, enforced here as well as in the form' 'if False:' "source_limit"
+run cookie_not_samesite        http_api.py 'HttpOnly; SameSite=Strict' 'HttpOnly; SameSite=None' "httponly_samesite"
+run cookie_not_httponly        http_api.py 'HttpOnly; SameSite=Strict' 'SameSite=Strict' "httponly_samesite"
+run dev_endpoints_always_on    http_api.py '            if not self.dev:
+                raise err(404, "not_found", "Not found.")
+            return self._dev' '            return self._dev' "dev_login_does_not_exist"
+run session_never_expires      auth.py 'or d["exp"] <= now' 'or False' "forged_tampered_and_expired"
+run session_signature_ignored  auth.py 'if not hmac.compare_digest(_b64(hmac.new(self._secret, body.encode(), hashlib.sha256).digest()), sig):' 'if False:' "forged_tampered_and_expired"
+run security_headers_dropped   http_api.py 'return status, {**SECURITY, **hdrs}, payload' 'return status, {**hdrs}, payload' "security_headers"
+run errors_leak_internals      http_api.py 'return 500, {**SECURITY, **PRIVATE, "Content-Type": "application/json"}, b' 'return 500, {**SECURITY, **PRIVATE, "Content-Type": "application/json"}, str(__import__("traceback").format_exc()).encode() or b' "unhandled_errors"
 exit $fail

@@ -60,8 +60,11 @@ def build_board(contest: dict, participants: list, rows: list, *, now: float, pu
 class BoardCache:
     """Per-process cache. Single-flight: concurrent requests during a refresh wait for ONE database read, not N."""
 
-    def __init__(self, store, contest_id: str, ttl_s: float = 5.0, clock: Callable[[], float] = time.time):
+    def __init__(self, store, contest_id: str, ttl_s: float = 5.0, clock: Callable[[], float] = time.time,
+                 now: Optional[Callable[[], float]] = None):
+        """clock drives the TTL; now (default: clock) is the contest time shown in the `frozen` banner. They differ only in dev, where contest time is simulated."""
         self.store, self.cid, self.ttl_s, self.clock = store, contest_id, ttl_s, clock
+        self.now = now or clock
         self._entries, self._lock = {}, threading.Lock()
         self.refreshes, self.rcu = 0, 0.0
 
@@ -83,6 +86,6 @@ class BoardCache:
                 rows, r2 = self.store.all_user_rows(self.cid)
                 self.refreshes += 1
                 self.rcu += r1 + r2
-                e = (now, build_board(contest, parts, rows, now=now, public=(view == "public")))
+                e = (now, build_board(contest, parts, rows, now=self.now(), public=(view == "public")))
                 self._entries[view] = e
             return e[1]

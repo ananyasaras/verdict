@@ -33,13 +33,15 @@ Single table, provisioned 25 RCU / 25 WCU, **no GSIs** (an index would share the
 Per submission with a 5 KB source (typical contest solutions are 1-5 KB), including the sweeper's marker item:
 | Step | Operation | WCU | RCU |
 |---|---|---|---|
-| submit | transaction: META (<1 KB) + SRC (5 KB) + PEND marker (<1 KB) | 2 x (1 + 5 + 1) = **14** | 0 |
+| submit | transaction: META (<1 KB) + SRC (5 KB) + PEND marker (<1 KB) + USUB list entry (<1 KB) | 2 x (1 + 5 + 1 + 1) = **16** | 0 |
 | claim | update META | 1 | 0 |
 | fetch source | get SRC (strongly consistent) | 0 | 2 |
 | complete | get META, get standings, then transaction: META update + marker delete + standings put | 2 x (1 + 1 + 1) = **6** | 1 + 1 |
-| total | | **about 21 WCU** | **about 4 RCU** |
-- Sustained at 25 WCU/s: roughly 1.2 submissions/second (about 71/minute). Burst: DynamoDB can spend up to 5 minutes of unused provisioned capacity, so a 100-submission opening burst (about 2,100 WCU) is plausible but **not proven**; M7 must measure throttling on real DynamoDB.
+| total | | **about 23 WCU** | **about 4 RCU** |
+- Sustained at 25 WCU/s: roughly 1.1 submissions/second (about 65/minute; recomputed after M5 added the per-user list entry, which also raised the total to about 23 WCU). Burst: DynamoDB can spend up to 5 minutes of unused provisioned capacity, so a 100-submission opening burst (about 2,100 WCU) is plausible but **not proven**; M7 must measure throttling on real DynamoDB.
 - The marker costs +4 WCU per submission (+2 on submit, +2 on complete). That is the price of making stuck submissions findable.
+- The per-user list entry (USUB) lets a contestant list their own submissions without a GSI or a scan: +2 WCU per submission. Reading the list: one strongly consistent Query (about 1 RCU) + a batch get of up to 10 META items (about 10 RCU, strongly consistent so a contestant sees what they just submitted). The page loads the list ONCE per tab open (plus a Refresh button) and then polls only rows still judging, one GetItem (about 1 RCU) each every 3 s. An earlier draft polled the whole list every 3 s: about 20 RCU per poll per open tab, which would have used the whole read budget with a few dozen contestants. Fixed before anything was deployed; still unmeasured on real DynamoDB. The submit form polls its one submission every 2 s (about 0.5 RCU/s per judging contestant).
+- Leaderboard: one refresh reads every user row (measured on DynamoDB Local: 2.5 RCU for 100 tiny rows; real rows with long ledgers are larger) at most once per cache TTL per warm Lambda environment.
 - Source sits in its own item on purpose: an update is billed on item size, so a 10 KB source inside META would make every status update cost 10 WCU instead of 1.
 
 ### Sweeper read cost (how it finds stuck submissions)

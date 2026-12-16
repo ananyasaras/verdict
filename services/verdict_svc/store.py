@@ -12,6 +12,8 @@ Table `verdict` (PK S, SK S), provisioned, NO GSIs (the 25 RCU/25 WCU free allow
                     computed on read. One row per user (not per user+problem) so the leaderboard reads about 1 item per user, not 10.
   CONTEST#<id> / META          name, start, end, freeze_min, problems [{label, problem}], bundle (current test bundle), unfrozen_at
   CONTEST#<id> / USER#<user>   participant (display name)
+  CONTEST#<id> / ORG#<user>    organizer (never on the board)
+  USUB#<contest>#<user> / <submitted_at:012d>#<id>   the user's own submission list (+1 WCU per submission)
 """
 import time
 from decimal import Decimal
@@ -114,6 +116,30 @@ class Store:
                 return rows, rcu
             kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
 
+    def list_user_submissions(self, contest: str, user: str, limit: int = 20) -> list:
+        """Newest first. Strongly consistent so a contestant sees the submission they just made."""
+        r = self.c.query(TableName=self.t, KeyConditionExpression="PK = :p", ConsistentRead=True, ScanIndexForward=False, Limit=limit,
+                         ExpressionAttributeValues=_vals({":p": f"USUB#{contest}#{user}"}))
+        ids = [_unitem(i)["id"] for i in r["Items"]]
+        if not ids:
+            return []
+        keys = [_item({"PK": f"SUB#{i}", "SK": "META"}) for i in ids]
+        got = self.c.batch_get_item(RequestItems={self.t: {"Keys": keys, "ConsistentRead": True}})["Responses"][self.t]
+        by_id = {m["id"]: m for m in map(_unitem, got)}
+        return [by_id[i] for i in ids if i in by_id]
+
+    def add_organizer(self, cid: str, user: str, name: str) -> None:
+        self.c.put_item(TableName=self.t, Item=_item({"PK": f"CONTEST#{cid}", "SK": f"ORG#{user}", "user": user, "name": name}))
+
+    def list_organizers(self, cid: str) -> list:
+        r = self.c.query(TableName=self.t, KeyConditionExpression="PK = :p AND begins_with(SK, :u)", ConsistentRead=True,
+                         ExpressionAttributeValues=_vals({":p": f"CONTEST#{cid}", ":u": "ORG#"}))
+        return [_unitem(i) for i in r["Items"]]
+
+    def get_organizer(self, cid: str, user: str) -> Optional[dict]:
+        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"CONTEST#{cid}", "SK": f"ORG#{user}"}), ConsistentRead=True)
+        return _unitem(r.get("Item"))
+
     # ---- contests and participants -------------------------------------------------------------------------------------
     def create_contest(self, c: dict) -> bool:
         try:
@@ -171,11 +197,13 @@ class Store:
         m = {**meta, "PK": f"SUB#{sid}", "SK": "META", "status": "PENDING", "attempt": 0}
         s = {"PK": f"SUB#{sid}", "SK": "SRC", "source": source}
         mk = {**marker_key(meta["submitted_at"], sid), "id": sid, "submitted_at": int(meta["submitted_at"]), "requeued_at": 0, "n": 0}
+        usub = {"PK": f"USUB#{meta['contest']}#{meta['user']}", "SK": f"{int(meta['submitted_at']):012d}#{sid}", "id": sid}
         try:
             self.c.transact_write_items(TransactItems=[
                 {"Put": {"TableName": self.t, "Item": _item(m), "ConditionExpression": "attribute_not_exists(PK)"}},
                 {"Put": {"TableName": self.t, "Item": _item(s), "ConditionExpression": "attribute_not_exists(PK)"}},
                 {"Put": {"TableName": self.t, "Item": _item(mk)}},
+                {"Put": {"TableName": self.t, "Item": _item(usub)}},       # per-user list, so "my submissions" needs no GSI and no scan
             ])
             return True
         except ClientError as e:
