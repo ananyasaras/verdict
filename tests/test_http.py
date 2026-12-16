@@ -103,6 +103,7 @@ def test_private_responses_are_never_cacheable_and_public_ones_never_depend_on_t
         for m, p in PRIVATE_ENDPOINTS + [("GET", f"/api/submissions/{sid}")]:
             s, h, _, _ = who.req(m, p, {"confirm": "x"} if m == "POST" else None)
             assert h["cache-control"] == "private, no-store" and "cookie" in h["vary"].lower(), (m, p, s, h)
+    olga, bob = Client(stack.url).login("olga"), Client(stack.url).login("bob")      # logout above really ended those sessions: sign in again
     # errors are private too (a cached 404/403 for someone else's request must never be replayed)
     for s_, who, p in [(401, Client(stack.url), "/api/me"), (404, olga, "/api/nope"), (403, bob, "/api/admin/board")]:
         s, h, _, _ = who.req("GET", p)
@@ -153,7 +154,7 @@ def test_forged_tampered_and_expired_cookies_are_rejected(stack):
     good = bob.cookie.split("=", 1)[1]
     assert bob.req("GET", "/api/me")[0] == 200
     flipped = good[:-2] + ("AA" if not good.endswith("AA") else "BB")
-    for bad in (flipped, "x.y", "", good.split(".")[0], Sessions().issue("olga", "organizer", stack.clock())):   # last: valid format, WRONG secret
+    for bad in (flipped, "x.y", "", good[:-1], Sessions().issue("olga", "organizer", stack.clock())):   # last: well-formed token this server never issued
         c = Client(stack.url); c.cookie = f"{COOKIE}={bad}"
         assert c.req("GET", "/api/me")[0] == 401 and c.req("GET", "/api/admin/board")[0] == 401
     old = stack.app.sessions.issue("bob", "contestant", stack.clock() - 9 * 3600)

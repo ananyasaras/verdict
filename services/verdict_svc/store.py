@@ -163,6 +163,49 @@ class Store:
         by_id = {m["id"]: m for m in map(_unitem, got)}
         return [by_id[i] for i in ids if i in by_id]
 
+    # ---- accounts (username + password hash) and server-side sessions -------------------------------------------------
+    def create_account(self, user: str, pw_hash: str, role: str, now: float) -> bool:
+        """False if the username is taken (conditional write: two simultaneous sign-ups cannot both win)."""
+        try:
+            self.c.put_item(TableName=self.t, ConditionExpression="attribute_not_exists(PK)",
+                            Item=_item({"PK": f"ACCT#{user}", "SK": "PROFILE", "user": user, "pw_hash": pw_hash, "role": role, "created_at": int(now), "fails": 0}))
+            return True
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return False
+            raise
+
+    def get_account(self, user: str) -> Optional[dict]:
+        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"ACCT#{user}", "SK": "PROFILE"}), ConsistentRead=True)
+        return _unitem(r.get("Item"))
+
+    def update_pw_hash(self, user: str, pw_hash: str) -> None:
+        self.c.update_item(TableName=self.t, Key=_item({"PK": f"ACCT#{user}", "SK": "PROFILE"}), UpdateExpression="SET pw_hash = :h",
+                           ConditionExpression="attribute_exists(PK)", ExpressionAttributeValues=_vals({":h": pw_hash}))
+
+    def login_failed(self, user: str, now: float, max_fails: int, lock_s: int) -> None:
+        """Count a wrong password; at max_fails lock the account for lock_s seconds."""
+        r = self.c.update_item(TableName=self.t, Key=_item({"PK": f"ACCT#{user}", "SK": "PROFILE"}), UpdateExpression="SET fails = if_not_exists(fails, :z) + :one",
+                               ConditionExpression="attribute_exists(PK)", ExpressionAttributeValues=_vals({":z": 0, ":one": 1}), ReturnValues="UPDATED_NEW")
+        if int(_unitem(r["Attributes"])["fails"]) >= max_fails:
+            self.c.update_item(TableName=self.t, Key=_item({"PK": f"ACCT#{user}", "SK": "PROFILE"}), UpdateExpression="SET locked_until = :u, fails = :z",
+                               ExpressionAttributeValues=_vals({":u": int(now) + lock_s, ":z": 0}))
+
+    def login_ok(self, user: str) -> None:
+        self.c.update_item(TableName=self.t, Key=_item({"PK": f"ACCT#{user}", "SK": "PROFILE"}), UpdateExpression="SET fails = :z REMOVE locked_until",
+                           ExpressionAttributeValues=_vals({":z": 0}))
+
+    def put_session(self, key: str, user: str, role: str, created: float, expires: float) -> None:
+        self.c.put_item(TableName=self.t, Item=_item({"PK": f"SESS#{key}", "SK": "S", "user": user, "role": role, "created": int(created), "expires": int(expires),
+                                                      "ttl": int(expires) + 3600}))      # `ttl`: for DynamoDB's free TTL clean-up if it is switched on
+
+    def get_session(self, key: str) -> Optional[dict]:
+        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"SESS#{key}", "SK": "S"}), ConsistentRead=True)
+        return _unitem(r.get("Item"))
+
+    def delete_session(self, key: str) -> None:
+        self.c.delete_item(TableName=self.t, Key=_item({"PK": f"SESS#{key}", "SK": "S"}))
+
     def add_organizer(self, cid: str, user: str, name: str) -> None:
         self.c.put_item(TableName=self.t, Item=_item({"PK": f"CONTEST#{cid}", "SK": f"ORG#{user}", "user": user, "name": name}))
 

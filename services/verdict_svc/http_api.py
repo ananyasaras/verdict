@@ -16,7 +16,8 @@ from typing import Callable, Optional, Tuple
 from botocore.exceptions import ClientError
 
 from . import api, contest_api, wire
-from .auth import COOKIE, Sessions, parse_cookies
+from .auth import (COOKIE, LOCK_S, MAX_FAILS, SESSION_S, Sessions, check_password, check_username, hash_password, parse_cookies,
+                   verify_password)
 from .views import submission_view
 
 MAX_BODY = 512 * 1024                 # 64 KB of source can JSON-escape to ~6x; this is generous and bounds memory
@@ -152,7 +153,7 @@ class App:
         if (m, p) == ("GET", "/api/contest"):
             c = self._contest()
             return 200, {"Cache-Control": PUBLIC_CC}, {"id": c["id"], "name": c["name"], "start": c["start"], "end": c["end"],
-                                                      "freeze_min": c["freeze_min"], "problems": [{"label": x["label"], "title": x.get("title", x["label"])} for x in c["problems"]]}
+                                                      "freeze_min": c["freeze_min"], "demo": bool(self.dev), "problems": [{"label": x["label"], "title": x.get("title", x["label"])} for x in c["problems"]]}
         if m == "GET" and p.startswith("/api/problems/"):
             c, label = self._contest(), p.rsplit("/", 1)[1]
             prob = next((x for x in c["problems"] if x["label"] == label), None)
@@ -170,15 +171,61 @@ class App:
                 raise err(404, "not_found", "Not found.")
             return self._dev(m, p, h, body)
 
-        # ---- session ------------------------------------------------------------------------------------------------
+        # ---- accounts and session ------------------------------------------------------------------------------------
+        if (m, p) == ("POST", "/api/register"):
+            d = self._json(h, body)
+            user, pw = d.get("username"), d.get("password")
+            user = user.strip().lower() if isinstance(user, str) else user
+            problem = check_username(user) or check_password(pw, user if isinstance(user, str) else "")
+            if problem:
+                raise err(400, "invalid_signup", problem)
+            taken = err(409, "username_taken", "That username is taken. Choose another.")
+            if self.store.get_participant(self.cid, user) or self.store.get_organizer(self.cid, user):      # demo / organizer names are never available
+                raise taken
+            if not self.store.create_account(user, hash_password(pw), "contestant", self.clock()):          # ALWAYS a contestant, whatever the request says
+                raise taken
+            return 200, {**PRIVATE, "Set-Cookie": self._cookie(self.sessions.issue(user, "contestant", self.clock()), SESSION_S)}, {"user": user, "role": "contestant"}
+        if (m, p) == ("POST", "/api/login"):
+            d = self._json(h, body)
+            user, pw = d.get("username"), d.get("password")
+            user = user.strip().lower() if isinstance(user, str) else ""
+            if not isinstance(pw, str) or len(pw) > 128 or not user:
+                raise err(400, "bad_request", "Enter your username and password.")
+            acct = self.store.get_account(user) if check_username(user) is None else None
+            now = self.clock()
+            if acct and acct.get("locked_until") and int(acct["locked_until"]) > now:
+                wait = int(acct["locked_until"]) - int(now)
+                raise err(429, "locked", f"Too many wrong passwords. Try again in {max(1, (wait + 59) // 60)} minute(s).", headers={"Retry-After": str(wait)}, retry_after_s=wait)
+            ok, rehash = verify_password(acct["pw_hash"] if acct else None, pw)
+            if not ok:
+                if acct:
+                    self.store.login_failed(user, now, MAX_FAILS, LOCK_S)
+                raise err(401, "bad_credentials", "Wrong username or password.")
+            if rehash:
+                self.store.update_pw_hash(user, hash_password(pw))
+            if int(acct.get("fails", 0)) or acct.get("locked_until"):
+                self.store.login_ok(user)
+            return 200, {**PRIVATE, "Set-Cookie": self._cookie(self.sessions.issue(user, acct["role"], now), SESSION_S)}, {"user": user, "role": acct["role"]}
         if (m, p) == ("POST", "/api/logout"):
+            self.sessions.revoke(parse_cookies(h.get("cookie", "")).get(COOKIE))            # the server forgets the session: a copied cookie is dead
             return 200, {**PRIVATE, "Set-Cookie": self._cookie("", 0)}, {"ok": True}
+        if (m, p) == ("POST", "/api/enter"):
+            s = self._require(h, "contestant")
+            self._contest()
+            self.store.register(self.cid, s["user"], s["user"])                              # idempotent: a second call is a no-op
+            self._cache.pop(("participant", s["user"]), None)
+            return 200, {**PRIVATE}, {"entered": True}
         if (m, p) == ("GET", "/api/me"):
             s = self._require_any(h)
-            who = self.store.get_organizer(self.cid, s["user"]) if s["role"] == "organizer" else self.store.get_participant(self.cid, s["user"])
-            if who is None:
+            if s["role"] == "organizer":
+                who = self.store.get_organizer(self.cid, s["user"])
+                if who is None:
+                    raise err(401, "login_required", "Please sign in.")
+                return 200, {}, {"user": s["user"], "role": "organizer", "name": who["name"], "entered": True, "now": int(self.clock())}
+            who = self.store.get_participant(self.cid, s["user"])
+            if who is None and self.store.get_account(s["user"]) is None:
                 raise err(401, "login_required", "Please sign in.")
-            return 200, {}, {"user": s["user"], "role": s["role"], "name": who["name"], "now": int(self.clock())}
+            return 200, {}, {"user": s["user"], "role": "contestant", "name": (who or {}).get("name", s["user"]), "entered": who is not None, "now": int(self.clock())}
 
         # ---- contestant ---------------------------------------------------------------------------------------------
         if (m, p) == ("POST", "/api/submissions"):
@@ -195,6 +242,8 @@ class App:
                           size_bytes=n, limit_bytes=api.MAX_SOURCE_BYTES)
             if cid is not None and not (isinstance(cid, str) and UUID_RE.match(cid)):
                 raise err(400, "bad_request", "Malformed request.")
+            if self._cached(("participant", s["user"]), lambda: self.store.get_participant(self.cid, s["user"])) is None:
+                raise err(403, "not_entered", "Enter the contest first, then submit.")
             memo = self._reject.get(s["user"])
             if memo and memo[0] > self._clk() and cid not in memo[2]:        # refused a moment ago: refuse again with ZERO database reads
                 raise memo[3](memo)                                           # (a retry of an id that was accepted is exempt, it is in memo[2])
@@ -217,6 +266,16 @@ class App:
         if (m, p) == ("GET", "/api/submissions"):
             s = self._require(h, "contestant")
             return 200, {}, {"submissions": [submission_view(x) for x in self.store.list_user_submissions(self.cid, s["user"], limit=10)]}
+        if m == "GET" and p.startswith("/api/submissions/") and p.endswith("/source"):
+            s = self._require_any(h)
+            sid = p.split("/")[-2]
+            meta = self.store.get_meta(sid) if UUID_RE.match(sid) else None
+            if meta is None or meta["contest"] != self.cid or s["role"] != "contestant" or meta["user"] != s["user"]:   # OWNER ONLY, same answer for "not yours" and "no such"
+                raise err(404, "not_found", "No such submission.")
+            source = self.store.get_source(sid)
+            if source is None:
+                raise err(404, "not_found", "No such submission.")
+            return 200, {}, {**submission_view(meta), "source": source}
         if m == "GET" and p.startswith("/api/submissions/"):
             s = self._require_any(h)
             sid = p.rsplit("/", 1)[1]
