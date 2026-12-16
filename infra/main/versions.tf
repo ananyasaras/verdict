@@ -11,7 +11,7 @@ provider "aws" {
   region  = "ap-south-1"
   profile = "verdict"
   default_tags {
-    tags = { project = "verdict", milestone = "m2", teardown = "same-day" }
+    tags = { project = "verdict", milestone = "demo", teardown = "same-day" }
   }
 }
 
