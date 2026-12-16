@@ -1,0 +1,195 @@
+"""DynamoDB single-table access. Correctness lives HERE, not in the queue: SQS may deliver a message twice, a worker may die
+mid-judge or stall past its lease. Every state change is a conditional write, and the verdict + score change commit atomically.
+
+Table `verdict` (PK S, SK S), provisioned, NO GSIs (the 25 RCU/25 WCU free allowance is shared by table + indexes):
+  SUB#<id> / META   small, hot: status PENDING|RUNNING|DONE, lease, attempt, verdict fields, contest/user/problem, timestamps
+  SUB#<id> / SRC    source code (up to 64 KB), written once. Kept out of META because an update is billed on item size:
+                    a 10 KB source inside META would make every status update cost 10 WCU instead of 1.
+  STAND#<contest> / U#<user>#P#<problem>   ledger {sub_id: {ts, cls}} + derived solved/penalty/wrong + `ver` for optimistic locking
+"""
+import time
+from decimal import Decimal
+from typing import Optional, Tuple
+
+import boto3
+from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
+from botocore.exceptions import ClientError
+
+from .scoring import derive, verdict_class
+
+_ser, _de = TypeSerializer(), TypeDeserializer()
+MAX_SOURCE_BYTES = 64 * 1024
+
+
+def _py(v):
+    if isinstance(v, Decimal):
+        return int(v) if v == v.to_integral_value() else float(v)
+    if isinstance(v, dict):
+        return {k: _py(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_py(x) for x in v]
+    return v
+
+
+def _item(d: dict) -> dict:
+    return {k: _ser.serialize(v) for k, v in d.items()}
+
+
+def _unitem(d: Optional[dict]) -> Optional[dict]:
+    return None if not d else _py({k: _de.deserialize(v) for k, v in d.items()})
+
+
+def _vals(d: dict) -> dict:
+    return {k: _ser.serialize(v) for k, v in d.items()}
+
+
+def make_client(endpoint_url: Optional[str], region="ap-south-1"):
+    # Local emulators ignore credentials; these dummy strings are not real and never leave this process.
+    kw = {"aws_access_key_id": "local", "aws_secret_access_key": "local"} if endpoint_url else {}
+    return boto3.client("dynamodb", endpoint_url=endpoint_url, region_name=region, **kw)
+
+
+def create_table(client, name: str) -> None:
+    client.create_table(
+        TableName=name,
+        AttributeDefinitions=[{"AttributeName": "PK", "AttributeType": "S"}, {"AttributeName": "SK", "AttributeType": "S"}],
+        KeySchema=[{"AttributeName": "PK", "KeyType": "HASH"}, {"AttributeName": "SK", "KeyType": "RANGE"}],
+        BillingMode="PROVISIONED",
+        ProvisionedThroughput={"ReadCapacityUnits": 25, "WriteCapacityUnits": 25},  # whole free allowance; no GSIs
+    )
+
+
+def _cancel_codes(e: ClientError) -> list:
+    return [r.get("Code") for r in e.response.get("CancellationReasons", [])]
+
+
+class Store:
+    def __init__(self, client, table: str):
+        self.c, self.t = client, table
+
+    # ---- reads -------------------------------------------------------------------------------------------------------
+    def get_meta(self, sid: str) -> Optional[dict]:
+        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"SUB#{sid}", "SK": "META"}), ConsistentRead=True)
+        return _unitem(r.get("Item"))
+
+    def get_source(self, sid: str) -> Optional[str]:
+        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"SUB#{sid}", "SK": "SRC"}), ConsistentRead=True)
+        it = _unitem(r.get("Item"))
+        return it["source"] if it else None
+
+    def get_standing(self, contest: str, user: str, problem: str) -> Optional[dict]:
+        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"STAND#{contest}", "SK": f"U#{user}#P#{problem}"}), ConsistentRead=True)
+        return _unitem(r.get("Item"))
+
+    # ---- submit ------------------------------------------------------------------------------------------------------
+    def create_submission(self, meta: dict, source: str) -> bool:
+        """Atomically write META(PENDING)+SRC. False if the id already exists (client retry): idempotent."""
+        sid = meta["id"]
+        m = {**meta, "PK": f"SUB#{sid}", "SK": "META", "status": "PENDING", "attempt": 0}
+        s = {"PK": f"SUB#{sid}", "SK": "SRC", "source": source}
+        try:
+            self.c.transact_write_items(TransactItems=[
+                {"Put": {"TableName": self.t, "Item": _item(m), "ConditionExpression": "attribute_not_exists(PK)"}},
+                {"Put": {"TableName": self.t, "Item": _item(s), "ConditionExpression": "attribute_not_exists(PK)"}},
+            ])
+            return True
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "TransactionCanceledException" and "ConditionalCheckFailed" in _cancel_codes(e):
+                return False
+            raise
+
+    # ---- state machine -----------------------------------------------------------------------------------------------
+    def claim(self, sid: str, token: str, lease_s: float, now: Optional[float] = None) -> Tuple[str, Optional[dict]]:
+        """PENDING -> RUNNING, or take over a RUNNING one whose lease expired (its worker died or stalled).
+        Returns ('claimed', meta) | ('done', meta) | ('busy', meta) | ('missing', None)."""
+        now = time.time() if now is None else now
+        try:
+            r = self.c.update_item(
+                TableName=self.t, Key=_item({"PK": f"SUB#{sid}", "SK": "META"}),
+                UpdateExpression="SET #s=:run, lease_token=:tok, lease_until=:lu, started_at=:now ADD attempt :one",
+                ConditionExpression="attribute_exists(PK) AND (#s=:pend OR (#s=:run AND lease_until < :now))",
+                ExpressionAttributeNames={"#s": "status"},
+                ExpressionAttributeValues=_vals({":run": "RUNNING", ":pend": "PENDING", ":tok": token,
+                                                 ":lu": int(now + lease_s), ":now": int(now), ":one": 1}),
+                ReturnValues="ALL_NEW")
+            return "claimed", _unitem(r["Attributes"])
+        except ClientError as e:
+            if e.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
+        meta = self.get_meta(sid)
+        if meta is None:
+            return "missing", None
+        return ("done" if meta["status"] == "DONE" else "busy"), meta
+
+    def release(self, sid: str, token: str) -> bool:
+        """Worker hit a handled infrastructure error: put it back to PENDING so a retry needn't wait for lease expiry."""
+        try:
+            self.c.update_item(
+                TableName=self.t, Key=_item({"PK": f"SUB#{sid}", "SK": "META"}),
+                UpdateExpression="SET #s=:pend REMOVE lease_token, lease_until",
+                ConditionExpression="#s=:run AND lease_token=:tok",
+                ExpressionAttributeNames={"#s": "status"},
+                ExpressionAttributeValues=_vals({":pend": "PENDING", ":run": "RUNNING", ":tok": token}))
+            return True
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return False
+            raise
+
+    def complete(self, sid: str, token: str, verdict: dict, now: Optional[float] = None, max_tries: int = 20) -> str:
+        """RUNNING(token) -> DONE with the verdict AND the score change, in ONE transaction.
+        Returns 'applied' | 'lost' (someone else finished it, or our lease was taken over)."""
+        now = int(time.time() if now is None else now)
+        for _ in range(max_tries):
+            meta = self.get_meta(sid)
+            if meta is None or meta["status"] != "RUNNING" or meta.get("lease_token") != token:
+                return "lost"
+            cls = verdict_class(verdict["verdict"])
+            done = {"Update": {
+                "TableName": self.t, "Key": _item({"PK": f"SUB#{sid}", "SK": "META"}),
+                "UpdateExpression": "SET #s=:done, verdict=:v, failed_test=:ft, time_ms=:tm, mem_kb=:mk, detail=:dt, judged_at=:now REMOVE lease_token, lease_until",
+                "ConditionExpression": "#s=:run AND lease_token=:tok",
+                "ExpressionAttributeNames": {"#s": "status"},
+                "ExpressionAttributeValues": _vals({":done": "DONE", ":run": "RUNNING", ":tok": token, ":v": verdict["verdict"],
+                                                    ":ft": verdict.get("failed_test") or 0, ":tm": int(verdict.get("time_ms", 0)),
+                                                    ":mk": int(verdict.get("mem_kb", 0)), ":dt": str(verdict.get("detail", ""))[:500], ":now": now})}}
+            items = [done]
+            if cls is not None:
+                cur = self.get_standing(meta["contest"], meta["user"], meta["problem"])
+                ledger = dict(cur["ledger"]) if cur else {}
+                ledger[sid] = {"ts": int(meta["submitted_at"]), "cls": cls}      # keyed by id: re-applying is a no-op
+                row = {"PK": f"STAND#{meta['contest']}", "SK": f"U#{meta['user']}#P#{meta['problem']}",
+                       "contest": meta["contest"], "user": meta["user"], "problem": meta["problem"],
+                       "ledger": ledger, **derive(ledger, int(meta["contest_start"])), "ver": (cur["ver"] + 1) if cur else 1}
+                cond = "attribute_not_exists(PK)" if cur is None else "ver = :ev"
+                put = {"TableName": self.t, "Item": _item(row), "ConditionExpression": cond}
+                if cur is not None:
+                    put["ExpressionAttributeValues"] = _vals({":ev": cur["ver"]})
+                items.append({"Put": put})
+            try:
+                self.c.transact_write_items(TransactItems=items)
+                return "applied"
+            except ClientError as e:
+                if e.response["Error"]["Code"] != "TransactionCanceledException":
+                    raise
+                codes = _cancel_codes(e)
+                if codes and codes[0] == "ConditionalCheckFailed":
+                    return "lost"          # the submission is no longer ours to finish
+                # else: another verdict for the same (user, problem) updated the ledger first -> re-read, recompute, retry
+        raise RuntimeError("standings update kept conflicting")
+
+    def fail(self, sid: str, reason: str, now: Optional[float] = None) -> bool:
+        """Retries exhausted (dead-letter queue): finish with IE so the user isn't left waiting. No score change."""
+        now = int(time.time() if now is None else now)
+        try:
+            self.c.update_item(
+                TableName=self.t, Key=_item({"PK": f"SUB#{sid}", "SK": "META"}),
+                UpdateExpression="SET #s=:done, verdict=:ie, detail=:dt, judged_at=:now REMOVE lease_token, lease_until",
+                ConditionExpression="attribute_exists(PK) AND #s <> :done",
+                ExpressionAttributeNames={"#s": "status"},
+                ExpressionAttributeValues=_vals({":done": "DONE", ":ie": "IE", ":dt": reason[:500], ":now": now}))
+            return True
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return False
+            raise

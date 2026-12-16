@@ -1,5 +1,7 @@
 # M2 deployment plan (PREPARED, NOT APPLIED)
 
+**M2 status: local C++17 smoke test passed; AWS deployment and billing unverified.** `terraform apply` is on HOLD by the owner. The saved plan (`build/m2.tfplan`) is kept; re-plan before any apply if the zips or code changed.
+
 Status 2026-12-16: nothing in AWS has been created. `terraform plan` was run (read-only API calls) and saved locally.
 **Awaiting the owner's decision on pricing before any `apply`.** Scope of the first deployment: ONE trusted C++17 smoke-test
 submission (`tests/smoke/cpp17_smoke.cpp`). No escape/attack code and no public submissions in this milestone step.
@@ -36,7 +38,7 @@ Lambda-managed ("Hyperplane") network interfaces in the two subnets while the fu
 | Item | Status | Exposure |
 |---|---|---|
 | **Lambda in a VPC** (Hyperplane ENIs, VPC itself) | **UNVERIFIED.** No official page I could read says it is free. VPC pricing page lists only NAT gateway-hours, public IPv4, interface endpoints (and notes gateway endpoints are free) and no charge for VPC/subnets/SGs. An unverified summary of the Lambda pricing page says "VPC usage with Event functions will incur additional charges" (probably data transfer; not confirmed). | Unknown, expected $0. We create no billed item from the VPC pricing page. |
-| Lambda requests/compute | Verified always-free (Lambda pricing page) | 180 GB-s worst case, far inside |
+| Lambda requests/compute | **Published** allowance: 1M requests and 400,000 GB-s per month. **Our remaining balance this month is UNKNOWN** (Free Tier API shows no Lambda row). | 180 GB-s worst case vs the published 400,000; unproven that all of it is available to us |
 | Lambda code/layer storage (about 35 MB) | **UNVERIFIED** free allowance (I recall 75 GB; not confirmed). The account quota TotalCodeSize 300 GB is a quota, not a free allowance. | 35 MB, negligible even if billed |
 | CloudWatch Logs | None: role has no logs permission and no log group is created | $0 |
 | Data transfer | Invoke responses are about 1 KB to my machine | negligible; not verified against the free tier |

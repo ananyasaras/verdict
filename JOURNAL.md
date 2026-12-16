@@ -52,3 +52,24 @@ Month-to-date cost: not checked this milestone (no AWS resources exist; AWS not 
 - Mistake: forgot --profile on one IAM call (NoCredentials); rerun fine. Earlier heredoc-delimiter and symlink mistakes are in the M2-start entry.
 - Cost: nothing created. Month-to-date: still not read (Cost Explorer not called; billed per request).
 - Waiting for the owner's decision on VPC pricing before any apply.
+
+## 2026-12-16 — M2 status (owner decision): local C++17 smoke test passed; AWS deployment and billing unverified.
+- terraform apply is ON HOLD. Saved plan kept at build/m2.tfplan (gitignored). No S3. COSTS.md now separates the published Lambda allowance from our unknown remaining balance.
+
+## 2026-12-16 — M3 local parts (all LOCAL: DynamoDB Local + ElasticMQ in Docker, real sandboxed judge in Docker; no AWS resources, no AWS calls)
+Built: services/verdict_svc (scoring ledger, DynamoDB store, SQS wrapper, submit API, worker, DLQ drain, process runner).
+Design: queue = trigger only. Correctness = conditional writes. claim (PENDING->RUNNING or lease takeover), complete = ONE transaction (verdict + score ledger update, conditional on RUNNING and lease token, optimistic lock `ver` on the standings row), message deleted only after DONE.
+Score = ICPC derived from a per-(user,problem) ledger keyed by submission id: order-independent and re-apply is a no-op. (A naive counter gives different penalties for different arrival orders: test shows it.) CE/IE never score.
+Results (local): 126 tests pass in total (71 unit/scoring/comparator, 14 verdict, 28 escape, 12 pipeline + e2e + 200-run counted above).
+  - same message delivered twice (sequential, simultaneous to two workers, replayed after completion): 1 judge call, 1 verdict, 1 ledger entry, standings ver 1.
+  - worker kill -9 mid-judge: submission stays RUNNING (not lost), rescued after lease expiry by another process: attempt 2, 1 verdict, 1 score change.
+  - slow worker that lost its lease cannot overwrite the result; poison message -> DLQ -> finished as IE with no score change; transient infra error retried to success; failed score write rolls the verdict back.
+  - M3 exit check, LOCAL version: 200 scripted submissions (20 users, 2 problems, py+cpp, AC/WA/RE/CE) + 60 duplicate messages + 3 worker processes + 1 kill -9: exactly 200 DONE metas with the expected verdicts, 160 scoring ledger entries and `ver` sum 160 (no double score), scoreboard recomputed independently from raw records matches, queue and DLQ empty. 16 s wall, local Docker, judge = real sandbox. These timings are NOT Lambda latency.
+Mutation check (scripts/mutation_check_pipeline.sh): 7 defences removed one at a time (claim guard, lease takeover, token check, ack-before-done, optimistic lock, atomic transaction, ledger keying): all 7 killed. The lease-token check exists in two layers (Python pre-check + DynamoDB condition), so removing one layer alone survives by design; the test kills the mutant that removes both.
+Things I did NOT prove / known gaps:
+  - ElasticMQ is not SQS and DynamoDB Local is not DynamoDB: no real throttling/capacity, real SQS redelivery timing and duplicate rate unknown.
+  - No visibility-timeout heartbeat: if judging outlasts the lease, a second worker may steal it. Score stays correct (token) but compute is wasted. Lease must exceed max judge time (Lambda timeout 30 s + compile).
+  - A submission written but never enqueued (api crash between the two writes) is only recovered if the client retries; a sweeper for stale PENDING is not built yet.
+  - Dispatcher -> Lambda invoke and its error mapping to JudgeInvocationError are untested (no Lambda).
+  - Hidden tests: still a local dict. DynamoDB capacity arithmetic (COSTS.md) shows tests cannot be read from DynamoDB per submission. Decide in M4.
+Cost: no AWS resource touched. Month-to-date not read (Cost Explorer is billed per call).
