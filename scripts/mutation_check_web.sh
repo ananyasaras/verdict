@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 M=$(mktemp -d); trap 'rm -rf "$M"' EXIT
 fail=0
 run() { # name file old new [test file, default the acceptance test]
+  [ -n "${ONLY:-}" ] && ! [[ "$1" =~ $ONLY ]] && return 0
   d="$M/$1"; mkdir -p "$d"; cp -r services web examples scripts judge "$d/"
   python3 - "$d/$2" "$3" "$4" <<'PY'
 import sys
@@ -20,5 +21,11 @@ run unfreeze_no_ack      web/app.js 'class: "danger", disabled: true' 'class: "d
 run board_ignores_banner web/app.js 'r.data.frozen ? h("div"' 'false ? h("div"'
 run server_error_wiped   web/app.js 'srv.replaceChildren(h("div", { class: "msg error", "data-testid": "form-error" }' 'note.replaceChildren(h("div", { class: "msg error", "data-testid": "form-error" }' tests/test_browser_limit.py
 run lost_response_unhandled web/app.js 'return { ok: false, status: 0, data: { error: "no_answer", message: NO_ANSWER } };' 'throw _;' tests/test_browser_limit.py
-run new_id_on_every_retry   web/app.js 'if (!state.submitId) state.submitId = crypto.randomUUID();' 'state.submitId = crypto.randomUUID();' tests/test_browser_limit.py
+run new_id_on_every_retry   web/app.js 'if (!state.pending || state.pending.lang !== snap.lang || state.pending.source !== snap.source)' 'if (true)' tests/test_browser_limit.py
+run editor_cleared_on_success web/app.js '    state.lastSubmission = null; state.pending = null;
+    update(); paint();' '    state.lastSubmission = null; state.pending = null; src.value = "";
+    update(); paint();' tests/test_browser_accounts.py
+run edited_retry_reuses_old_id web/app.js 'if (!state.pending || state.pending.lang !== snap.lang || state.pending.source !== snap.source)' 'if (!state.pending)' tests/test_browser_limit.py
+run snapshot_is_editable    web/app.js 'h("textarea", { readonly: true, "data-testid": "snapshot"' 'h("textarea", { "data-testid": "snapshot"' tests/test_browser_accounts.py
+run changed_note_never_shown web/app.js 'const differs = a && (src.value !== a.source || lang.value !== a.lang);' 'const differs = false;' tests/test_browser_accounts.py
 exit $fail

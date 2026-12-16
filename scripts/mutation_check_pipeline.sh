@@ -147,4 +147,23 @@ run board_invalidate_keeps_stale  leaderboard.py '            self._entries.clea
 run board_hides_real_bugs         leaderboard.py '                    if not is_throttle(err):
                         raise' '                    if False:
                         raise' "other_errors_are_never_hidden"
+# ---- accounts, sessions, code access ----
+TESTS=tests/test_accounts.py
+run role_taken_from_request   http_api.py 'self.store.create_account(user, hash_password(pw), "contestant", self.clock())' 'self.store.create_account(user, hash_password(pw), d.get("role", "contestant"), self.clock())' "can_never_make_an_organizer"
+run password_stored_plain     http_api.py 'self.store.create_account(user, hash_password(pw),' 'self.store.create_account(user, pw,' "argon2id_hashes"
+run logout_does_not_revoke    http_api.py '            self.sessions.revoke(parse_cookies(h.get("cookie", "")).get(COOKIE))' '            pass' "logout_invalidates"
+run session_expiry_ignored    auth.py 'if rec["role"] not in ROLES or int(rec["expires"]) <= now:' 'if rec["role"] not in ROLES:' "live_in_the_database"
+run username_not_unique       store.py 'ConditionExpression="attribute_not_exists(PK)",
+                            Item=_item({"PK": f"ACCT#{user}"' 'Item=_item({"PK": f"ACCT#{user}"' "simultaneous_signups"
+run lockout_never_triggers    store.py 'if int(_unitem(r["Attributes"])["fails"]) >= max_fails:' 'if False:' "five_wrong_passwords"
+run unknown_user_distinguishable http_api.py 'raise err(401, "bad_credentials", "Wrong username or password.")' 'raise err(401, "bad_credentials", "Wrong password." if acct else "No such user.")' "look_identical"
+run source_owner_check_removed http_api.py 'or s["role"] != "contestant" or meta["user"] != s["user"]:   # OWNER ONLY' ':   # OWNER ONLY' "nobody_else_can_read"
+run source_open_to_organizers http_api.py 'or s["role"] != "contestant" or meta["user"] != s["user"]:   # OWNER ONLY' 'or (s["role"] != "organizer" and meta["user"] != s["user"]):   # OWNER ONLY' "even_an_organizer"
+run demo_routes_in_normal_mode devstack.py 'dev=dev and demo,' 'dev=dev,' "no_demo_identities_and_no_dev_routes"
+run not_entered_check_removed http_api.py '            if self._cached(("participant", s["user"]), lambda: self.store.get_participant(self.cid, s["user"])) is None:
+                raise err(403, "not_entered", "Enter the contest first, then submit.")' '            pass' "must_enter_before_submitting"
+run signup_ignores_csrf       http_api.py '        if m == "POST":
+            self._csrf(h)' '        if m == "POST" and p not in ("/api/register",):
+            self._csrf(h)' "csrf_header"
+run session_cookie_not_httponly http_api.py 'c = f"{COOKIE}={token}; HttpOnly; SameSite=Strict' 'c = f"{COOKIE}={token}; SameSite=Strict' "cookie_flags"
 exit $fail
