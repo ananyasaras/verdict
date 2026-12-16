@@ -9,6 +9,10 @@ pw = pytest.importorskip("playwright.sync_api")
 pytestmark = [pytest.mark.local_aws, pytest.mark.browser]
 
 
+def mine(stack, user):
+    return [m for m in stack.scan("SUB#") if m["SK"] == "META" and m["user"] == user]
+
+
 @pytest.fixture
 def stack(emulators):
     s = Stack(emulators["ddb"], emulators["sqs"], judge="fake", ttl_s=0.3, config_ttl_s=5.0, reject_ttl_s=2.0).start()
@@ -22,9 +26,10 @@ def test_contestant_sees_a_clear_message_keeps_their_code_and_can_submit_again_a
         bob = Person(b, stack.url, "bob")
         try:
             stack.paused.set()                                           # judging is busy: submissions stay waiting
-            for src in ("AC first", "AC second"):
+            for k, src in enumerate(("AC first", "AC second")):
                 bob.submit(src)
-                wait_until(lambda: bob.page.input_value("#source") == "", 10, "submission accepted (the form empties itself on success)")
+                wait_until(lambda: len(mine(stack, "bob")) == k + 1, 10, "submission accepted")
+                assert bob.page.input_value("#source") == src                 # the editor keeps the code after a successful submit
             bob.page.fill("#source", "AC third")
             bob.page.click("#submit")
             wait_until(lambda: text_of(bob.page, "[data-testid=form-error]") is not None, 10, "limit message")
@@ -39,7 +44,7 @@ def test_contestant_sees_a_clear_message_keeps_their_code_and_can_submit_again_a
             import time
             time.sleep(2.2)                                              # known window: a retry within 2 s of a refusal can be refused once more (see docs)
             bob.page.click("#submit")                                    # same box, same code, now accepted
-            wait_until(lambda: bob.page.input_value("#source") == "", 10, "third submission accepted")
+            wait_until(lambda: len(mine(stack, "bob")) == 3, 10, "third submission accepted")
             wait_until(lambda: len([m for m in stack.scan("SUB#") if m["SK"] == "META" and m["status"] == "DONE"]) == 3, 20, "all three judged")
             assert [m["user"] for m in stack.scan("SUB#") if m["SK"] == "META"] == ["bob"] * 3
             assert bob.problems == [], bob.problems
@@ -74,7 +79,8 @@ def test_lost_confirmation_keeps_code_and_retry_makes_exactly_one_submission(sta
             assert al.page.input_value("#source") == "AC lost-confirmation"      # code kept
             assert not al.page.is_disabled("#submit")                            # the button works again (it used to stay disabled)
             al.page.click("#submit")
-            wait_until(lambda: al.page.input_value("#source") == "", 10, "retry accepted")
+            wait_until(lambda: text_of(al.page, "[data-testid=attempt-head]") is not None, 10, "retry accepted")
+            assert al.page.input_value("#source") == "AC lost-confirmation"      # still there after success
             assert len(seen) == 2 and seen[0] == seen[1]                         # same client_id
             wait_until(lambda: any(m["status"] == "DONE" for m in stack.scan("SUB#") if m["SK"] == "META"), 20, "judged")
             assert len([m for m in stack.scan("SUB#") if m["SK"] == "META" and m["user"] == "alice"]) == 1
@@ -96,5 +102,34 @@ def test_busy_message_is_shown_and_code_is_kept(stack):
             wait_until(lambda: text_of(al.page, "[data-testid=form-error]") is not None, 10, "message")
             assert "system is busy" in text_of(al.page, "[data-testid=form-error]")
             assert al.page.input_value("#source") == "AC busy" and not al.page.is_disabled("#submit")
+        finally:
+            al.ctx.close(); b.close()
+
+
+def test_editing_after_a_lost_confirmation_makes_a_new_attempt_not_the_old_one(stack):
+    """Lost confirmation, then the student CHANGES the code and submits: that is a deliberate new attempt (new id, new code), not a silent
+    return of the first submission. Pressing Submit again WITHOUT changing the code still recovers the first one (tested above)."""
+    with pw.sync_playwright() as p:
+        b = p.chromium.launch(env={**os.environ, **({"LD_LIBRARY_PATH": LIBS} if os.path.isdir(LIBS) else {})})
+        al = Person(b, stack.url, "alice")
+        try:
+            seen = []
+
+            def handler(route):
+                req = route.request
+                if req.method == "POST" and req.url.endswith("/api/submissions"):
+                    seen.append(req.post_data_json["client_id"])
+                    if len(seen) == 1:
+                        route.fetch(); route.abort(); return
+                route.continue_()
+            al.page.route("**/api/submissions", handler)
+            al.submit("AC version one")
+            wait_until(lambda: text_of(al.page, "[data-testid=form-error]") is not None, 10, "message")
+            al.page.fill("#source", "AC version two")                           # the student edits, then submits again
+            al.page.click("#submit")
+            wait_until(lambda: len(mine(stack, "alice")) == 2, 10, "two stored submissions")
+            assert len(set(seen)) == 2                                          # a NEW client_id was used
+            assert sorted(stack.store.get_source(m["id"]) for m in mine(stack, "alice")) == ["AC version one", "AC version two"]
+            assert al.page.input_value("#source") == "AC version two"
         finally:
             al.ctx.close(); b.close()

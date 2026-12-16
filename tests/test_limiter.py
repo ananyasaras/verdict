@@ -146,15 +146,15 @@ def test_contest_can_set_its_own_limit(stack):
 
 def test_the_form_keeps_the_code_and_the_api_refuses_without_creating_anything(stack):
     """What the browser sees: the 429 body carries the message the form prints; the form never clears the textarea on a failure
-    (web/app.js clears only after a 2xx), so the contestant can paste again after the verdict."""
+    (web/app.js never clears it at all now: the code stays in the editor after success too; browser tests cover that)."""
     js = open("web/app.js").read()
-    assert "src.value = \"\"" in js and js.index("if (!r.ok)") < js.index("src.value = \"\"")
+    assert "src.value = \"\"" not in js
 
 
 # ---------------------------------------------------------------------------------------------------- cost of refusing
 @pytest.fixture
 def cached_stack(emulators):
-    s = Stack(emulators["ddb"], emulators["sqs"], judge="fake", ttl_s=0.3, config_ttl_s=5.0, reject_ttl_s=2.0).start()
+    s = Stack(emulators["ddb"], emulators["sqs"], judge="fake", ttl_s=0.3, config_ttl_s=5.0, reject_ttl_s=2.0, session_cache_s=5.0).start()
     yield s
     s.close()
 
