@@ -46,3 +46,6 @@ Use separate browser profiles or a private window per person (cookies are per br
 
 ## Not real yet
 Real sign-in (Cognito needs your approval), CloudFront, anything on Lambda. `lambda_api.py` translates a function-URL event to the same handler, but it has only been run against hand-made events, never on Lambda.
+
+## Running it (updated 2026-12-16)
+`scripts/dev_up.sh` starts the normal app on http://127.0.0.1:8080: Create account / Sign in, data kept in `~/.verdict-local/app`. `scripts/dev_up.sh --demo` starts the old preset-identity version (alice, bob, olga; data in `~/.verdict-local/demo`). Organizer: while the app runs, `.venv/bin/python scripts/create_organizer.py <name>` (hidden password prompt). `scripts/reset_local_data.sh app|demo` deletes the data only after you type RESET and only if the app is stopped. Normal mode enforces the 10 s minimum between submissions.
