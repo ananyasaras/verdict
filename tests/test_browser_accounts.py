@@ -22,7 +22,7 @@ def make_stack(emulators, table):
 
 
 def register(p, name):
-    p.page.fill("#reg-user", name); p.page.fill("#reg-pass", PASSWORD); p.page.click("#reg-submit")
+    p.page.click("[data-auth=register]"); p.page.fill("#reg-user", name); p.page.fill("#reg-pass", PASSWORD); p.page.click("#reg-submit")
     p.page.wait_for_selector("#enter")
 
 
@@ -48,12 +48,13 @@ def test_account_editor_snapshots_restart_and_privacy(emulators):
         try:
             # ---------------------------------------------------------------- landing: no demo identities, two ways in
             me = Person(b, s.url)
-            me.page.wait_for_selector("[data-testid=register-form]")
-            assert me.page.is_visible("[data-testid=login-form]") and me.page.is_visible("#reg-submit") and me.page.is_visible("#login-submit")
+            me.page.wait_for_selector("[data-testid=login-form]")
+            assert me.page.is_visible("[data-testid=login-form]") and me.page.is_visible("#login-submit") and not me.page.is_visible("#reg-submit")   # one task per screen: sign in first
+            me.page.click("[data-auth=register]"); assert me.page.is_visible("#reg-submit") and not me.page.is_visible("#login-submit")
             assert me.page.query_selector("[data-testid=demo-identities]") is None and me.page.query_selector("[data-user]") is None
             assert not me.page.is_visible("#devpanel")
             # a bad sign-up is explained, a good one lands on "Enter contest"
-            me.page.fill("#reg-user", "newbie_1"); me.page.fill("#reg-pass", "short"); me.page.click("#reg-submit")
+            me.page.click("[data-auth=register]"); me.page.fill("#reg-user", "newbie_1"); me.page.fill("#reg-pass", "short"); me.page.click("#reg-submit")
             wait_until(lambda: text_of(me.page, "[data-testid=register-error]"), 10, "validation message")
             assert "8 to 128" in text_of(me.page, "[data-testid=register-error]")
             assert me.problems == ["console error: Failed to load resource: the server responded with a status of 400 (Bad Request)"]   # the browser logs the deliberate 400; nothing else
@@ -132,7 +133,7 @@ def test_account_editor_snapshots_restart_and_privacy(emulators):
             cookies = me.ctx.cookies()
             me.page.click("#logout")
             me.page.wait_for_selector("[data-testid=login-form]")
-            thief = b.new_context(); thief.add_cookies(cookies); tp = thief.new_page(); tp.goto(s.url)
+            thief = b.new_context(); thief.add_cookies(cookies); tp = thief.new_page(); tp.goto(s.url + "#contest")
             assert tp.evaluate("fetch('/api/me').then(r => r.status)") == 401
             assert tp.evaluate(f"fetch('/api/submissions/{first}/source').then(r => r.status)") == 401
             thief.close()

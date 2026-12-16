@@ -60,7 +60,7 @@ def test_phone_switch_between_problem_and_code_keeps_the_draft_and_the_cooldown_
     with pw.sync_playwright() as p:
         b = launch(p)
         ctx = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
-        page = ctx.new_page(); page.goto(stack.url)
+        page = ctx.new_page(); page.goto(stack.url + "#contest")
         page.wait_for_selector("[data-user=bob]"); page.click("[data-user=bob]")
         page.wait_for_selector("[data-testid=statement]", timeout=10000)
         assert page.is_visible("[data-testid=statement]") and not page.is_visible("#source")      # reading view first
@@ -86,9 +86,10 @@ def test_invite_only_signup_shows_the_code_field_and_sign_in_needs_no_code(emula
     try:
         with pw.sync_playwright() as p:
             b = launch(p)
-            ctx = b.new_context(); page = ctx.new_page(); page.goto(s.url)
-            page.wait_for_selector("[data-testid=register-form]")
-            assert page.is_visible("#reg-invite") and not page.query_selector("#login-invite")           # only the sign-up form asks
+            ctx = b.new_context(); page = ctx.new_page(); page.goto(s.url + "#contest")
+            page.wait_for_selector("[data-testid=login-form]")
+            page.click("[data-auth=register]")                                                          # one task per screen: the sign-up tab shows the sign-up form
+            assert page.is_visible("#reg-invite") and not page.query_selector("#login-invite") and not page.is_visible("#login-submit")   # only the sign-up form asks
             page.fill("#reg-user", "guest_one"); page.fill("#reg-pass", "a long passphrase 42"); page.fill("#reg-invite", "wrong-code"); page.click("#reg-submit")
             wait_until(lambda: "invite code" in (text_of(page, "[data-testid=register-error]") or ""), 10, "refusal message")
             assert page.is_visible("#reg-invite") and page.input_value("#reg-user") == "guest_one"        # what they typed is still there

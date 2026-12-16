@@ -43,7 +43,7 @@ class Person:
         self.page.on("pageerror", lambda e: self.problems.append(f"pageerror: {e}"))
         self.page.on("console", lambda m: self.problems.append(f"console error: {m.text}") if m.type == "error" and "401" not in m.text and "404" not in m.text and "403" not in m.text and "429" not in m.text else None)
         self.url = url
-        self.page.goto(url)
+        self.page.goto(url if "#" in url else url + "#contest")      # '/' alone is the public homepage; the contest and its sign-in form live at /#contest
         if user:
             self.page.click(f"[data-user={user}]")
             self.page.wait_for_selector("[data-testid=who]")

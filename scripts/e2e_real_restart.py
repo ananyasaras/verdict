@@ -51,10 +51,10 @@ proc = start()
 try:
     with sync_playwright() as pw:
         b = pw.chromium.launch(env={**os.environ, **({"LD_LIBRARY_PATH": LIBS} if os.path.isdir(LIBS) else {})})
-        ctx = b.new_context(); pg = ctx.new_page(); pg.goto(URL)
-        pg.wait_for_selector("[data-testid=register-form]")
+        ctx = b.new_context(); pg = ctx.new_page(); pg.goto(URL + "#contest")
+        pg.wait_for_selector("[data-testid=login-form]")
         say(f"landing offers Create account and Sign in; preset identities present: {pg.query_selector('[data-user]') is not None}")
-        pg.fill("#reg-user", "ananya_test"); pg.fill("#reg-pass", PW); pg.click("#reg-submit"); pg.wait_for_selector("#enter"); pg.click("#enter")
+        pg.click("[data-auth=register]"); pg.fill("#reg-user", "ananya_test"); pg.fill("#reg-pass", PW); pg.click("#reg-submit"); pg.wait_for_selector("#enter"); pg.click("#enter")
         pg.wait_for_selector("[data-testid=statement]")
         pg.fill("#source", WRONG); pg.click("#submit")
         wait(pg, lambda: txt(pg, "[data-testid=verdict]") == "WA", "WA")
@@ -90,7 +90,7 @@ try:
     proc = start(); say("app started again")
     with sync_playwright() as pw:
         b = pw.chromium.launch(env={**os.environ, **({"LD_LIBRARY_PATH": LIBS} if os.path.isdir(LIBS) else {})})
-        ctx = b.new_context(); pg = ctx.new_page(); pg.goto(URL); pg.wait_for_selector("[data-testid=login-form]")
+        ctx = b.new_context(); pg = ctx.new_page(); pg.goto(URL + "#contest"); pg.wait_for_selector("[data-testid=login-form]")
         pg.fill("#login-user", "ananya_test"); pg.fill("#login-pass", PW); pg.click("#login-submit"); pg.wait_for_selector("[data-testid=who]")
         pg.click("button[data-tab=mine]"); pg.wait_for_selector("[data-testid=mine] tr[data-id]")
         ids2 = [r.get_attribute("data-id") for r in pg.query_selector_all("[data-testid=mine] tr[data-id]")]

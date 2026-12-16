@@ -41,9 +41,9 @@ def run(pw, name, vw, vh, mobile):
     ctx = b.new_context(viewport={"width": vw, "height": vh}, has_touch=mobile, is_mobile=mobile, device_scale_factor=2 if mobile else 1); pg = ctx.new_page()
     errors = []; pg.on("pageerror", lambda e: errors.append(str(e))); pg.on("console", lambda m: errors.append(m.text) if m.type == "error" and "400" not in m.text and "401" not in m.text else None)
     shot = lambda n: pg.screenshot(path=f"{OUT}/{name}-{n}.png", full_page=False)
-    pg.goto(URL); pg.wait_for_selector("[data-testid=register-form]"); shot("1-signin")
+    pg.goto(URL + "#contest"); pg.wait_for_selector("[data-testid=login-form]"); shot("1-signin")
     user = f"{name}_demo"
-    pg.fill("#reg-user", user); pg.fill("#reg-pass", PW); pg.click("#reg-submit"); pg.wait_for_selector("#enter"); shot("2-enter"); pg.click("#enter")
+    pg.click("[data-auth=register]"); pg.fill("#reg-user", user); pg.fill("#reg-pass", PW); pg.click("#reg-submit"); pg.wait_for_selector("#enter"); shot("2-enter"); pg.click("#enter")
     pg.wait_for_selector("[data-testid=statement]")
     if mobile: shot("3-problem"); pg.click(".tabs-m button[data-view=code]")
     pg.click("#source"); pg.keyboard.insert_text(WRONG); shot("4-editor")
