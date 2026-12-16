@@ -60,7 +60,7 @@ Month-to-date cost: not checked this milestone (no AWS resources exist; AWS not 
 Built: services/verdict_svc (scoring ledger, DynamoDB store, SQS wrapper, submit API, worker, DLQ drain, process runner).
 Design: queue = trigger only. Correctness = conditional writes. claim (PENDING->RUNNING or lease takeover), complete = ONE transaction (verdict + score ledger update, conditional on RUNNING and lease token, optimistic lock `ver` on the standings row), message deleted only after DONE.
 Score = ICPC derived from a per-(user,problem) ledger keyed by submission id: order-independent and re-apply is a no-op. (A naive counter gives different penalties for different arrival orders: test shows it.) CE/IE never score.
-Results (local): 126 tests pass in total (71 unit/scoring/comparator, 14 verdict, 28 escape, 12 pipeline + e2e + 200-run counted above).
+Results (local): 126 tests pass in total = 71 unit (43 comparator + 28 scoring) + 14 verdict + 28 escape + 11 pipeline + 2 real-judge pipeline (end-to-end and the 200-submission run).
   - same message delivered twice (sequential, simultaneous to two workers, replayed after completion): 1 judge call, 1 verdict, 1 ledger entry, standings ver 1.
   - worker kill -9 mid-judge: submission stays RUNNING (not lost), rescued after lease expiry by another process: attempt 2, 1 verdict, 1 score change.
   - slow worker that lost its lease cannot overwrite the result; poison message -> DLQ -> finished as IE with no score change; transient infra error retried to success; failed score write rolls the verdict back.
