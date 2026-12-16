@@ -25,7 +25,14 @@ from .views import submission_view
 MAX_BODY = 512 * 1024                 # 64 KB of source can JSON-escape to ~6x; this is generous and bounds memory
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-          "/style.css": ("style.css", "text/css; charset=utf-8"), "/favicon.svg": ("favicon.svg", "image/svg+xml")}
+          "/style.css": ("style.css", "text/css; charset=utf-8"), "/favicon.svg": ("favicon.svg", "image/svg+xml"),
+          "/home.js": ("home.js", "text/javascript; charset=utf-8"), "/home.css": ("home.css", "text/css; charset=utf-8"),
+          "/demo-run.json": ("demo-run.json", "application/json"),
+          "/fonts/geist-sans-300.woff2": ("fonts/geist-sans-300.woff2", "font/woff2"),
+          "/fonts/geist-sans-400.woff2": ("fonts/geist-sans-400.woff2", "font/woff2"),
+          "/fonts/geist-sans-600.woff2": ("fonts/geist-sans-600.woff2", "font/woff2"),
+          "/fonts/geist-mono-400.woff2": ("fonts/geist-mono-400.woff2", "font/woff2"),
+          "/fonts/geist-mono-600.woff2": ("fonts/geist-mono-600.woff2", "font/woff2")}
 SECURITY = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
             "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
 PUBLIC_CC = "public, max-age=2"
