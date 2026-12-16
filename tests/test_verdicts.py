@@ -10,7 +10,7 @@ PY = {
     "WA": "a,b=map(int,input().split());print(a+b+1)",
     "RE": "raise SystemExit(3)",
     "TLE": "while True: pass",
-    "MLE": "x=[]\nwhile True: x.append(bytearray(10**7))",
+    "MLE": "x = bytearray(10**9)",   # one huge request: hits RLIMIT_AS at once, independent of host page-fault speed (the gradual hog lives in the escape suite)
     "CE": "def f(:\n",
 }
 CPP = {
