@@ -1,0 +1,57 @@
+{
+ "about": "One real A+B run through Verdict's local judge (Docker sandbox). Replayed by the landing page.",
+ "captured": "2026-12-16",
+ "where": "local Docker sandbox judge",
+ "contest": "Verdict practice contest",
+ "problem": {
+  "label": "A",
+  "title": "A + B"
+ },
+ "contestant": "ada",
+ "cooldown_s": 10,
+ "attempts": [
+  {
+   "verdict": "WA",
+   "time_ms": 9,
+   "mem_kb": 17400,
+   "lang": "python",
+   "problem": "A",
+   "source": "a, b = map(int, input().split())\nprint(a + b + 1)\n"
+  },
+  {
+   "verdict": "AC",
+   "time_ms": 10,
+   "mem_kb": 17404,
+   "lang": "python",
+   "problem": "A",
+   "source": "a, b = map(int, input().split())\nprint(a + b)\n"
+  }
+ ],
+ "board_before": {
+  "user": "ada",
+  "name": "ada",
+  "solved": 0,
+  "penalty": 0,
+  "problems": {
+   "A": {
+    "solved": false,
+    "tries": 1
+   }
+  },
+  "rank": 1
+ },
+ "board_after": {
+  "user": "ada",
+  "name": "ada",
+  "solved": 1,
+  "penalty": 20,
+  "problems": {
+   "A": {
+    "solved": true,
+    "tries": 2,
+    "minute": 0
+   }
+  },
+  "rank": 1
+ }
+}

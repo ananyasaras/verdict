@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-16T21:40:53.293Z",
+        "reason": "Chosen to match the Cogni:wave reference (light geometric grotesk); self-hosted under SIL OFL"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-16T21:40:53.303Z",
+        "reason": "Paired with Geist for code and numbers; same reference-driven choice"
+      }
+    ]
+  }
+}

@@ -3,6 +3,7 @@
 // output are attacker-controlled. The page's CSP also forbids inline script.
 const $ = (s) => document.querySelector(s);
 const state = { me: null, contest: null, tab: "problem", timers: [], pending: null, attempt: null, lastSubmission: null, demo: false };
+const HOME_ANCHORS = ["#home", "#how", "#demo", "#practice", "#run"], IN_PAGE = ["#how", "#demo", "#practice", "#run"];   // in-page anchors of the homepage: the browser scrolls, nothing re-renders
 const LANG_NAME = { python: "Python 3", cpp: "C++17" };
 const clockS = (epoch) => new Date(epoch * 1000).toISOString().slice(11, 19);
 const short = (id) => String(id).slice(0, 8);
@@ -49,7 +50,7 @@ const clock = (epoch) => { const d = new Date(epoch * 1000); return d.toISOStrin
 // ---------------------------------------------------------------------------------------------------- shell
 function renderShell() {
   const nav = $("#nav"); nav.replaceChildren();
-  const tabs = state.me ? (state.me.entered === false ? [["enter", "Enter contest"], ["board", "Leaderboard"]] : [["problem", "Problem"], ["mine", "My submissions"], ["board", "Leaderboard"]]) : [["login", "Sign in / Create account"], ["board", "Leaderboard"]];
+  const tabs = state.me ? (state.me.entered === false ? [["enter", "Enter contest"], ["board", "Leaderboard"]] : [["problem", "Problem"], ["mine", "My submissions"], ["board", "Leaderboard"]]) : (state.tab === "login" ? [["board", "Leaderboard"]] : [["login", "Open contest"], ["board", "Leaderboard"]]);
   if (state.me && state.me.role === "organizer") { tabs.length = 0; tabs.push(["board", "Public leaderboard"], ["admin", "Organizer"]); }
   for (const [id, label] of tabs) {
     nav.append(h("button", { "data-tab": id, "aria-current": state.tab === id ? "page" : null, onclick: () => go(id) }, label));
@@ -58,21 +59,22 @@ function renderShell() {
   if (state.me) {
     who.append(h("span", { "data-testid": "who" }, state.me.name, h("span", { class: "who-role" }, ` (${state.me.role})`)), h("button", { id: "logout", onclick: logout }, "Sign out"));
   } else {
-    who.append(h("button", { id: "to-login", onclick: () => go("login") }, "Sign in"));
+    if (state.tab !== "login") who.append(h("button", { id: "to-login", onclick: () => go("login") }, "Sign in"));
   }
 }
 
 async function go(tab, arg) {
-  clearTimers(); state.tab = tab; renderShell();
-  const main = $("#main"); main.replaceChildren();
-  ({ login: viewLogin, enter: viewEnter, problem: viewProblem, mine: viewMine, code: viewCode, board: viewBoard, admin: viewAdmin }[tab] || viewBoard)(main, arg);
+  clearTimers(); state.tab = tab; renderShell(); document.body.classList.toggle("home", tab === "home"); document.body.dataset.tab = tab;
+  const main = $("#main"); main.replaceChildren(); main.classList.remove("workspace");
+  ({ home: viewHome, login: viewLogin, enter: viewEnter, problem: viewProblem, mine: viewMine, code: viewCode, board: viewBoard, admin: viewAdmin }[tab] || viewBoard)(main, arg);
 }
 
 async function logout() {
   clearTimers();
   await api("POST", "/api/logout", {});                              // the server deletes the session; the cookie is dead even if someone copied it
   try { sessionStorage.removeItem(draftKey()); } catch (_) { /* nothing to remove */ }
-  state.me = null; state.pending = null; state.attempt = null; state.lastSubmission = null; state.tab = "login";
+  state.me = null; state.pending = null; state.attempt = null; state.attemptNo = 0; state.lastSubmission = null; state.tab = "login";
+  history.replaceState(null, "", "#contest");                         // after signing out you land on the sign-in form, not the homepage
   await boot();
 }
 
@@ -90,7 +92,7 @@ function authForm(kind, onDone) {
     btn.disabled = false;
     if (!r.ok) { errBox.replaceChildren(h("div", { class: "msg error" }, (r.data && r.data.message) || "Could not do that. Try again.")); return; }
     try { localStorage.setItem("verdict-last-user", user.value.trim().toLowerCase()); } catch (_) { /* private mode */ }
-    pass.value = ""; if (invite) invite.value = ""; state.pending = null; state.attempt = null; state.lastSubmission = null;
+    pass.value = ""; if (invite) invite.value = ""; state.pending = null; state.attempt = null; state.attemptNo = 0; state.lastSubmission = null;
     onDone();
   } },
     h("h2", {}, isReg ? "Create account" : "Sign in"),
@@ -103,28 +105,42 @@ function authForm(kind, onDone) {
   return form;
 }
 
-async function viewLogin(main) {
-  const wrap = h("div", { class: "auth-wrap" });
+async function viewLogin(main, which) {
+  const wrap = h("div", { class: "entry" });
   const login = authForm("login", boot), reg = authForm("register", boot);
   let last = ""; try { last = localStorage.getItem("verdict-last-user") || ""; } catch (_) { /* none */ }
   login.querySelector("input[name=username]").value = last;                // a returning contestant only types the password
-  wrap.append(h("h1", {}, "Verdict"),
-              h("p", { class: "lead" }, `${state.contest.name}. Sign in to pick up where you left off: your submissions and standing are kept. New here? Create an account on the right. The leaderboard is public.`),
-              h("div", { class: "auth" }, login, reg));
+  const forms = { login, register: reg }, names = { login: "Sign in", register: "Create account" };
+  const tabBtns = {};
+  const show = (k, focus) => {
+    for (const id of Object.keys(forms)) { forms[id].hidden = id !== k; tabBtns[id].setAttribute("aria-selected", String(id === k)); tabBtns[id].tabIndex = id === k ? 0 : -1; }
+    if (focus) (k === "login" && last ? login.querySelector("input[type=password]") : forms[k].querySelector("input")).focus();
+  };
+  const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Sign in or create an account" },
+    Object.keys(forms).map((k) => (tabBtns[k] = h("button", { role: "tab", type: "button", id: `tab-${k}`, "data-auth": k, "aria-controls": `form-${k}`, onclick: () => show(k, true),
+      onkeydown: (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const o = k === "login" ? "register" : "login"; show(o, false); tabBtns[o].focus(); e.preventDefault(); } } }, names[k]))));
+  for (const k of Object.keys(forms)) {
+    forms[k].id = `form-${k}`; forms[k].setAttribute("role", "tabpanel"); forms[k].setAttribute("aria-labelledby", `tab-${k}`);
+    forms[k].querySelector("h2").className = "sr";                           // the tab already names the task
+    forms[k].append(h("p", { class: "switch" }, k === "login" ? "New here? " : "Already have an account? ",
+      h("button", { class: "linklike", type: "button", onclick: () => show(k === "login" ? "register" : "login", true) }, k === "login" ? "Create an account" : "Sign in")));
+  }
+  wrap.append(h("h1", {}, "Open the contest"),
+              h("p", { class: "lead" }, `${state.contest.name}. Sign in to pick up where you left off, or create an account to take part. The leaderboard is public.`), tabs, login, reg);
   main.append(wrap);
-  (last ? login.querySelector("input[type=password]") : login.querySelector("input[name=username]")).focus();
+  show(which === "register" ? "register" : "login", true);
   if (!state.contest.demo) return;                                  // identities exist only when the server was started in DEMO/TEST mode
   const r = await api("GET", "/api/dev/identities");
   if (!r.ok) return;
   state.demo = true;
-  const box = h("div", { class: "panel mt", "data-testid": "demo-identities" }, h("h2", {}, "Demo / test identities"),
+  const box = h("div", { class: "panel mt", "data-testid": "demo-identities" }, h("h2", {}, "Demo identities"),
     h("p", { class: "msg warn" }, "DEMO MODE. No passwords here and nothing is real: pick who you want to be. A normal server does not offer this."));
   for (const i of r.data.identities) box.append(h("button", { class: "ident", "data-user": i.user, onclick: () => demoLogin(i.user) }, `${i.name} · ${i.role}`));
   wrap.append(box);
 }
 async function demoLogin(user) {
   const r = await api("POST", "/api/dev/login", { user });
-  if (r.ok) { state.pending = null; state.attempt = null; state.lastSubmission = null; await boot(); }
+  if (r.ok) { state.pending = null; state.attempt = null; state.attemptNo = 0; state.lastSubmission = null; await boot(); }
 }
 
 async function viewEnter(main) {
@@ -163,6 +179,11 @@ function statementView(text) {
   return box;
 }
 
+function mobileExample(text) {
+  const e = parseStatement(text).examples[0]; if (!e) return "";
+  return h("details", { class: "m-example", "data-testid": "m-example" }, h("summary", {}, "Example"), h("div", { class: "sample" }, h("b", {}, "input"), h("span", {}, e.input.join("\n")), h("b", {}, "output"), h("span", {}, e.output.join("\n"))));
+}
+
 async function viewProblem(main) {
   if (!state.me) return go("login");
   if (state.me.entered === false) return go("enter");
@@ -175,17 +196,18 @@ async function viewProblem(main) {
 
   const draft = loadDraft();
   const lang = h("select", { id: "lang", "aria-label": "Language" }, h("option", { value: "python" }, "Python 3"), h("option", { value: "cpp" }, "C++17"));
-  const src = h("textarea", { id: "source", spellcheck: "false", "aria-label": "Your code", placeholder: "Paste or write your solution here" });
+  const src = h("textarea", { id: "source", spellcheck: "false", "aria-label": "Your code", placeholder: "Paste or write your solution here…" });
   lang.value = draft.lang; src.value = draft.source;
   const count = h("span", { id: "count", class: "count", "data-testid": "count" });
   const cool = h("span", { class: "cool", id: "cooldown", role: "status", "data-testid": "cooldown" });
   const note = h("div", { id: "form-msg", role: "status" });          // live byte-count warning (rewritten on every keystroke)
   const srv = h("div", { id: "server-msg", role: "alert" });          // what the SERVER said about the last submit (kept until the next edit or submit)
-  const btn = h("button", { id: "submit", class: "primary", onclick: submit }, "Submit");
+  const btn = h("button", { id: "submit", class: "primary", onclick: () => { if (coolLeft() <= 0) submit(); } }, "Submit");
   const bytes = () => new TextEncoder().encode(src.value).length;
   const result = h("div", { id: "result", class: "result", "aria-live": "polite" });
   const startCooldown = (s) => { state.cooldownUntil = Date.now() + s * 1000; tickCool(); };
-  function tickCool() { const left = Math.ceil(((state.cooldownUntil || 0) - Date.now()) / 1000); cool.textContent = left > 0 ? `Next submission in ${left} s` : ""; }
+  const coolLeft = () => Math.ceil(((state.cooldownUntil || 0) - Date.now()) / 1000);
+  function tickCool() { const left = coolLeft(); cool.textContent = left > 0 ? `Next submission in ${left} s` : ""; btn.setAttribute("aria-disabled", String(left > 0)); btn.textContent = left > 0 ? `Submit in ${left} s` : "Submit"; }
   const iv = setInterval(() => { if (!cool.isConnected) clearInterval(iv); else tickCool(); }, 500);
   function update() {
     const n = bytes(), over = n > limit;
@@ -200,22 +222,23 @@ async function viewProblem(main) {
     const box = result.querySelector("[data-slot=changed]"); if (!box) return;
     const a = state.attempt;
     const differs = a && (src.value !== a.source || lang.value !== a.lang);
-    box.replaceChildren(differs ? h("div", { class: "msg info", "data-testid": "editor-changed" }, `Your editor has changed since this attempt was submitted. The verdict above is for attempt ${short(a.id)}, the code you submitted, not for the code in the editor now. `,
-      h("button", { class: "linklike", onclick: () => go("code", a.id) }, "View that code")) : "");
+    const n = a && a.no ? `attempt ${a.no}` : `attempt ${short(a.id)}`;
+    box.replaceChildren(differs ? h("p", { class: "stale", "data-testid": "editor-changed" }, `This verdict is for ${n} (${short(a.id)}) as submitted, not for the code in the editor now. `,
+      h("button", { class: "linklike", onclick: () => go("code", a.id) }, `View ${n}`)) : "");
   }
   const onEdit = () => { saveDraft({ lang: lang.value, source: src.value }); srv.replaceChildren(); update(); };
   src.addEventListener("input", onEdit); lang.addEventListener("change", onEdit);
-  src.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !btn.disabled) { e.preventDefault(); submit(); } });
+  src.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !btn.disabled) { e.preventDefault(); if (coolLeft() <= 0) submit(); } });
   const codePane = h("section", { class: "pane editor-pane", id: "code-pane", "aria-label": "Solution" },
-    h("div", { class: "toolbar" }, lang, count, cool, h("span", { class: "spacer" }), h("span", { class: "muted small kbdhint" }, h("kbd", {}, "Ctrl"), " + ", h("kbd", {}, "Enter")), btn),
-    src, note, srv, result);
+    h("div", { class: "toolbar" }, lang, count, cool, h("span", { id: "attempt-chip", class: "chip", "aria-hidden": "true" }), h("span", { class: "spacer" }), h("span", { class: "muted small kbdhint" }, h("kbd", {}, "Ctrl"), " + ", h("kbd", {}, "Enter")), btn),
+    r.ok ? mobileExample(r.data.statement) : "", src, note, srv, result);
   const ws = h("div", { class: "ws", "data-view": state.view || "read" }, 
     h("div", { class: "tabs-m", role: "group", "aria-label": "Switch between problem and code" },
       ["read", "code"].map((v) => h("button", { "data-view": v, "aria-pressed": String((state.view || "read") === v), onclick: () => { state.view = v; ws.dataset.view = v; ws.querySelectorAll(".tabs-m button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v))); if (v === "code") src.focus(); } }, v === "read" ? "Problem" : "Code"))),
     readPane, codePane);
-  main.append(ws);
+  main.classList.add("workspace"); main.append(ws);
   const paint = () => { showResult(result, state.attempt, state.lastSubmission && state.lastSubmission.id === (state.attempt || {}).id ? state.lastSubmission : null); syncChanged(); };
-  const resume = () => { if (state.attempt) { paint(); if (!state.lastSubmission || state.lastSubmission.status !== "DONE" || state.lastSubmission.id !== state.attempt.id) poll(result, state.attempt, syncChanged); } };
+  const resume = () => { if (!state.attempt) paint(); else { paint(); if (!state.lastSubmission || state.lastSubmission.status !== "DONE" || state.lastSubmission.id !== state.attempt.id) poll(result, state.attempt, syncChanged); } };
   update(); resume(); tickCool();
 
   async function submit() {
@@ -229,7 +252,8 @@ async function viewProblem(main) {
       srv.replaceChildren(h("div", { class: "msg error", "data-testid": "form-error" }, (r.data && r.data.message) || "Could not submit. Try again."));
       update(); return;
     }
-    state.attempt = { id: r.data.id, lang: snap.lang, source: snap.source };   // the editor is NOT touched: the code and the cursor stay where they are
+    state.attemptNo = (state.attemptNo || 0) + 1;
+    state.attempt = { id: r.data.id, no: state.attemptNo, lang: snap.lang, source: snap.source };   // the editor is NOT touched: the code and the cursor stay where they are
     state.lastSubmission = null; state.pending = null;
     if (state.contest.min_interval_s) startCooldown(state.contest.min_interval_s);
     update(); paint();
@@ -255,10 +279,16 @@ function poll(result, attempt, after) {
   tick();
 }
 
+function chip(attempt, s) {                                          // the verdict again, next to Submit, where the eyes already are (the full strip stays below the editor)
+  const c = document.getElementById("attempt-chip"); if (!c) return;
+  c.className = attempt && s && s.status === "DONE" ? `chip verdict ${s.verdict}` : "chip";
+  c.textContent = !attempt ? "" : s && s.status === "DONE" ? `Attempt ${attempt.no || short(attempt.id)}: ${s.verdict}` : `Attempt ${attempt.no || short(attempt.id)}: judging…`;
+}
 function showResult(result, attempt, s) {
-  if (!attempt) { result.replaceChildren(); return; }
+  chip(attempt, s);
+  if (!attempt) { result.replaceChildren(h("p", { class: "empty" }, "Submit (or press Ctrl+Enter) to see your verdict here. Your code stays in the editor.")); return; }
   const when = s && s.submitted_at ? ` · submitted ${clockS(s.submitted_at)}` : "";
-  const head = h("div", { class: "attempt-head", "data-testid": "attempt-head" }, `Attempt ${short(attempt.id)} · ${LANG_NAME[attempt.lang] || attempt.lang}${when}`,
+  const head = h("div", { class: "attempt-head", "data-testid": "attempt-head" }, `Attempt ${attempt.no ? attempt.no + " · " : ""}${short(attempt.id)} · ${LANG_NAME[attempt.lang] || attempt.lang}${when}`,
     h("button", { class: "linklike", "data-testid": "view-attempt", onclick: () => go("code", attempt.id) }, "View code"));
   const slot = h("div", { "data-slot": "changed" });
   if (!s || s.status !== "DONE") { result.replaceChildren(h("div", { "data-testid": "pending-box" }, head, h("div", { class: "judging", "data-testid": "pending" }, "Judging…"), slot)); return; }
@@ -271,19 +301,25 @@ function showResult(result, attempt, s) {
 async function viewMine(main) {
   if (!state.me) return go("login");
   // Read cost matters (25 RCU shared by everyone): load the list ONCE, then poll only the rows still judging, one small read each.
-  main.append(h("div", { class: "row between" }, h("h2", {}, "My submissions"), h("button", { id: "refresh-mine", onclick: () => load() }, "Refresh")));
+  main.append(h("div", { class: "row between" }, h("h2", {}, "My submissions"), h("button", { id: "refresh-mine", onclick: () => load() }, "Refresh")), h("p", { class: "lead-sm" }, "Every attempt, newest first. Open View code to see exactly what you submitted, including the wrong ones."));
   const box = h("div", { "data-testid": "mine" });
   main.append(box);
-  const row = (s) => h("tr", { "data-id": s.id }, h("td", {}, s.problem), h("td", {}, LANG_NAME[s.lang] || s.lang),
-    h("td", {}, s.status === "DONE" ? h("span", { class: `verdict ${s.verdict}` }, s.verdict) : h("span", { class: "muted" }, "judging…")),
-    h("td", { class: "num" }, s.status === "DONE" ? `${s.time_ms} ms` : ""), h("td", { class: "num" }, clockS(s.submitted_at)),
-    h("td", {}, h("button", { class: "linklike", "data-testid": "view-code", onclick: () => go("code", s.id) }, "View code")));
+  const attemptNo = {};                                              // "Attempt 2" = the second try at this problem, counted oldest first
+  const row = (s) => h("tr", { "data-id": s.id },
+    h("td", { class: "c-a" }, `Attempt ${attemptNo[s.id] || ""} · ${s.problem}`.replace("Attempt  ", "Problem ")),
+    h("td", { class: "c-v vc" }, s.status === "DONE" ? h("span", { class: `verdict badge ${s.verdict}` }, s.verdict) : h("span", { class: "muted" }, "judging…")),
+    h("td", { class: "c-l" }, LANG_NAME[s.lang] || s.lang),
+    h("td", { class: "num c-t" }, s.status === "DONE" && s.verdict !== "IE" ? `${s.time_ms} ms` : ""), h("td", { class: "num c-s" }, clockS(s.submitted_at)),
+    h("td", { class: "c-x" }, h("button", { class: "view", "data-testid": "view-code", "aria-label": `View code of ${`attempt ${attemptNo[s.id] || ""}`.trim()}, ${s.status === "DONE" ? s.verdict : "judging"}`, onclick: () => go("code", s.id) }, "View code")));
   async function load() {
     clearTimers();
     const r = await api("GET", "/api/submissions");
     if (!r.ok) return;
-    const rows = r.data.submissions.map(row);
-    box.replaceChildren(rows.length ? h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, [["Problem"], ["Language"], ["Verdict"], ["Time", "num"], ["Submitted", "num"], [""]].map(([t, c]) => h("th", { class: c || "" }, t)))), h("tbody", {}, rows))) : h("p", { class: "muted" }, "Nothing submitted yet."));
+    const subs = r.data.submissions.slice().sort((x, y) => y.submitted_at - x.submitted_at || (x.id < y.id ? 1 : -1));   // newest first
+    const seen = {}; for (const s of subs.slice().reverse()) { seen[s.problem] = (seen[s.problem] || 0) + 1; attemptNo[s.id] = seen[s.problem]; }
+    const rows = subs.map(row);
+    box.replaceChildren(rows.length ? h("div", { class: "table-wrap" }, h("table", { class: "hist" }, h("thead", {}, h("tr", {}, [["Attempt"], ["Verdict"], ["Language"], ["Time", "num"], ["Submitted", "num"], [""]].map(([t, c]) => h("th", { class: c || "" }, t)))), h("tbody", {}, rows)))
+      : h("div", { class: "empty-box" }, h("p", {}, "No submissions yet. Open the problem and submit your first solution."), h("button", { class: "primary", onclick: () => go("problem") }, "Go to problem")));
     const pending = r.data.submissions.filter((x) => x.status !== "DONE").map((x) => x.id);
     if (pending.length) every(3000, async () => {
       for (const id of pending.slice()) {
@@ -334,17 +370,18 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTips(
 
 function boardTable(b) {
   const labels = state.contest.problems.map((p) => p.label);
-  const head = h("tr", {}, h("th", { class: "num" }, "Rank"), h("th", {}, "Contestant"), h("th", { class: "num" }, "Solved"), h("th", { class: "num" }, "Penalty"), labels.map((l) => h("th", { class: "num" }, l)));
+  const head = h("tr", {}, h("th", { class: "num" }, "Rank"), h("th", {}, "Contestant"), h("th", { class: "num" }, "Solved"), h("th", { class: "num" }, "Penalty (min)"), labels.map((l) => h("th", { class: "num" }, l)));
   const mine = state.me && state.me.role === "contestant" ? state.me.user : null;
   const rows = b.rows.map((r) => h("tr", { "data-user": r.user, class: r.user === mine ? "me" : "", "aria-current": r.user === mine ? "true" : null },
     h("td", { class: "num" }, r.rank), h("td", {}, r.name, r.user === mine ? h("span", { class: "you" }, "you") : ""),
     h("td", { class: "num", "data-col": "solved" }, r.solved), h("td", { class: "num", "data-col": "penalty" }, r.penalty),
     labels.map((l) => { const c = r.problems[l]; return h("td", { class: `num ${c ? (c.solved ? "cell-ok" : "cell-bad") : ""}` }, c ? noteCell(c) : ""); })));
+  if (!rows.length) return h("div", { class: "empty-box", "data-testid": "board-empty" }, h("p", {}, "No one has solved a problem yet. Be the first."));
   return h("div", { class: "table-wrap" }, h("table", { class: "board", "data-testid": "board" }, h("thead", {}, head), h("tbody", {}, rows)));
 }
 
 async function viewBoard(main) {
-  main.append(h("div", { class: "row between" }, h("h2", {}, "Leaderboard")));
+  main.append(h("div", { class: "row between" }, h("h2", {}, "Leaderboard")), h("p", { class: "lead-sm" }, "Ranked by problems solved, then by lower penalty (minutes)."));
   const box = h("div", {}); main.append(box);
   const load = async () => {
     const r = await api("GET", "/api/board");
@@ -420,6 +457,10 @@ async function boot() {
   const me = await api("GET", "/api/me");
   state.me = me.ok ? me.data : null;
   await devPanel();
+  const hash = location.hash;                                        // #home, #how, #demo: the public homepage. #contest: sign in / the contest. #leaderboard: the public board.
+  if (HOME_ANCHORS.includes(hash) || (!state.me && hash !== "#contest" && hash !== "#leaderboard")) { await go("home"); if (hash !== "#home" && HOME_ANCHORS.includes(hash)) document.getElementById(hash.slice(1)).scrollIntoView(); return; }
+  if (hash === "#leaderboard") return go("board");
   go(!state.me ? "login" : state.me.role === "organizer" ? "admin" : state.me.entered ? "problem" : "enter");
 }
+window.addEventListener("hashchange", () => { if (!IN_PAGE.includes(location.hash)) boot(); });   // #how and #demo are in-page anchors: the browser scrolls, nothing re-renders
 boot();
