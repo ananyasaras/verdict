@@ -1,0 +1,21 @@
+.claude/settings.local.json
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+# Secrets / local
+.env
+.env.*
+.aws/
+# Data we never commit
+data/hidden_tests/
+data/participants/
+# Python / node
+__pycache__/
+*.pyc
+node_modules/
+dist/
+build/
