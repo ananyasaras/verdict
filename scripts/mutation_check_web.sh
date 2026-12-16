@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Browser-level mutants: copy the repo pieces the dev stack needs, break ONE frontend defence, expect the browser acceptance test to fail.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+M=$(mktemp -d); trap 'rm -rf "$M"' EXIT
+fail=0
+run() { # name file old new
+  d="$M/$1"; mkdir -p "$d"; cp -r services web examples scripts judge "$d/"
+  python3 - "$d/$2" "$3" "$4" <<'PY'
+import sys
+p, old, new = sys.argv[1:4]; s = open(p).read(); assert old in s, "mutation target not found: " + old
+open(p, "w").write(s.replace(old, new, 1))
+PY
+  if timeout 300 .venv/bin/pytest tests/test_browser.py -q -x -o pythonpath="judge $d/services tests" >/dev/null 2>&1; then echo "SURVIVED (bad): $1"; fail=1; else echo "killed (good): $1"; fi
+}
+run xss_innerhtml        web/app.js 'document.createTextNode(String(kid))' '(() => { const t = document.createElement("template"); t.innerHTML = String(kid); return t.content; })()'
+run form_limit_ignored   web/app.js 'btn.disabled = over || n === 0;' 'btn.disabled = n === 0;'
+run unfreeze_no_ack      web/app.js 'class: "danger", disabled: true' 'class: "danger", disabled: false'
+run board_ignores_banner web/app.js 'r.data.frozen ? h("div"' 'false ? h("div"'
+exit $fail

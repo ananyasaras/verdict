@@ -5,7 +5,8 @@
 - M4 local parts done: ADR 0001 APPROVED (local), bundle pinning, request-size enforcement, secrecy checks, contest model, 30-minute freeze, cached leaderboard. Not deployed.
 ## Next (local, no AWS)
 - [x] M4 locally: contest/problem/participant model, freeze (last 30 min), cached leaderboard, bundle id on every submission
-- [ ] M4 still open: HTTP layer for the board/submission views (M5), admin/unfreeze endpoint auth (M5), real-Lambda payload limit check (needs deployment)
+- [x] M5 local: HTTP handlers + roles + cache rules + browser acceptance flow (docs/M5_LOCAL.md)
+- [ ] M5 open: real sign-in (needs owner approval for Cognito), submission rate limiting (burst fairness deferred), session revocation, React vs plain JS decision, real-Lambda payload limit check
 - [ ] Where does the sweeper run on AWS (EventBridge Scheduler cost UNVERIFIED, or inside the dispatcher)? Decide at deploy time
 - [ ] DEFERRED until the contest flow works end to end: burst fairness, per-user rate limits, wait-time estimates
 ## Needs the owner

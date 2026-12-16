@@ -1,0 +1,194 @@
+"""LOCAL development stack: HTTP server + judge worker thread in one process, against DynamoDB Local + ElasticMQ.
+Not a deployment artifact. Contest time is SIMULATED (set by hand) so the freeze scenario is repeatable."""
+import ipaddress
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from . import queueing, store as storemod
+from .auth import Sessions
+from .backends import ContainerJudge, FakeJudge
+from .http_api import MAX_BODY, App
+from .leaderboard import BoardCache
+from .problems import ProblemStore
+from .worker import Worker
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DAY = 1_800_000_000 - (1_800_000_000 % 86400)
+START, END = DAY + 9 * 3600, DAY + 12 * 3600
+
+
+def at(h, m, s=0):
+    return DAY + h * 3600 + m * 60 + s
+
+
+class SimClock:
+    """Contest time. Does NOT advance by itself: it moves only when someone sets it, so '11:29' stays 11:29."""
+    def __init__(self, t):
+        self.t, self._l = float(t), threading.Lock()
+
+    def __call__(self):
+        with self._l:
+            return self.t
+
+    def set(self, t):
+        with self._l:
+            self.t = float(t)
+
+
+def build_bundle(workdir: str) -> tuple:
+    """Pack the PUBLIC sample problem with the real packer and extract it like the Lambda layer would be."""
+    z = os.path.join(workdir, "layer.zip")
+    r = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "pack_tests.py"), os.path.join(REPO, "examples", "problems"), z, "--allow-tracked"],
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(r.stderr)
+    zipfile.ZipFile(z).extractall(os.path.join(workdir, "opt"))
+    return os.path.join(workdir, "opt", "verdict", "tests"), r.stdout.split()[1].rstrip(":")
+
+
+def seed(store, bundle: str, contest_id: str = "demo") -> None:
+    store.create_contest({"id": contest_id, "name": "Club Contest (local demo)", "start": START, "end": END, "freeze_min": 30,
+                          "problems": [{"label": "A", "problem": "aplusb", "title": "A + B"}], "bundle": bundle})
+    for u, n in [("alice", "Alice"), ("bob", "Bob"), ("carol", "Carol"), ("dave", "<img src=x onerror=alert(1)> Dave")]:
+        store.register(contest_id, u, n)
+    store.add_organizer(contest_id, "olga", "Olga (organizer)")
+
+
+def _is_loopback(host: str) -> bool:
+    try:
+        return host == "localhost" or ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+class _Handler(BaseHTTPRequestHandler):
+    app = None
+    protocol_version = "HTTP/1.1"
+
+    def _do(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > MAX_BODY:                                         # refuse; read-and-discard (bounded, never stored) so the client can receive the 413
+            left = min(n, 8 * 1024 * 1024)
+            while left > 0:
+                chunk = self.rfile.read(min(65536, left))
+                if not chunk:
+                    break
+                left -= len(chunk)
+            from .http_api import PRIVATE, SECURITY
+            status, hdrs, body = 413, {**SECURITY, **PRIVATE, "Content-Type": "application/json"}, b'{"error":"body_too_large","message":"That request is too large."}'
+            self.close_connection = True
+        else:
+            status, hdrs, body = self.app.handle(self.command, self.path, dict(self.headers), self.rfile.read(n) if n else b"")
+        self.send_response(status)
+        for k, v in hdrs.items():
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    do_GET = do_POST = do_PUT = do_DELETE = do_OPTIONS = do_HEAD = _do
+
+    def log_message(self, *a):
+        pass
+
+
+class _Gated:
+    """Test hook: while `paused` is set, judging blocks BEFORE the judge runs, so the worker's completion time (judged_at) is read after the
+    contest clock has been moved. (Pausing only the receive loop is not enough: a message may already be in flight.)"""
+    def __init__(self, inner, paused):
+        self.inner, self.paused = inner, paused
+
+    def judge(self, event):
+        while self.paused.is_set():
+            time.sleep(0.05)
+        return self.inner.judge(event)
+
+    def close(self):
+        if hasattr(self.inner, "close"):
+            self.inner.close()
+
+
+class Stack:
+    def __init__(self, ddb_url, sqs_url, *, host="127.0.0.1", port=0, judge="container", dev=True, ttl_s=5.0, contest_id="demo"):
+        if not _is_loopback(host):
+            raise SystemExit("refusing to bind the local dev stack (test identities, no passwords) to a non-loopback address")
+        self.tmp = tempfile.TemporaryDirectory(prefix="verdict-dev-")
+        self.clock = SimClock(at(10, 0))
+        ddb, sqs = storemod.make_client(ddb_url), queueing.make_client(sqs_url)
+        table = "dev" + uuid.uuid4().hex[:8]
+        storemod.create_table(ddb, table)
+        self.store = storemod.Store(ddb, table)
+        qurl, dlq = queueing.create_queues(sqs, "dev" + uuid.uuid4().hex[:8], 30, 5)
+        self.queue = queueing.Queue(sqs, qurl)
+        root, bundle = build_bundle(self.tmp.name)
+        seed(self.store, bundle, contest_id)
+        self._stop, self.paused = threading.Event(), threading.Event()     # paused: test hook to hold judging while the contest clock moves
+        self.judge = _Gated(ContainerJudge() if judge == "container" else FakeJudge(), self.paused)
+        self.worker = Worker(self.store, self.queue, self.judge, ProblemStore(root).load, lease_s=60, clock=self.clock)
+        self.cache = BoardCache(self.store, contest_id, ttl_s=ttl_s, clock=time.monotonic, now=self.clock)   # TTL in real time, banner in contest time
+        self.app = App(self.store, self.queue, self.cache, Sessions(), contest_id=contest_id, clock=self.clock,
+                       statements_dir=os.path.join(REPO, "examples", "statements"), web_dir=os.path.join(REPO, "web"), dev=dev,
+                       secure_cookie=False, on_dev_clock=self.clock.set)
+        _Handler.app = self.app
+        self.httpd = ThreadingHTTPServer((host, port), _Handler)
+        self.httpd.daemon_threads = True
+        self.url = f"http://{host}:{self.httpd.server_address[1]}"
+        self._threads = [threading.Thread(target=self.httpd.serve_forever, daemon=True), threading.Thread(target=self._work, daemon=True)]
+
+    def scan(self, prefix: str) -> list:
+        """Test helper: every item whose partition key starts with prefix (full scan, emulator only)."""
+        out, kw = [], {}
+        while True:
+            r = self.store.c.scan(TableName=self.store.t, **kw)
+            out += [storemod._unitem(i) for i in r["Items"]]
+            if "LastEvaluatedKey" not in r:
+                return [i for i in out if i["PK"].startswith(prefix)]
+            kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
+
+    def _work(self):
+        while not self._stop.is_set():
+            try:
+                self.worker.run_once(wait_s=1)
+            except Exception:
+                time.sleep(0.5)
+
+    def start(self):
+        [t.start() for t in self._threads]
+        return self
+
+    def close(self):
+        self._stop.set()
+        self.httpd.shutdown(); self.httpd.server_close()
+        [t.join(10) for t in self._threads]
+        self.judge.close()
+        self.tmp.cleanup()
+
+
+def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ddb", required=True); ap.add_argument("--sqs", required=True)
+    ap.add_argument("--host", default="127.0.0.1"); ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--judge", choices=["container", "fake"], default="container")
+    a = ap.parse_args()
+    s = Stack(a.ddb, a.sqs, host=a.host, port=a.port, judge=a.judge).start()
+    print(f"\nVerdict (LOCAL, test identities, simulated clock) -> {s.url}\nCtrl-C to stop.\n", flush=True)
+    try:
+        while True:
+            time.sleep(3600)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        s.close()
+
+
+if __name__ == "__main__":
+    main()
