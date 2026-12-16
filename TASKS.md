@@ -4,9 +4,10 @@
 - [x] repo skeleton, git init
 - [x] COSTS.md first pass
 - [ ] THREAT_MODEL.md draft
-- [ ] terraform bootstrap (state bucket) — **plan only; apply needs user OK**
+- [x] ~~terraform bootstrap (S3 state bucket)~~ removed: user bans S3. State is local (see COSTS.md).
 - [ ] scripts/teardown.sh
 - [ ] record month-to-date cost
 ## Blocked / needs decision
-- S3 free-tier status for legacy account (probably paid, cents) -> ask user before creating state bucket
+- M6 CI needs a state/plan strategy without S3 (ask user then)
+- M2: C++ toolchain must fit a direct-upload layer (<=50 MB zipped) or we need ECR (ask)
 - Lambda VPC attachment charge unverified (blocks M2)

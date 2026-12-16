@@ -7,7 +7,7 @@ Last researched: 2026-12-16. Limits come from AWS pages (search-result summaries
 
 | Resource | Used in | Expected use | Free limit | Source | Status |
 |---|---|---|---|---|---|
-| S3 (state, frontend, tests) | M0+ | < 100 MB | **Not yet verified.** S3 free storage was a 12-month offer, so it is probably expired for this account. | TODO | **Cost check needed.** Expect cents, not $0. Ask before creating the bucket. |
+| **S3: BANNED (user decision 2026-12-16)** | - | none | not free for this legacy account | - | **Never create.** See "Designs without S3" below. |
 | DynamoDB provisioned | M3 | 25 RCU + 25 WCU total, all tables and GSIs | 25 WCU, 25 RCU, 25 GB, per region, provisioned mode, Standard table class | https://aws.amazon.com/dynamodb/pricing/ | Verified (summary) |
 | Lambda | M2+ | see arithmetic below | 1M requests and 400,000 GB-s per month, always free | https://aws.amazon.com/lambda/pricing/ | Verified |
 | SQS (+DLQ) | M3 | thousands of requests | 1M requests per month, always free | https://aws.amazon.com/sqs/pricing/ | Verified |
@@ -22,3 +22,9 @@ TODO in M2 once judge memory and duration are measured. Do not estimate before m
 
 ## DynamoDB capacity plan
 TODO in M3/M4: single table, total 25 RCU / 25 WCU across table and GSIs.
+
+## Designs without S3 (user rule: zero S3 cost)
+- **Terraform state:** local, in `~/.verdict-state/` (outside the repo, never committed, back it up by hand). Costs: no remote state and no locking. Only one person and one machine apply, so that is acceptable. M6 CI will need another answer (ask the user then; e.g. HCP Terraform free tier is an external service).
+- **Frontend:** the built SPA is served by the `api` Lambda function URL, with CloudFront caching in front. No S3 origin.
+- **Lambda code and layers:** Terraform uploads zips directly (<= 50 MB zipped, no S3 hop). Risk for M2: a C++ toolchain may not fit in 50 MB. Alternatives are a trimmed toolchain or an ECR image, and ECR needs your approval first.
+- **Hidden tests:** DynamoDB items (400 KB limit each) or baked into the dispatcher zip at deploy time. Decide in M4 against the 25 RCU limit.
