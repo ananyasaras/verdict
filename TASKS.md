@@ -5,6 +5,7 @@
 - M4 local parts done: ADR 0001 APPROVED (local), bundle pinning, request-size enforcement, secrecy checks, contest model, 30-minute freeze, cached leaderboard. Not deployed.
 - Accounts + code snapshot done locally (docs/HOSTING.md has the public-hosting research; nothing deployed).
 - Redesign + recording kit done locally (docs/RECORDING.md, docs/screenshots). AWS demo ON HOLD: docs/AWS_DEMO_PLAN.md (0 rupees not establishable; dispatcher, API entry, Terraform for DynamoDB/SQS, access gate missing).
+- AWS integration built and verified locally (docs/AWS_DEMO_PLAN.md). Deployment ON HOLD: needs the owner's decision (accept unestablished 0 rupees, approve plan/apply/bootstrap/public URL/teardown).
 ## Next (local, no AWS)
 - [x] M4 locally: contest/problem/participant model, freeze (last 30 min), cached leaderboard, bundle id on every submission
 - [x] M5 local: HTTP handlers + roles + cache rules + browser acceptance flow (docs/M5_LOCAL.md)

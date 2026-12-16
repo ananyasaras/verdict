@@ -22,6 +22,10 @@ Last researched: 2026-12-16. Published limits come from AWS pages via search-res
 | Lambda layer + code storage (~35 MB) | M2 | 34.5 MB layer + 8 KB code | free storage allowance **not verified** (I recall 75 GB; unconfirmed). The account quota (300 GB) is a quota, not an allowance. | unknown | https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html | **UNVERIFIED** |
 | Free Tier / Service Quotas APIs (my read-only calls) | - | a few calls | believed free, not verified from a pricing page | - | - | Unverified, negligible |
 | Cost Explorer API | - | **never called** | billed $0.01 per request | - | - | Avoided |
+| **API/dispatcher Lambdas + Function URL** | demo | a few dozen invocations | Lambda always-free allowance (above); **Function URL: no separate charge found on the Lambda pricing page, summary-based, unverified**; 512 MB API means up to 4x the GB-s of a 128 MB function | unknown | https://aws.amazon.com/lambda/pricing/ | Built and validated offline. **Not created.** |
+| **DynamoDB table (app)** | demo | 25/25 provisioned, TTL on | published always-free 25/25; **shared with any other table in the region: not checked** | unknown | https://aws.amazon.com/dynamodb/pricing/provisioned/ | Not created |
+| **SQS + DLQ, event source mapping** | demo | a handful of messages | 1M requests/month; **mapping idle polling unverified** (switch `dispatcher_enabled` off between sessions) | unknown | https://aws.amazon.com/sqs/pricing/ | Not created |
+| **CloudWatch Logs (api, dispatcher)** | demo | tiny (ids, outcomes) | 5 GB combined | unknown | https://aws.amazon.com/cloudwatch/pricing/ | Not created; 7-day retention |
 | API Gateway, ECR, Cognito | - | none | - | - | - | **Not planned. Ask first.** |
 
 ## Lambda arithmetic (published allowance vs. planned use)
