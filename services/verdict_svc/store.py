@@ -40,6 +40,19 @@ class TooSoon(Exception):
         self.wait_s, self.ids = int(wait_s), frozenset(ids)
 
 
+THROTTLE_CODES = {"ProvisionedThroughputExceededException", "ThrottlingException", "RequestLimitExceeded"}
+THROTTLE_REASONS = {"ThrottlingError", "ProvisionedThroughputExceeded", "ThrottlingException"}
+
+
+def is_throttle(e) -> bool:
+    """True if DynamoDB refused because throughput ran out (also when it arrives as the reason a TRANSACTION was cancelled)."""
+    resp = getattr(e, "response", None) or {}
+    code = resp.get("Error", {}).get("Code")
+    if code in THROTTLE_CODES:
+        return True
+    return code == "TransactionCanceledException" and any(r.get("Code") in THROTTLE_REASONS for r in resp.get("CancellationReasons", []))
+
+
 class TooManyOutstanding(Exception):
     def __init__(self, count: int, limit: int, slots=()):
         super().__init__(f"{count} outstanding, limit {limit}")
@@ -68,9 +81,14 @@ def _vals(d: dict) -> dict:
     return {k: _ser.serialize(v) for k, v in d.items()}
 
 
-def make_client(endpoint_url: Optional[str], region="ap-south-1"):
+def make_client(endpoint_url: Optional[str], region="ap-south-1", max_attempts: Optional[int] = None):
+    """max_attempts: total tries per call when DynamoDB throttles (botocore legacy retry, exponential delay with a 50 ms base). Unset = botocore's
+    DynamoDB default of 10. The API must give up well inside its own Lambda timeout, so it is a deployment decision (see docs/REHEARSAL.md)."""
     # Local emulators ignore credentials; these dummy strings are not real and never leave this process.
     kw = {"aws_access_key_id": "local", "aws_secret_access_key": "local"} if endpoint_url else {}
+    if max_attempts:
+        from botocore.config import Config
+        kw["config"] = Config(retries={"max_attempts": max_attempts, "mode": "legacy"})
     return boto3.client("dynamodb", endpoint_url=endpoint_url, region_name=region, **kw)
 
 
@@ -174,6 +192,15 @@ class Store:
     def _update_contest(self, cid: str, expr: str, vals: dict) -> None:
         self.c.update_item(TableName=self.t, Key=_item({"PK": f"CONTEST#{cid}", "SK": "META"}), UpdateExpression=expr,
                            ConditionExpression="attribute_exists(PK)", ExpressionAttributeValues=_vals(vals))
+
+    def set_limits(self, cid: str, *, max_outstanding: Optional[int] = None, min_interval_s: Optional[int] = None) -> None:
+        """Change a contest's fairness limits (0 disables that limit). Takes effect within the API's config cache TTL (5 s)."""
+        sets, vals = [], {}
+        for name, v in (("max_outstanding", max_outstanding), ("min_interval_s", min_interval_s)):
+            if v is not None:
+                sets.append(f"{name} = :{name}"); vals[f":{name}"] = int(v)
+        if sets:
+            self._update_contest(cid, "SET " + ", ".join(sets), vals)
 
     def set_bundle(self, cid: str, bundle: str) -> None:
         """Operator action: new submissions are pinned to this bundle from now on. Existing submissions keep theirs."""

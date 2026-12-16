@@ -1,0 +1,41 @@
+{
+ "source_bytes": 1866,
+ "total_write_units": 19,
+ "by_item_kind": {
+  "SUB/SRC txn-put": {
+   "units": 4,
+   "writes": 1
+  },
+  "LIM/SLOTS txn-update": {
+   "units": 4,
+   "writes": 2
+  },
+  "SUB/META txn-put": {
+   "units": 2,
+   "writes": 1
+  },
+  "PEND/<time> txn-put": {
+   "units": 2,
+   "writes": 1
+  },
+  "USUB/<time> txn-put": {
+   "units": 2,
+   "writes": 1
+  },
+  "SUB/META txn-update": {
+   "units": 2,
+   "writes": 1
+  },
+  "PEND/<time> txn-delete": {
+   "units": 2,
+   "writes": 1
+  },
+  "SUB/META upd": {
+   "units": 1,
+   "writes": 1
+  }
+ },
+ "by_tag": {
+  "w:untagged": 19
+ }
+}

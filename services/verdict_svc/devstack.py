@@ -2,6 +2,7 @@
 Not a deployment artifact. Contest time is SIMULATED (set by hand) so the freeze scenario is repeatable."""
 import ipaddress
 import json
+import collections
 import os
 import subprocess
 import sys
@@ -14,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import queueing, store as storemod
 from .auth import Sessions
+from .contest_config import COLLEGE_CONTEST
 from .backends import ContainerJudge, FakeJudge
 from .http_api import MAX_BODY, App
 from .leaderboard import BoardCache
@@ -54,10 +56,13 @@ def build_bundle(workdir: str) -> tuple:
     return os.path.join(workdir, "opt", "verdict", "tests"), r.stdout.split()[1].rstrip(":")
 
 
-def seed(store, bundle: str, contest_id: str = "demo") -> None:
+DEMO_USERS = [("alice", "Alice"), ("bob", "Bob"), ("carol", "Carol"), ("dave", "<img src=x onerror=alert(1)> Dave")]
+
+
+def seed(store, bundle: str, contest_id: str = "demo", users=None, config=None) -> None:
     store.create_contest({"id": contest_id, "name": "Club Contest (local demo)", "start": START, "end": END, "freeze_min": 30,
-                          "problems": [{"label": "A", "problem": "aplusb", "title": "A + B"}], "bundle": bundle})
-    for u, n in [("alice", "Alice"), ("bob", "Bob"), ("carol", "Carol"), ("dave", "<img src=x onerror=alert(1)> Dave")]:
+                          "problems": [{"label": "A", "problem": "aplusb", "title": "A + B"}], "bundle": bundle, **(config or {})})
+    for u, n in (users if users is not None else DEMO_USERS):
         store.register(contest_id, u, n)
     store.add_organizer(contest_id, "olga", "Olga (organizer)")
 
@@ -103,13 +108,16 @@ class _Handler(BaseHTTPRequestHandler):
 class _Gated:
     """Test hook: while `paused` is set, judging blocks BEFORE the judge runs, so the worker's completion time (judged_at) is read after the
     contest clock has been moved. (Pausing only the receive loop is not enough: a message may already be in flight.)"""
-    def __init__(self, inner, paused):
-        self.inner, self.paused = inner, paused
+    def __init__(self, inner, paused, overhead_s=0.0):
+        self.inner, self.paused, self.overhead_s = inner, paused, overhead_s
 
     def judge(self, event):
         while self.paused.is_set():
             time.sleep(0.05)
-        return self.inner.judge(event)
+        r = self.inner.judge(event)
+        if self.overhead_s:
+            time.sleep(self.overhead_s)      # ASSUMED extra service time standing in for Lambda start/invoke overhead (not measured on Lambda)
+        return r
 
     def close(self):
         if hasattr(self.inner, "close"):
@@ -117,23 +125,34 @@ class _Gated:
 
 
 class Stack:
-    def __init__(self, ddb_url, sqs_url, *, host="127.0.0.1", port=0, judge="container", dev=True, ttl_s=5.0, contest_id="demo", workers=1, config_ttl_s=0.0, reject_ttl_s=0.0, fake_delay=0.0, advancing_clock=False):
+    def __init__(self, ddb_url, sqs_url, *, host="127.0.0.1", port=0, judge="container", dev=True, ttl_s=5.0, contest_id="demo", workers=1, config_ttl_s=0.0, reject_ttl_s=0.0, fake_delay=0.0, advancing_clock=False,
+                 users=None, contest_config=None, ddb_max_attempts=None, judge_overhead_s=0.0,
+                 visibility_s=30, lease_s=60, max_receives=5, worker_ddb_attempts=None):
         if not _is_loopback(host):
             raise SystemExit("refusing to bind the local dev stack (test identities, no passwords) to a non-loopback address")
         self.tmp = tempfile.TemporaryDirectory(prefix="verdict-dev-")
         self.clock = SimClock(at(10, 0), advancing=advancing_clock)
-        ddb, sqs = storemod.make_client(ddb_url), queueing.make_client(sqs_url)
+        ddb, sqs = storemod.make_client(ddb_url, max_attempts=ddb_max_attempts), queueing.make_client(sqs_url)
+        from .throttle_sim import ThrottleModel
+        self.throttle = ThrottleModel(ddb)          # created OFF; a rehearsal switches it on after setup (.enabled = True)
         table = "dev" + uuid.uuid4().hex[:8]
         storemod.create_table(ddb, table)
         self.store = storemod.Store(ddb, table)
-        qurl, dlq = queueing.create_queues(sqs, "dev" + uuid.uuid4().hex[:8], 30, 5)
-        self.queue = queueing.Queue(sqs, qurl)
+        if worker_ddb_attempts:                      # the dispatcher/judge side gets its OWN client (own retry budget) but shares the table, hence the same throttle bucket
+            wc = storemod.make_client(ddb_url, max_attempts=worker_ddb_attempts)
+            self.throttle.attach(wc)
+            self.worker_store = storemod.Store(wc, table)
+        else:
+            self.worker_store = self.store
+        qurl, dlq = queueing.create_queues(sqs, "dev" + uuid.uuid4().hex[:8], visibility_s, max_receives)
+        self.queue, self.dlq = queueing.Queue(sqs, qurl), queueing.Queue(sqs, dlq)
         root, bundle = build_bundle(self.tmp.name)
-        seed(self.store, bundle, contest_id)
+        seed(self.store, bundle, contest_id, users=users, config=contest_config)
         self._stop, self.paused = threading.Event(), threading.Event()     # paused: test hook to hold judging while the contest clock moves
         problems = ProblemStore(root)
-        self.judges = [_Gated(ContainerJudge() if judge == "container" else FakeJudge(delay=fake_delay), self.paused) for _ in range(workers)]
-        self.workers = [Worker(self.store, self.queue, j, problems.load, lease_s=60, clock=self.clock, name=f"w{i}") for i, j in enumerate(self.judges)]
+        self.judges = [_Gated(ContainerJudge() if judge == "container" else FakeJudge(delay=fake_delay), self.paused, judge_overhead_s) for _ in range(workers)]
+        self.worker_errors = collections.Counter()
+        self.workers = [Worker(self.worker_store, self.queue, j, problems.load, lease_s=lease_s, clock=self.clock, name=f"w{i}") for i, j in enumerate(self.judges)]
         self.judge, self.worker = self.judges[0], self.workers[0]
         self.cache = BoardCache(self.store, contest_id, ttl_s=ttl_s, clock=time.monotonic, now=self.clock)   # TTL in real time, banner in contest time
         self.app = App(self.store, self.queue, self.cache, Sessions(), contest_id=contest_id, clock=self.clock,
@@ -156,10 +175,15 @@ class Stack:
             kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
 
     def _work(self, worker):
+        from .worker import drain_dlq
+        last_drain = 0.0
         while not self._stop.is_set():
             try:
+                if time.monotonic() - last_drain > 5:        # the dead-letter drain (design: finish poisoned submissions as IE) runs on a timer here
+                    last_drain = time.monotonic(); drain_dlq(self.worker_store, self.dlq)
                 worker.run_once(wait_s=1)
-            except Exception:
+            except Exception as e:
+                self.worker_errors[type(e).__name__ + (":" + e.response["Error"]["Code"] if hasattr(e, "response") else "")] += 1
                 time.sleep(0.5)
 
     def start(self):

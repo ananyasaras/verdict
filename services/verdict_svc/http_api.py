@@ -13,6 +13,8 @@ import re
 import uuid
 from typing import Callable, Optional, Tuple
 
+from botocore.exceptions import ClientError
+
 from . import api, contest_api, wire
 from .auth import COOKIE, Sessions, parse_cookies
 from .views import submission_view
@@ -25,6 +27,11 @@ SECURITY = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer
             "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
 PUBLIC_CC = "public, max-age=2"
 PRIVATE = {"Cache-Control": "private, no-store", "Vary": "Cookie"}
+
+
+BUSY_MESSAGE = ("The system is busy and did not accept that yet. Press Submit again in a few seconds: it will not be counted twice. "
+                "Your code is still in the box.")
+from .store import is_throttle as _is_throttle
 
 
 class Resp(Exception):
@@ -74,6 +81,13 @@ class App:
             if "Cache-Control" not in hdrs:
                 hdrs.update(PRIVATE)
             return status, {**SECURITY, **hdrs}, payload
+        except ClientError as e:
+            if _is_throttle(e):                              # DynamoDB refused even after the SDK's retries: tell the client to try again
+                return 503, {**SECURITY, **PRIVATE, "Retry-After": "2", "Content-Type": "application/json"}, json.dumps(
+                    {"error": "busy", "message": BUSY_MESSAGE, "retry_after_s": 2}).encode()
+            import logging
+            logging.getLogger("http").exception("unhandled")
+            return 500, {**SECURITY, **PRIVATE, "Content-Type": "application/json"}, b'{"error":"internal","message":"Something went wrong on our side."}'
         except Exception:                                    # never leak internals or stack traces
             import logging
             logging.getLogger("http").exception("unhandled")
