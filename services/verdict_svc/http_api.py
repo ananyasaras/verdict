@@ -32,16 +32,31 @@ class Resp(Exception):
         self.status, self.payload, self.headers = status, payload, headers or {}
 
 
-def err(status, code, message, **extra):
-    return Resp(status, {"error": code, "message": message, **extra})
+def err(status, code, message, headers=None, **extra):
+    return Resp(status, {"error": code, "message": message, **extra}, headers)
 
 
 class App:
     def __init__(self, store, queue, cache, sessions: Sessions, *, contest_id: str, clock: Callable[[], float], statements_dir: str,
-                 web_dir: str, dev: bool = False, secure_cookie: bool = True, on_dev_clock: Optional[Callable[[float], None]] = None):
+                 web_dir: str, dev: bool = False, secure_cookie: bool = True, on_dev_clock: Optional[Callable[[float], None]] = None,
+                 config_ttl_s: float = 5.0, reject_ttl_s: float = 2.0):
         self.store, self.queue, self.cache, self.sessions = store, queue, cache, sessions
         self.cid, self.clock, self.statements_dir, self.web_dir = contest_id, clock, statements_dir, web_dir
         self.dev, self.secure_cookie, self.on_dev_clock = dev, secure_cookie, on_dev_clock
+        # Short in-process caches so the submit path does not read the database for things that almost never change, and so a flood of
+        # refused submissions costs (almost) nothing. Per process (per Lambda environment); 0 disables them.
+        self.config_ttl_s, self.reject_ttl_s = config_ttl_s, reject_ttl_s
+        self._cache, self._reject, self._clk = {}, {}, __import__("time").monotonic
+
+    def _cached(self, key, load):
+        now = self._clk()
+        hit = self._cache.get(key)
+        if hit and hit[0] > now:
+            return hit[1]
+        val = load()
+        if self.config_ttl_s > 0:
+            self._cache[key] = (now + self.config_ttl_s, val)
+        return val
 
     # ------------------------------------------------------------------------------------------------------------------
     def handle(self, method: str, path: str, headers: dict, body: bytes = b"") -> Tuple[int, dict, bytes]:
@@ -166,9 +181,22 @@ class App:
                           size_bytes=n, limit_bytes=api.MAX_SOURCE_BYTES)
             if cid is not None and not (isinstance(cid, str) and UUID_RE.match(cid)):
                 raise err(400, "bad_request", "Malformed request.")
+            memo = self._reject.get(s["user"])
+            if memo and memo[0] > self._clk() and cid not in memo[2]:        # refused a moment ago: refuse again with ZERO database reads
+                raise memo[3](memo)                                           # (a retry of an id that was accepted is exempt, it is in memo[2])
             try:
                 r = contest_api.submit(self.store, self.queue, contest_id=self.cid, user=s["user"], label=label, lang=lang, source=source,
-                                       submission_id=cid, now=self.clock())
+                                       submission_id=cid, now=self.clock(),
+                                       contest=self._cached(("contest",), lambda: self.store.get_contest(self.cid)),
+                                       registered=self._cached(("participant", s["user"]), lambda: self.store.get_participant(self.cid, s["user"])) is not None)
+            except api.TooManyOutstanding as e:
+                if self.reject_ttl_s > 0:
+                    self._reject[s["user"]] = (self._clk() + self.reject_ttl_s, e.limit, e.slots, lambda m: self._too_many(len(m[2]), m[1]))
+                raise self._too_many(e.count, e.limit)
+            except api.TooSoon as e:
+                if self.reject_ttl_s > 0:                                                  # memo lasts exactly until the interval is over
+                    self._reject[s["user"]] = (self._clk() + e.wait_s, 0, e.ids, lambda m: self._too_soon(max(1, int(m[0] - self._clk() + 0.999))))
+                raise self._too_soon(e.wait_s)
             except api.BadRequest as e:
                 raise err(400, "rejected", str(e).capitalize() + ".")
             return 202, {}, {"id": r["id"], "created": r["created"]}
@@ -178,7 +206,7 @@ class App:
         if m == "GET" and p.startswith("/api/submissions/"):
             s = self._require_any(h)
             sid = p.rsplit("/", 1)[1]
-            meta = self.store.get_meta(sid) if UUID_RE.match(sid) else None
+            meta = self.store.get_meta(sid, consistent=False) if UUID_RE.match(sid) else None   # polling: eventual consistency is fine (0.5 RCU)
             organizer = s["role"] == "organizer"
             if meta is None or meta["contest"] != self.cid or (not organizer and meta["user"] != s["user"]):
                 raise err(404, "not_found", "No such submission.")      # same answer for "not yours" and "does not exist"
@@ -206,6 +234,17 @@ class App:
             self.cache.invalidate()
             return 200, {}, {"ok": True, "already": False, "unfrozen_at": int(self.clock())}
         raise err(404, "not_found", "Not found.")
+
+    @staticmethod
+    def _too_soon(wait_s):
+        return err(429, "too_soon", f"Please wait {wait_s} more second{'s' if wait_s != 1 else ''} before submitting again. Your code is still in the box.",
+                   retry_after_s=wait_s, headers={"Retry-After": str(wait_s)})
+
+    @staticmethod
+    def _too_many(count, limit):
+        return err(429, "too_many_outstanding",
+                   f"You already have {count} submission{'s' if count != 1 else ''} waiting to be judged (the limit is {limit} at a time). "
+                   "Wait for a verdict, then submit again. Your code is still in the box.", outstanding=count, limit=limit)
 
     def _require_any(self, headers) -> dict:
         s = self._session(headers)

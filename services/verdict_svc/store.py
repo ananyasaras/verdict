@@ -13,6 +13,8 @@ Table `verdict` (PK S, SK S), provisioned, NO GSIs (the 25 RCU/25 WCU free allow
   CONTEST#<id> / META          name, start, end, freeze_min, problems [{label, problem}], bundle (current test bundle), unfrozen_at
   CONTEST#<id> / USER#<user>   participant (display name)
   CONTEST#<id> / ORG#<user>    organizer (never on the board)
+  LIM#<contest>#<user> / SLOTS  {slots: {submission_id: submitted_at}}  the user's OUTSTANDING submissions (the limiter). Taken in the submit transaction
+                    (condition: fewer than the limit), released in the same transaction that records the verdict. +2 items per submission.
   USUB#<contest>#<user> / <submitted_at:012d>#<id>   the user's own submission list (+1 WCU per submission)
 """
 import time
@@ -27,6 +29,21 @@ from .scoring import derive, verdict_class
 
 _ser, _de = TypeSerializer(), TypeDeserializer()
 MAX_SOURCE_BYTES = 64 * 1024
+DEFAULT_MAX_OUTSTANDING = 2       # submissions one contestant may have waiting or running at once
+STALE_SLOT_S = 600                # a slot older than this is treated as leaked and may be reclaimed (bounds the damage of a bug)
+
+
+class TooSoon(Exception):
+    """The user submitted too recently (minimum interval between submissions). wait_s is exact: it comes from a rule, not a prediction."""
+    def __init__(self, wait_s: int, ids=()):
+        super().__init__(f"wait {wait_s}s")
+        self.wait_s, self.ids = int(wait_s), frozenset(ids)
+
+
+class TooManyOutstanding(Exception):
+    def __init__(self, count: int, limit: int, slots=()):
+        super().__init__(f"{count} outstanding, limit {limit}")
+        self.count, self.limit, self.slots = count, limit, frozenset(slots)
 
 
 def _py(v):
@@ -83,8 +100,8 @@ class Store:
         self.c, self.t = client, table
 
     # ---- reads -------------------------------------------------------------------------------------------------------
-    def get_meta(self, sid: str) -> Optional[dict]:
-        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"SUB#{sid}", "SK": "META"}), ConsistentRead=True)
+    def get_meta(self, sid: str, consistent: bool = True) -> Optional[dict]:
+        r = self.c.get_item(TableName=self.t, Key=_item({"PK": f"SUB#{sid}", "SK": "META"}), ConsistentRead=consistent)
         return _unitem(r.get("Item"))
 
     def get_source(self, sid: str) -> Optional[str]:
@@ -169,6 +186,8 @@ class Store:
         try:
             self.c.put_item(TableName=self.t, Item=_item({"PK": f"CONTEST#{cid}", "SK": f"USER#{user}", "user": user, "name": name}),
                             ConditionExpression="attribute_not_exists(PK)")
+            self.c.put_item(TableName=self.t, Item=_item({"PK": f"LIM#{cid}#{user}", "SK": "SLOTS", "slots": {}}),      # the limiter's counter, ready for the first submit
+                            ConditionExpression="attribute_not_exists(PK)")
             return True
         except ClientError as e:
             if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
@@ -191,25 +210,92 @@ class Store:
             kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
 
     # ---- submit ------------------------------------------------------------------------------------------------------
-    def create_submission(self, meta: dict, source: str) -> bool:
-        """Atomically write META(PENDING)+SRC. False if the id already exists (client retry): idempotent."""
+    def _lim_key(self, contest: str, user: str) -> dict:
+        return _item({"PK": f"LIM#{contest}#{user}", "SK": "SLOTS"})
+
+    def limiter_state(self, contest: str, user: str, consistent: bool = False) -> dict:
+        """{"slots": {submission_id: submitted_at}, "last_at": int|None, "last_id": str|None}. 0.5 RCU eventually consistent, 1 RCU consistent."""
+        r = self.c.get_item(TableName=self.t, Key=self._lim_key(contest, user), ConsistentRead=consistent)
+        d = _unitem(r.get("Item")) or {}
+        return {"slots": d.get("slots", {}), "last_at": int(d["last_at"]) if "last_at" in d else None, "last_id": d.get("last_id"), "exists": bool(d)}
+
+    def outstanding(self, contest: str, user: str, consistent: bool = False) -> dict:
+        """{submission_id: submitted_at} for this user's unfinished submissions."""
+        return self.limiter_state(contest, user, consistent)["slots"]
+
+    def _reclaim_stale(self, contest: str, user: str, now: int) -> int:
+        slots = self.outstanding(contest, user, consistent=True)
+        n = 0
+        for sid, ts in slots.items():
+            if now - int(ts) > STALE_SLOT_S:
+                try:
+                    self.c.update_item(TableName=self.t, Key=self._lim_key(contest, user), UpdateExpression="REMOVE slots.#i",
+                                       ConditionExpression="attribute_exists(slots.#i)", ExpressionAttributeNames={"#i": sid})
+                    n += 1
+                except ClientError as e:
+                    if e.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                        raise
+        return n
+
+    def create_submission(self, meta: dict, source: str, max_outstanding: Optional[int] = None, min_interval_s: int = 0) -> bool:
+        """Atomically write META(PENDING)+SRC+marker+list entry, and (if max_outstanding) take one of the user's outstanding slots.
+        False if the id already exists (client retry): idempotent, and it is checked BEFORE the limit, so a retry of an accepted
+        submission is never refused because its own slot is counted. Raises TooManyOutstanding when the user is at the limit."""
         sid = meta["id"]
         m = {**meta, "PK": f"SUB#{sid}", "SK": "META", "status": "PENDING", "attempt": 0}
+        if max_outstanding:
+            m["slot"] = True
         s = {"PK": f"SUB#{sid}", "SK": "SRC", "source": source}
         mk = {**marker_key(meta["submitted_at"], sid), "id": sid, "submitted_at": int(meta["submitted_at"]), "requeued_at": 0, "n": 0}
         usub = {"PK": f"USUB#{meta['contest']}#{meta['user']}", "SK": f"{int(meta['submitted_at']):012d}#{sid}", "id": sid}
-        try:
-            self.c.transact_write_items(TransactItems=[
-                {"Put": {"TableName": self.t, "Item": _item(m), "ConditionExpression": "attribute_not_exists(PK)"}},
-                {"Put": {"TableName": self.t, "Item": _item(s), "ConditionExpression": "attribute_not_exists(PK)"}},
-                {"Put": {"TableName": self.t, "Item": _item(mk)}},
-                {"Put": {"TableName": self.t, "Item": _item(usub)}},       # per-user list, so "my submissions" needs no GSI and no scan
-            ])
-            return True
-        except ClientError as e:
-            if e.response["Error"]["Code"] == "TransactionCanceledException" and "ConditionalCheckFailed" in _cancel_codes(e):
-                return False
-            raise
+        items = [
+            {"Put": {"TableName": self.t, "Item": _item(m), "ConditionExpression": "attribute_not_exists(PK)"}},
+            {"Put": {"TableName": self.t, "Item": _item(s), "ConditionExpression": "attribute_not_exists(PK)"}},
+            {"Put": {"TableName": self.t, "Item": _item(mk)}},
+            {"Put": {"TableName": self.t, "Item": _item(usub)}},       # per-user list, so "my submissions" needs no GSI and no scan
+        ]
+        if max_outstanding:
+            items.append({"Update": {
+                "TableName": self.t, "Key": self._lim_key(meta["contest"], meta["user"]),
+                "UpdateExpression": "SET slots.#i = :t, last_at = :t, last_id = :sid",
+                "ConditionExpression": "attribute_exists(slots) AND size(slots) < :max" + (" AND (attribute_not_exists(last_at) OR last_at <= :cut)" if min_interval_s else ""),
+                "ExpressionAttributeNames": {"#i": sid},
+                "ExpressionAttributeValues": _vals({":t": int(meta["submitted_at"]), ":max": int(max_outstanding), ":sid": sid,
+                                                    **({":cut": int(meta["submitted_at"]) - int(min_interval_s)} if min_interval_s else {})})}})
+        reclaimed = False
+        for _ in range(3):
+            try:
+                self.c.transact_write_items(TransactItems=items)
+                return True
+            except ClientError as e:
+                if e.response["Error"]["Code"] != "TransactionCanceledException":
+                    raise
+                codes = _cancel_codes(e)
+                if codes and codes[0] == "ConditionalCheckFailed":
+                    return False                                     # duplicate id: a safe retry, not a limit problem
+                if not max_outstanding or len(codes) < 5 or codes[4] != "ConditionalCheckFailed":
+                    raise
+                # the limiter condition failed: (a) the counter item does not exist yet, or (b) the user really is at the limit
+                cur = self.outstanding(meta["contest"], meta["user"], consistent=True)
+                if not cur and not self.c.get_item(TableName=self.t, Key=self._lim_key(meta["contest"], meta["user"]), ConsistentRead=True).get("Item"):
+                    try:
+                        self.c.put_item(TableName=self.t, Item=_item({"PK": f"LIM#{meta['contest']}#{meta['user']}", "SK": "SLOTS", "slots": {}}),
+                                        ConditionExpression="attribute_not_exists(PK)")
+                    except ClientError as e2:
+                        if e2.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                            raise
+                    continue
+                if not reclaimed and self._reclaim_stale(meta["contest"], meta["user"], int(meta["submitted_at"])):
+                    reclaimed = True
+                    continue
+                st = self.limiter_state(meta["contest"], meta["user"], consistent=True)
+                if len(st["slots"]) < int(max_outstanding) and min_interval_s and st["last_at"] is not None:
+                    wait = st["last_at"] + int(min_interval_s) - int(meta["submitted_at"])
+                    if wait > 0:
+                        raise TooSoon(wait, set(st["slots"]) | {st["last_id"]})
+                    continue                                                 # raced with a release: the condition would pass now
+                raise TooManyOutstanding(len(cur), int(max_outstanding), cur)
+        raise RuntimeError("could not take a submission slot")
 
     # ---- state machine -----------------------------------------------------------------------------------------------
     def claim(self, sid: str, token: str, lease_s: float, now: Optional[float] = None) -> Tuple[str, Optional[dict]]:
@@ -267,6 +353,8 @@ class Store:
                                                     ":ft": verdict.get("failed_test") or 0, ":tm": int(verdict.get("time_ms", 0)),
                                                     ":mk": int(verdict.get("mem_kb", 0)), ":dt": str(verdict.get("detail", ""))[:500], ":now": now})}}
             items = [done, {"Delete": {"TableName": self.t, "Key": _item(marker_key(meta["submitted_at"], sid))}}]
+            if meta.get("slot"):                                  # release the contestant's slot in the SAME transaction as the verdict
+                items.append(self._release_slot(meta))
             if cls is not None:
                 cur = self.get_user_row(meta["contest"], meta["user"])
                 ledger = {p: dict(v) for p, v in (cur["ledger"] if cur else {}).items()}
@@ -290,6 +378,10 @@ class Store:
                 # else: another verdict for the same (user, problem) updated the ledger first -> re-read, recompute, retry
         raise RuntimeError("standings update kept conflicting")
 
+    def _release_slot(self, meta: dict) -> dict:
+        return {"Update": {"TableName": self.t, "Key": self._lim_key(meta["contest"], meta["user"]), "UpdateExpression": "REMOVE slots.#i",
+                           "ExpressionAttributeNames": {"#i": meta["id"]}}}
+
     def fail(self, sid: str, reason: str, now: Optional[float] = None) -> bool:
         """Retries exhausted (dead-letter queue): finish with IE so the user isn't left waiting. No score change."""
         now = int(time.time() if now is None else now)
@@ -305,7 +397,7 @@ class Store:
                     "ExpressionAttributeNames": {"#s": "status"},
                     "ExpressionAttributeValues": _vals({":done": "DONE", ":ie": "IE", ":dt": reason[:500], ":now": now})}},
                 {"Delete": {"TableName": self.t, "Key": _item(marker_key(meta["submitted_at"], sid))}},
-            ])
+            ] + ([self._release_slot(meta)] if meta.get("slot") else []))
             return True
         except ClientError as e:
             if e.response["Error"]["Code"] == "TransactionCanceledException" and "ConditionalCheckFailed" in _cancel_codes(e):

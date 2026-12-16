@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 M=$(mktemp -d); trap 'rm -rf "$M"' EXIT
 fail=0
 run() { # name  file  old  new  test-selector  [old2 new2]   (second pair for defences that exist in two layers)
-  name=$1; rm -rf "$M/$name"; mkdir -p "$M/$name"; cp -r services "$M/$name/services"
+  name=$1; [ -n "${ONLY:-}" ] && ! [[ "$name" =~ $ONLY ]] && return 0
+  rm -rf "$M/$name"; mkdir -p "$M/$name"; cp -r services "$M/$name/services"
   python3 - "$M/$name/services/verdict_svc/$2" "$3" "$4" "${6:-}" "${7:-}" <<'PY'
 import sys
 p,old,new,old2,new2=sys.argv[1:6]; s=open(p).read(); assert old in s, "mutation target not found: "+old
@@ -15,8 +16,10 @@ if old2:
     s=s.replace(old2,new2,1)
 open(p,"w").write(s)
 PY
-  if timeout 300 .venv/bin/pytest ${TESTS:-tests/test_pipeline.py} -q -x -o pythonpath="judge $M/$name/services tests" -k "$5" >/dev/null 2>&1; then
-    echo "SURVIVED (bad): $name  (tests '$5' still pass)"; fail=1
+  [ $? -eq 0 ] || { echo "ERROR (mutation NOT applied, result invalid): $name"; fail=1; return 0; }
+  timeout 300 .venv/bin/pytest ${TESTS:-tests/test_pipeline.py} -q -x -o pythonpath="judge $M/$name/services tests" -k "$5" >/dev/null 2>&1; rc=$?
+  if [ $rc -eq 0 ]; then echo "SURVIVED (bad): $name  (tests '$5' still pass)"; fail=1
+  elif [ $rc -eq 5 ]; then echo "ERROR (no tests selected by '$5'): $name"; fail=1
   else echo "killed (good): $name"; fi
 }
 run claim_no_guard    store.py  'ConditionExpression="attribute_exists(PK) AND (#s=:pend OR (#s=:run AND lease_until < :now))"' 'ConditionExpression="attribute_exists(PK)"' "delivered_twice"
@@ -26,14 +29,16 @@ run complete_no_token store.py  'or meta.get("lease_token") != token' '' "lost_i
 run ack_before_done   worker.py '        self.stats["claimed"] += 1' '        self.stats["claimed"] += 1
         self.queue.delete(msg)' "killed_mid_judge"
 run no_optimistic_lock store.py 'cond = "attribute_not_exists(PK)" if cur is None else "ver = :ev"' 'cond = "attribute_exists(PK) OR attribute_not_exists(PK)"' "many_verdicts"
-run non_atomic        store.py  'self.c.transact_write_items(TransactItems=items)' '[self.c.transact_write_items(TransactItems=[i]) for i in items]' "rolls_back"
+run non_atomic        store.py  '                self.c.transact_write_items(TransactItems=items)
+                return "applied"' '                [self.c.transact_write_items(TransactItems=[i]) for i in items]
+                return "applied"' "rolls_back"
 run no_ledger_keying  store.py  '.setdefault(meta["problem"], {})[sid] = {"ts"' '.setdefault(meta["problem"], {})[sid + str(time.time())] = {"ts"' "delivered_twice or redelivery"
 
 # ---- sweeper mutants ----
 TESTS=tests/test_sweeper.py
 run sweeper_no_cas      sweeper.py 'elif self.store.mark_requeued(m, now):' 'elif True:' "two_sweepers"
 run sweeper_no_backoff  sweeper.py '            if now < due_at:' '            if False:' "backoff"
-run no_marker_on_create store.py   '                {"Put": {"TableName": self.t, "Item": _item(mk)}},' '' "acceptance"
+run no_marker_on_create store.py   '            {"Put": {"TableName": self.t, "Item": _item(mk)}},' '' "acceptance"
 run marker_kept_after_done store.py 'items = [done, {"Delete": {"TableName": self.t, "Key": _item(marker_key(meta["submitted_at"], sid))}}]' 'items = [done]' "late_original"
 run marker_cas_ignored  store.py   'ConditionExpression="attribute_exists(PK) AND n = :n",' 'ConditionExpression="attribute_exists(PK)",' "two_sweepers or backoff"
 
@@ -98,4 +103,30 @@ run session_never_expires      auth.py 'or d["exp"] <= now' 'or False' "forged_t
 run session_signature_ignored  auth.py 'if not hmac.compare_digest(_b64(hmac.new(self._secret, body.encode(), hashlib.sha256).digest()), sig):' 'if False:' "forged_tampered_and_expired"
 run security_headers_dropped   http_api.py 'return status, {**SECURITY, **hdrs}, payload' 'return status, {**hdrs}, payload' "security_headers"
 run errors_leak_internals      http_api.py 'return 500, {**SECURITY, **PRIVATE, "Content-Type": "application/json"}, b' 'return 500, {**SECURITY, **PRIVATE, "Content-Type": "application/json"}, str(__import__("traceback").format_exc()).encode() or b' "unhandled_errors"
+# ---- burst fairness: per-user outstanding limit ----
+TESTS=tests/test_limiter.py
+run precheck_removed        api.py '        if refusal(store.limiter_state(contest, user)):' '        if False:' "flood_of_refused"
+run txn_condition_removed   store.py '"attribute_exists(slots) AND size(slots) < :max" + (' '"attribute_exists(slots)" + (' "exact_under_a_race"
+run slot_flag_not_set       store.py '            m["slot"] = True' '            pass' "every_verdict_releases"
+run slot_not_released_on_verdict store.py '                items.append(self._release_slot(meta))' '                pass' "every_verdict_releases"
+run slot_not_released_on_fail store.py '] + ([self._release_slot(meta)] if meta.get("slot") else []))' '] + [])' "dead_letter"
+run duplicate_treated_as_limit store.py '                if codes and codes[0] == "ConditionalCheckFailed":
+                    return False                                     # duplicate id: a safe retry, not a limit problem' '                pass' "retrying_an_accepted"
+run precheck_blocks_retry   api.py '            if sid in slots or sid == st["last_id"]:' '            if False:' "retrying_an_accepted"
+run stale_slot_never_reclaimed store.py '                if not reclaimed and self._reclaim_stale(meta["contest"], meta["user"], int(meta["submitted_at"])):' '                if False:' "leaked_slot"
+run precheck_counts_stale   api.py 'if meta["submitted_at"] - int(v) <= STALE_SLOT_S}' 'if True}' "leaked_slot"
+run memo_blocks_retry       http_api.py 'if memo and memo[0] > self._clk() and cid not in memo[2]:' 'if memo and memo[0] > self._clk():' "never_blocks_a_retry"
+run memo_never_expires      http_api.py 'if memo and memo[0] > self._clk() and cid not in memo[2]:' 'if memo and cid not in memo[2]:' "never_blocks_a_retry"
+run no_refusal_memo         http_api.py '                if self.reject_ttl_s > 0:
+                    self._reject[s["user"]]' '                if False:
+                    self._reject[s["user"]]' "flood_of_refused"
+run config_not_cached       http_api.py '        if self.config_ttl_s > 0:
+            self._cache[key]' '        if False:
+            self._cache[key]' "not_reread"
+run interval_condition_removed store.py ' AND (attribute_not_exists(last_at) OR last_at <= :cut)" if min_interval_s else ""' '" if min_interval_s else ""' "exact_under_a_race or minimum_interval_refuses"
+run interval_precheck_retry_unsafe api.py '            if sid in slots or sid == st["last_id"]:
+                return None' '            if sid in slots:
+                return None' "retry_of_an_accepted_submission_is_never_refused_by_the_interval"
+run duplicate_id_not_rechecked api.py '                if submission_id is not None:                      # an explicit id may be a retry of something we already accepted earlier' '                if False:' "retry_of_an_accepted_submission_is_never_refused_by_the_interval"
+run interval_memo_never_expires http_api.py 'self._reject[s["user"]] = (self._clk() + e.wait_s, 0, e.ids,' 'self._reject[s["user"]] = (self._clk() + 10**9, 0, e.ids,' "minimum_interval_refuses"
 exit $fail

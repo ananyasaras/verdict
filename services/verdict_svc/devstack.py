@@ -31,16 +31,16 @@ def at(h, m, s=0):
 
 class SimClock:
     """Contest time. Does NOT advance by itself: it moves only when someone sets it, so '11:29' stays 11:29."""
-    def __init__(self, t):
-        self.t, self._l = float(t), threading.Lock()
+    def __init__(self, t, advancing=False):
+        self.t, self._l, self.advancing, self._m0 = float(t), threading.Lock(), advancing, time.monotonic()
 
     def __call__(self):
         with self._l:
-            return self.t
+            return self.t + (time.monotonic() - self._m0 if self.advancing else 0.0)
 
     def set(self, t):
         with self._l:
-            self.t = float(t)
+            self.t, self._m0 = float(t), time.monotonic()
 
 
 def build_bundle(workdir: str) -> tuple:
@@ -117,11 +117,11 @@ class _Gated:
 
 
 class Stack:
-    def __init__(self, ddb_url, sqs_url, *, host="127.0.0.1", port=0, judge="container", dev=True, ttl_s=5.0, contest_id="demo"):
+    def __init__(self, ddb_url, sqs_url, *, host="127.0.0.1", port=0, judge="container", dev=True, ttl_s=5.0, contest_id="demo", workers=1, config_ttl_s=0.0, reject_ttl_s=0.0, fake_delay=0.0, advancing_clock=False):
         if not _is_loopback(host):
             raise SystemExit("refusing to bind the local dev stack (test identities, no passwords) to a non-loopback address")
         self.tmp = tempfile.TemporaryDirectory(prefix="verdict-dev-")
-        self.clock = SimClock(at(10, 0))
+        self.clock = SimClock(at(10, 0), advancing=advancing_clock)
         ddb, sqs = storemod.make_client(ddb_url), queueing.make_client(sqs_url)
         table = "dev" + uuid.uuid4().hex[:8]
         storemod.create_table(ddb, table)
@@ -131,17 +131,19 @@ class Stack:
         root, bundle = build_bundle(self.tmp.name)
         seed(self.store, bundle, contest_id)
         self._stop, self.paused = threading.Event(), threading.Event()     # paused: test hook to hold judging while the contest clock moves
-        self.judge = _Gated(ContainerJudge() if judge == "container" else FakeJudge(), self.paused)
-        self.worker = Worker(self.store, self.queue, self.judge, ProblemStore(root).load, lease_s=60, clock=self.clock)
+        problems = ProblemStore(root)
+        self.judges = [_Gated(ContainerJudge() if judge == "container" else FakeJudge(delay=fake_delay), self.paused) for _ in range(workers)]
+        self.workers = [Worker(self.store, self.queue, j, problems.load, lease_s=60, clock=self.clock, name=f"w{i}") for i, j in enumerate(self.judges)]
+        self.judge, self.worker = self.judges[0], self.workers[0]
         self.cache = BoardCache(self.store, contest_id, ttl_s=ttl_s, clock=time.monotonic, now=self.clock)   # TTL in real time, banner in contest time
         self.app = App(self.store, self.queue, self.cache, Sessions(), contest_id=contest_id, clock=self.clock,
                        statements_dir=os.path.join(REPO, "examples", "statements"), web_dir=os.path.join(REPO, "web"), dev=dev,
-                       secure_cookie=False, on_dev_clock=self.clock.set)
+                       secure_cookie=False, on_dev_clock=self.clock.set, config_ttl_s=config_ttl_s, reject_ttl_s=reject_ttl_s)
         _Handler.app = self.app
         self.httpd = ThreadingHTTPServer((host, port), _Handler)
         self.httpd.daemon_threads = True
         self.url = f"http://{host}:{self.httpd.server_address[1]}"
-        self._threads = [threading.Thread(target=self.httpd.serve_forever, daemon=True), threading.Thread(target=self._work, daemon=True)]
+        self._threads = [threading.Thread(target=self.httpd.serve_forever, daemon=True)] + [threading.Thread(target=self._work, args=(w,), daemon=True) for w in self.workers]
 
     def scan(self, prefix: str) -> list:
         """Test helper: every item whose partition key starts with prefix (full scan, emulator only)."""
@@ -153,10 +155,10 @@ class Stack:
                 return [i for i in out if i["PK"].startswith(prefix)]
             kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
 
-    def _work(self):
+    def _work(self, worker):
         while not self._stop.is_set():
             try:
-                self.worker.run_once(wait_s=1)
+                worker.run_once(wait_s=1)
             except Exception:
                 time.sleep(0.5)
 
@@ -168,7 +170,8 @@ class Stack:
         self._stop.set()
         self.httpd.shutdown(); self.httpd.server_close()
         [t.join(10) for t in self._threads]
-        self.judge.close()
+        for j in self.judges:
+            j.close()
         self.tmp.cleanup()
 
 
@@ -179,7 +182,7 @@ def main():
     ap.add_argument("--host", default="127.0.0.1"); ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--judge", choices=["container", "fake"], default="container")
     a = ap.parse_args()
-    s = Stack(a.ddb, a.sqs, host=a.host, port=a.port, judge=a.judge).start()
+    s = Stack(a.ddb, a.sqs, host=a.host, port=a.port, judge=a.judge, config_ttl_s=5.0, reject_ttl_s=2.0).start()   # same cache settings as the design
     print(f"\nVerdict (LOCAL, test identities, simulated clock) -> {s.url}\nCtrl-C to stop.\n", flush=True)
     try:
         while True:

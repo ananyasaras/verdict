@@ -29,7 +29,7 @@ const VERDICT_TEXT = {
   AC: "Accepted", WA: "Wrong answer", TLE: "Time limit exceeded", MLE: "Memory limit exceeded", RE: "Runtime error", CE: "Compilation error",
   IE: "Internal error. Your submission was not scored and does not count as a wrong try. Tell an organizer.",
 };
-const clearTimers = () => { state.timers.forEach(clearInterval); state.timers = []; };
+const clearTimers = () => { state.timers.forEach((t) => (t && t.cancel ? t.cancel() : clearInterval(t))); state.timers = []; };
 const every = (ms, fn) => { state.timers.push(setInterval(fn, ms)); };
 const kb = (n) => (n / 1024).toFixed(1);
 const clock = (epoch) => { const d = new Date(epoch * 1000); return d.toISOString().slice(11, 16); };
@@ -87,7 +87,8 @@ async function viewProblem(main) {
   const lang = h("select", { id: "lang", "aria-label": "Language" }, h("option", { value: "python" }, "Python 3"), h("option", { value: "cpp" }, "C++17"));
   const src = h("textarea", { id: "source", spellcheck: "false", "aria-label": "Your code", placeholder: "Paste your solution here" });
   const count = h("span", { id: "count", class: "count", "data-testid": "count" });
-  const note = h("div", { id: "form-msg", role: "status" });
+  const note = h("div", { id: "form-msg", role: "status" });          // live byte-count warning (rewritten on every keystroke)
+  const srv = h("div", { id: "server-msg", role: "alert" });          // what the SERVER said about the last submit (kept until the next edit or submit)
   const btn = h("button", { id: "submit", class: "primary", onclick: submit }, "Submit");
   const bytes = () => new TextEncoder().encode(src.value).length;
   function update() {
@@ -97,17 +98,17 @@ async function viewProblem(main) {
     btn.disabled = over || n === 0;
     note.replaceChildren(over ? h("div", { class: "msg error", "data-testid": "too-large" }, `Your code is ${kb(n)} KB; the limit is ${kb(limit)} KB. Shorten it to submit.`) : "");
   }
-  src.addEventListener("input", update); update();
+  src.addEventListener("input", () => { srv.replaceChildren(); update(); }); update();
   const result = h("div", { id: "result", "aria-live": "polite" });
-  main.append(h("div", { class: "card" }, h("div", { class: "row" }, lang, count), src, note, h("div", { class: "row" }, btn), result));
+  main.append(h("div", { class: "card" }, h("div", { class: "row" }, lang, count), src, note, srv, h("div", { class: "row" }, btn), result));
   if (state.lastSubmission) showResult(result, state.lastSubmission);
 
   async function submit() {
-    btn.disabled = true;
+    btn.disabled = true; srv.replaceChildren();
     if (!state.submitId) state.submitId = crypto.randomUUID();       // one id per attempt: a double click or retry cannot create two submissions
     const r = await api("POST", "/api/submissions", { label, lang: lang.value, source: src.value, client_id: state.submitId });
     if (!r.ok) {
-      note.replaceChildren(h("div", { class: "msg error", "data-testid": "form-error" }, (r.data && r.data.message) || "Could not submit. Try again."));
+      srv.replaceChildren(h("div", { class: "msg error", "data-testid": "form-error" }, (r.data && r.data.message) || "Could not submit. Try again."));
       update(); return;
     }
     const id = r.data.id; state.submitId = null; src.value = ""; update();
@@ -117,15 +118,21 @@ async function viewProblem(main) {
 }
 
 function poll(result, id) {
+  // Read budget: poll every 2 s for the first 10 s (verdicts normally arrive well inside that), then every 5 s.
   clearTimers();
+  const t0 = Date.now();
+  let timer = null;
   const tick = async () => {
     const r = await api("GET", `/api/submissions/${id}`);
-    if (!r.ok) return;
-    state.lastSubmission = r.data;
-    showResult(result, r.data);
-    if (r.data.status === "DONE") clearTimers();
+    if (r.ok) {
+      state.lastSubmission = r.data;
+      showResult(result, r.data);
+      if (r.data.status === "DONE") return;
+    }
+    timer = setTimeout(tick, Date.now() - t0 < 10000 ? 2000 : 5000);
+    state.timers.push({ cancel: () => clearTimeout(timer) });
   };
-  tick(); every(2000, tick);
+  tick();
 }
 
 function showResult(result, s) {

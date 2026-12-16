@@ -41,7 +41,7 @@ class Person:
         self.problems = []
         self.page.on("dialog", lambda d: (self.problems.append(f"dialog: {d.message}"), d.dismiss()))
         self.page.on("pageerror", lambda e: self.problems.append(f"pageerror: {e}"))
-        self.page.on("console", lambda m: self.problems.append(f"console error: {m.text}") if m.type == "error" and "401" not in m.text and "404" not in m.text and "403" not in m.text else None)
+        self.page.on("console", lambda m: self.problems.append(f"console error: {m.text}") if m.type == "error" and "401" not in m.text and "404" not in m.text and "403" not in m.text and "429" not in m.text else None)
         self.url = url
         self.page.goto(url)
         if user:
