@@ -77,3 +77,23 @@ def test_phone_switch_between_problem_and_code_keeps_the_draft_and_the_cooldown_
         assert n2 < n1
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")                # no sideways page scroll
         ctx.close()
+
+
+def test_invite_only_signup_shows_the_code_field_and_sign_in_needs_no_code(emulators):
+    import hashlib
+    code = "tangerine-42-quartz"
+    s = Stack(emulators["ddb"], emulators["sqs"], judge="fake", demo=False, invite_sha256=hashlib.sha256(code.encode()).hexdigest(), table="inv" + __import__("uuid").uuid4().hex[:8]).start()
+    try:
+        with pw.sync_playwright() as p:
+            b = launch(p)
+            ctx = b.new_context(); page = ctx.new_page(); page.goto(s.url)
+            page.wait_for_selector("[data-testid=register-form]")
+            assert page.is_visible("#reg-invite") and not page.query_selector("#login-invite")           # only the sign-up form asks
+            page.fill("#reg-user", "guest_one"); page.fill("#reg-pass", "a long passphrase 42"); page.fill("#reg-invite", "wrong-code"); page.click("#reg-submit")
+            wait_until(lambda: "invite code" in (text_of(page, "[data-testid=register-error]") or ""), 10, "refusal message")
+            assert page.is_visible("#reg-invite") and page.input_value("#reg-user") == "guest_one"        # what they typed is still there
+            page.fill("#reg-invite", code); page.click("#reg-submit")
+            page.wait_for_selector("#enter", timeout=10000)
+            ctx.close(); b.close()
+    finally:
+        s.close()

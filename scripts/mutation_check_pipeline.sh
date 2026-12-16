@@ -166,4 +166,18 @@ run signup_ignores_csrf       http_api.py '        if m == "POST":
             self._csrf(h)' '        if m == "POST" and p not in ("/api/register",):
             self._csrf(h)' "csrf_header"
 run session_cookie_not_httponly http_api.py 'c = f"{COOKIE}={token}; HttpOnly; SameSite=Strict' 'c = f"{COOKIE}={token}; SameSite=Strict' "cookie_flags"
+# ---- AWS entry points: invite gate, dispatcher reporting, Lambda backend, sweeper ----
+TESTS=tests/test_lambda_entry.py
+run invite_gate_skipped       http_api.py '            self._check_invite(d.get("invite"))' '            pass' "invite_gate"
+run invite_always_accepts     http_api.py 'ok = isinstance(code, str) and 0 < len(code) <= 200 and hmac.compare_digest(hashlib.sha256(code.strip().encode()).hexdigest(), self.invite_sha256)' 'ok = True' "invite_gate"
+run invite_guessing_unlimited http_api.py 'if len(self._invite_fails) >= 10:' 'if False:' "invite_gate"
+run failure_reported_as_success lambda_entry.py 'if outcome in ("busy", "missing", "infra_error"):' 'if False:' "infrastructure_failure"
+run exception_swallowed       lambda_entry.py '                log.warning("record failed: %s: %s", type(e).__name__, e)
+                failures.append({"itemIdentifier": mid})' '                log.warning("record failed: %s: %s", type(e).__name__, e)' "garbled"
+run dead_letter_not_recognised lambda_entry.py '.endswith("-dlq")' '.endswith("-never")' "dead_letter"
+run sweep_every_request       lambda_entry.py '            if t < self._next:
+                return None' '            if False:
+                return None' "sweeper"
+run function_error_ignored    backends.py 'if r.get("FunctionError"):' 'if False:' "infrastructure_failure"
+run tainted_result_accepted   backends.py 'if not isinstance(verdict, dict) or verdict.get("tainted") or "verdict" not in verdict:' 'if not isinstance(verdict, dict):' "maps_every_infrastructure"
 exit $fail
