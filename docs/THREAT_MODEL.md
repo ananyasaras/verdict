@@ -15,7 +15,7 @@ execution environment (Lambda or the local container), and warm environments are
 5. **Wall-clock timeout, then `killpg(SIGKILL)`** on the submission's own session/process group.
 6. **Post-run taint check, after every run:** (a) any new process of our uid that survived (e.g. one that called `setsid` and left the group), (b) any new or changed entry under `/tmp`, `/var/tmp`, `/dev/shm` outside our working directory.
    If either is found we kill and delete what we can, return **IE (internal error) with `tainted=true`**, and the worker exits so the execution environment is discarded (mechanism for Lambda decided and tested in M2).
-7. **No network, no AWS permissions:** the Lambda sits in a VPC with no NAT and no endpoints, with a zero-permission role. Locally: `docker --network none`.
+7. **No network, minimal AWS permissions:** the Lambda sits in a VPC with no NAT, no endpoints and **DNS support disabled** (the VPC resolver reaches public names without any NAT: a DNS exfiltration channel). The role is NOT empty: Lambda needs six ec2 network-interface actions to attach to a VPC. They are allowed for the service and explicitly denied when the caller is the function itself (per AWS docs; untested on real Lambda). Locally: `docker --network none`.
 8. **Root filesystem read-only and judge code root-owned**, so a submission cannot patch the comparator or runner.
 
 ## Attempts and controls

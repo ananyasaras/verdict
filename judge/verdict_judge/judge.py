@@ -4,6 +4,7 @@ Verdicts: AC WA TLE MLE RE CE, plus IE (internal error / tainted environment).
 """
 import os
 import shutil
+import sys
 import tempfile
 from typing import Dict, Optional, Tuple
 
@@ -54,6 +55,18 @@ def fs_diff_clean(before: Dict, workdir: str) -> list:
     return bad
 
 
+LAMBDA_GXX = "/opt/usr/bin/g++"   # from the toolchain layer; see scripts/build_cpp_layer.sh
+
+
+def cpp_compile(path: str, exe: str):
+    """(argv, env_extra) for compiling: the layer toolchain on Lambda, system g++ otherwise (Docker image)."""
+    if os.path.exists(LAMBDA_GXX):
+        return ([LAMBDA_GXX, "-O2", "-std=c++17", "-pipe", "-fno-use-linker-plugin", "--sysroot=/opt",
+                 "-B/opt/usr/bin", "-o", exe, path],
+                {"LD_LIBRARY_PATH": "/opt/usr/lib64", "PATH": "/opt/usr/bin:/usr/bin:/bin"})
+    return (["g++", "-O2", "-std=c++17", "-pipe", "-o", exe, path], None)
+
+
 class _Tainted(Exception):
     pass
 
@@ -86,17 +99,18 @@ def judge(sub: dict) -> dict:
                 path = os.path.join(workdir, "sol.py")
                 with open(path, "w") as f:
                     f.write(source)
-                cres = run_sandboxed(["python3", "-I", "-m", "py_compile", path], b"", workdir, clim)
+                cres = run_sandboxed([sys.executable, "-I", "-m", "py_compile", path], b"", workdir, clim)
                 _check_taint(cres, before, workdir)
                 if cres.status != "ok":
                     return _ce(out, cres)
-                argv = ["python3", "-I", path]
+                argv = [sys.executable, "-I", path]
             elif lang == "cpp":
                 path = os.path.join(workdir, "sol.cpp")
                 exe = os.path.join(workdir, "sol")
                 with open(path, "w") as f:
                     f.write(source)
-                cres = run_sandboxed(["g++", "-O2", "-std=c++17", "-pipe", "-o", exe, path], b"", workdir, clim)
+                cargv, cenv = cpp_compile(path, exe)
+                cres = run_sandboxed(cargv, b"", workdir, clim, cenv)
                 _check_taint(cres, before, workdir)
                 if cres.status != "ok":
                     return _ce(out, cres)

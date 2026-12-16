@@ -29,3 +29,7 @@ TODO in M3/M4: single table, total 25 RCU / 25 WCU across table and GSIs.
 - **Frontend:** the built SPA is served by the `api` Lambda function URL, with CloudFront caching in front. No S3 origin.
 - **Lambda code and layers:** Terraform uploads zips directly (<= 50 MB zipped, no S3 hop). Risk for M2: a C++ toolchain may not fit in 50 MB. Alternatives are a trimmed toolchain or an ECR image, and ECR needs your approval first.
 - **Hidden tests:** DynamoDB items (400 KB limit each) or baked into the dispatcher zip at deploy time. Decide in M4 against the 25 RCU limit.
+
+## M2 deployment budget (prepared, not applied): see docs/M2_DEPLOY_PLAN.md
+- <= 6 invocations, <= 180 GB-s worst case (400,000 free), same-day destroy, VPC attachment cost still UNVERIFIED.
+- Account Lambda concurrency limit is 10, so reserved concurrency is impossible; cap in SQS mapping (M3).

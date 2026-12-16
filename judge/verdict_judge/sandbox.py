@@ -93,11 +93,15 @@ def uid_tasks(uid: int) -> dict:
     return out
 
 
-def _child_env(home: str) -> dict:
-    return {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": home, "LANG": "C.UTF-8", "TMPDIR": home}
+def _child_env(home: str, extra: Optional[dict] = None) -> dict:
+    env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": home, "LANG": "C.UTF-8", "TMPDIR": home}
+    if os.path.isdir("/var/lang/lib"):  # Lambda python runtime: its libpython lives here
+        env["LD_LIBRARY_PATH"] = "/var/lang/lib:/lib64:/usr/lib64"
+    env.update(extra or {})
+    return env
 
 
-def run_sandboxed(argv: List[str], stdin_data: bytes, cwd: str, lim: Limits) -> RunResult:
+def run_sandboxed(argv: List[str], stdin_data: bytes, cwd: str, lim: Limits, env_extra: Optional[dict] = None) -> RunResult:
     uid = os.getuid()
     baseline = uid_tasks(uid)
     nproc = sum(baseline.values()) + lim.nproc_extra
@@ -123,7 +127,7 @@ def run_sandboxed(argv: List[str], stdin_data: bytes, cwd: str, lim: Limits) -> 
         fin.seek(0)
         t0 = time.monotonic()
         proc = subprocess.Popen(
-            argv, stdin=fin, stdout=fout, stderr=ferr, cwd=cwd, env=_child_env(cwd),
+            argv, stdin=fin, stdout=fout, stderr=ferr, cwd=cwd, env=_child_env(cwd, env_extra),
             start_new_session=True, close_fds=True, preexec_fn=preexec,
         )
         pgid = proc.pid  # new session => pgid == pid

@@ -40,3 +40,15 @@ Month-to-date cost: not checked this milestone (no AWS resources exist; AWS not 
   Needed: --sysroot=/opt, -B/opt/usr/bin, -fno-use-linker-plugin, LD_LIBRARY_PATH=/opt/usr/lib64 for the compiler only, `lib64 -> usr/lib64` symlink.
   Mistakes on the way: extra packages not in the base image (glibc-headers-x86, jansson, libmpc), an over-broad exclude pattern that removed strings.h, `ld` symlink into /etc/alternatives, a heredoc delimiter collision in my own script. ECR is NOT needed.
 - VPC attachment cost: still unverified from official pages (see COSTS.md). Asked the user.
+
+## 2026-12-16 — M2 prepared (NOT deployed)
+- Smoke test: **passed locally in the Lambda base image** (public.ecr.aws/lambda/python:3.12 + layer at /opt, RIE, uid 993, read-only rootfs): C++17 AC x3, 0.85-1.3 s each. Not a real-Lambda result.
+- Terraform written (infra/main), `terraform plan`: 9 to add, 0 change/destroy. Plan inspected: SG has no rules, subnets no public IP, VPC DNS off, no env vars, no S3/NAT/EIP/endpoint/log group.
+- Findings that corrected my earlier design:
+  1. Account Lambda concurrency limit is 10 -> reserved concurrency impossible (Lambda keeps 10 unreserved). Cap goes to the SQS event source mapping in M3. The spec's "reserved concurrency 5" cannot be met on this account unless a quota increase is granted.
+  2. A VPC-attached function's role is NOT zero-permission: it needs six ec2 ENI actions. Mitigated with an explicit self-deny (per docs; untested).
+  3. VPC resolver is a DNS exfiltration path even with no NAT; disabled with enable_dns_support=false.
+  4. Free Tier API shows no Lambda row, so remaining Lambda allowance cannot be read for free.
+- Mistake: forgot --profile on one IAM call (NoCredentials); rerun fine. Earlier heredoc-delimiter and symlink mistakes are in the M2-start entry.
+- Cost: nothing created. Month-to-date: still not read (Cost Explorer not called; billed per request).
+- Waiting for the owner's decision on VPC pricing before any apply.
