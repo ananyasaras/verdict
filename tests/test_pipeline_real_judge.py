@@ -95,13 +95,14 @@ def test_200_scripted_submissions_give_exactly_200_verdicts_and_no_duplicates(ma
             time.sleep(2)
         elapsed = time.time() - t0
         assert done == 200, f"only {done}/200 finished; killed={killed}"
+        # duplicates of finished submissions are still in the queue: workers must stay alive to acknowledge them
+        assert env.wait_idle(90), "queue not drained (duplicates should all be acknowledged by the workers)"
     finally:
         for p in procs:
             if p.poll() is None:
                 p.send_signal(signal.SIGKILL)
         for p in procs:
             p.wait(15)
-    assert env.wait_idle(60), "queue not drained (duplicates should all be acknowledged)"
     assert env.dlq.depth() == {"visible": 0, "in_flight": 0}
     assert env.scan("PEND") == []                      # invariant: no unfinished-markers left once every submission is DONE
 

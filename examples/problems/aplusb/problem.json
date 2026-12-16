@@ -1,0 +1,6 @@
+{
+  "id": "aplusb",
+  "title": "A + B (public sample problem, safe to commit)",
+  "limits": {"cpu_s": 1, "mem_mb": 256},
+  "tests": [{"in": "01.in", "out": "01.out"}, {"in": "02.in", "out": "02.out"}, {"in": "03.in", "out": "03.out"}]
+}

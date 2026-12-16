@@ -1,12 +1,14 @@
 # TASKS
 ## Status
 - M0 done. M1 done locally (85 tests). M2: **local C++17 smoke test passed; AWS deployment and billing unverified** (apply ON HOLD, plan saved).
-- M3: local parts done and demonstrated (126 tests incl. 200-submission run). No AWS resources exist.
+- M3: local parts DONE incl. sweeper (acceptance, late-message and overlapping-sweeper tests pass; 12 pipeline mutants killed). 151 tests. No AWS resources exist.
+- M4 started: hidden-test loading ADR 0001 PROPOSED, loader + packer built locally. Rest of M4 not started.
 ## Next (local, no AWS)
-- [ ] Sweeper for stale PENDING submissions (written but never enqueued)
-- [ ] Per-user rate limit / fair queueing + "waiting time shown to users" design (burst at minute 0)
-- [ ] M4 locally: contest/problem/participant model, hidden tests loading (cache or in-zip, NOT per-judge DynamoDB read), freeze, cached leaderboard
+- [ ] M4 locally: contest/problem/participant model, freeze (last 30 min), cached leaderboard, record test-set hash on verdicts
+- [ ] Where does the sweeper run on AWS (EventBridge Scheduler cost UNVERIFIED, or inside the dispatcher)? Decide at deploy time
+- [ ] DEFERRED until the contest flow works end to end: burst fairness, per-user rate limits, wait-time estimates
 ## Needs the owner
+- [ ] Confirm ADR 0001 (hidden tests as a dispatcher-only Lambda layer built from a gitignored dir)
 - [ ] Authorize any AWS deployment (VPC pricing and remaining Lambda balance unverified; SQS idle-polling cost unverified)
 - [ ] Reserved concurrency impossible (account limit 10): quota increase request or cap via SQS mapping
 - [ ] M6 CI needs a state strategy without S3

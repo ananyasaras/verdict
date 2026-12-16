@@ -36,4 +36,14 @@ run sweeper_no_backoff  sweeper.py '            if now < due_at:' '            i
 run no_marker_on_create store.py   '                {"Put": {"TableName": self.t, "Item": _item(mk)}},' '' "acceptance"
 run marker_kept_after_done store.py 'items = [done, {"Delete": {"TableName": self.t, "Key": _item(marker_key(meta["submitted_at"], sid))}}]' 'items = [done]' "late_original"
 run marker_cas_ignored  store.py   'ConditionExpression="attribute_exists(PK) AND n = :n",' 'ConditionExpression="attribute_exists(PK)",' "two_sweepers or backoff"
+
+# ---- hidden-test loader mutants ----
+TESTS=tests/test_problems.py
+run loader_no_hash_check problems.py '                if sha256_file(p) != want:' '                if False:' "tampered"
+run loader_no_cache      problems.py '            if problem_id in self._cache:
+                return self._cache[problem_id]' '            if False:
+                return self._cache[problem_id]' "memory_not_disk"
+# the id check exists twice (regex + manifest membership); removing only the regex survives by design, so remove BOTH:
+run loader_no_id_checks  problems.py 'if not ID_RE.match(problem_id or "") or problem_id not in self.manifest:' 'if False:' "unsafe_or_unknown"
+run loader_no_size_cap   problems.py '            if ent["bytes"] > self.max_bytes:' '            if False:' "load_time"
 exit $fail
