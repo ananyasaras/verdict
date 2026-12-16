@@ -136,3 +136,19 @@ Bugs and mistakes found on the way:
 Tests: 228 pass (225 default + 3 slow), pytest exit status 0 for both runs. Mutation: scripts/mutation_check_pipeline.sh now has 70 mutants (13 for the limiter/interval/memo/caches), all killed in the runs above after the corrections; scripts/mutation_check_web.sh 5 of 5.
 Not proven: anything on AWS (throttling, burst capacity, real job times, SQS batch size 1 on the event source mapping), more than 4 workers or 60 users, a whole-contest run. Deployment, S3 and paid services untouched.
 Cost: no AWS resource touched. Month-to-date not read.
+
+## 2026-12-16 — 60-person rehearsal with simulated 25 RCU / 25 WCU (local only: no AWS, no S3)
+Decisions recorded (yours): `min_interval_s=10` enabled for the college configuration and kept configurable per contest (`contest_config.py`, `Store.set_limits`); cap of 2 outstanding and the 2 s refusal memory approved; safe retry with the same `client_id`, code kept in the editor and "Judging..." without a queue estimate unchanged.
+Built: `throttle_sim.py` (token buckets in the SDK's send hook, real `ProvisionedThroughputExceededException`, botocore's real retries run against it; documented limits), API 503 "busy" answer, rehearsal harness (`tests/rehearsal.py`; control + simulated runs; invariants incl. raw-record recomputation, freeze and unfreeze), `scripts/summarize_rehearsal.py`.
+Result (LOCAL SIMULATION, labelled in docs/REHEARSAL.md): bottleneck is write capacity: 19.1 WCU per submission; a synchronized burst of 60 needs about 46 s of the table's 25 WCU/s; students saw click -> id median about 9-12 s and id -> verdict about 20-24 s in a burst (42-48 of 60 first clicks "busy"), and under a second for both in the normal phase. No submission lost, none duplicated, none scored twice; board equals the raw-record recomputation before and after unfreeze.
+Mistakes and findings:
+- My first full run was invalid: the harness polled 60 submissions every 0.5 s through the same simulated read bucket (about 120 RCU/s), starving the workers and producing 60 s verdict tails. Fixed with a bypass for harness reads; that run is not used.
+- The harness compared the displayed board to the recomputation without the same "solved >= 1" filter on both sides and reported a board mismatch that was not real (ledger invariants were fine). Fixed, and the rerun matched.
+- Real defect found: the page left the Submit button disabled forever when a response never arrived (unhandled rejected `fetch`). Fixed with a 20 s timeout and a clear message; same client_id on retry.
+- Real defect found: DynamoDB throttling surfaced as a generic 500. Now a 503 "busy" with Retry-After.
+- Real defect found via one collapsed run: `BoardCache` cached nothing on a failed refresh, so under read throttling every poll repeated the full refresh (board reads 186 -> 2,062 units; 46 students unable to get an id in 12 presses). Fixed (serve last good board up to 60 s, retry every 2 s, forget on unfreeze). I did not rerun that exact variant after the fix.
+- My planned "lost confirmation" students were mostly refused on their first press under throttling, so the loss did not happen for them; found while proofreading my write-up, fixed (loss applies at the first accepted answer), batch 3 rerun records how many losses really happened.
+- Tried and NOT adopted: API fail-fast (no effect) and a worker that retries throttled calls itself (median -4 to -5 s, 3x the refused calls, 2-3 students never got an id). Kept as `docs/experiments/worker_throttle_retry.patch`, production worker unchanged.
+Tests: 249 passed in the default suite, slow suite 3 passed and 1 skipped (the rehearsal is opt-in); new mutants (10 pipeline, 2 frontend) all killed; the web script now has 7 mutants.
+Not proven: everything on AWS (real throttling and burst bank, Lambda concurrency, SQS settings, simulator cost rules).
+Cost: no AWS resource touched. Month-to-date not read.

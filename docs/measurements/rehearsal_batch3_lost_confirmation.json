@@ -1,0 +1,703 @@
+{
+ "r1_lost_fix": {
+  "config": {
+   "throttle": true,
+   "workers": 6,
+   "api_attempts": 10,
+   "worker_attempts": 10,
+   "seed": 7,
+   "contestants": 60,
+   "normal_window_s": 150.0,
+   "normal_mean_gap_s": 180.0,
+   "burst_window_s": 3.0,
+   "board_watchers": 30,
+   "lost_per_burst": 4,
+   "doubleclick_per_burst": 3,
+   "label": "r1_lost_fix"
+  },
+  "phases": [
+   {
+    "name": "1_opening_burst",
+    "contest_clock": 1800003605,
+    "t_start": 4.934699973091483e-05,
+    "t_end": 57.49282299299375,
+    "students": 60
+   },
+   {
+    "name": "2_normal",
+    "contest_clock": 1800007200,
+    "t_start": 57.49292343200068,
+    "t_end": 200.66940488800174,
+    "students": 52
+   },
+   {
+    "name": "3_closing_burst_before_freeze",
+    "contest_clock": 1800012580,
+    "t_start": 200.66957335401094,
+    "t_end": 259.5440767770051,
+    "students": 60
+   },
+   {
+    "name": "4_burst_during_freeze",
+    "contest_clock": 1800012720,
+    "t_start": 259.544335840008,
+    "t_end": 316.1113090259896,
+    "students": 60
+   }
+  ],
+  "timings": {
+   "1_opening_burst": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 48,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 1,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 2.08,
+     "p90": 3.87,
+     "max": 5.53
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 11.56,
+     "p90": 21.33,
+     "max": 27.56
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 22.51,
+     "p90": 25.83,
+     "max": 52.02
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 22.59,
+     "p90": 26.6,
+     "max": 52.1
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.01,
+     "median": 25.04,
+     "p90": 30.05,
+     "max": 55.07
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 1.23,
+     "median": 34.54,
+     "p90": 42.28,
+     "max": 52.12
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 3.5,
+     "p90": 6.0,
+     "max": 7.0
+    }
+   },
+   "2_normal": {
+    "submissions": 52,
+    "clicks_needing_more_than_one_press": 0,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 0.71
+    },
+    "click_to_confirmed_id_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 0.71
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 52,
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.05,
+     "max": 0.16
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 52,
+     "min": 0.05,
+     "median": 0.08,
+     "p90": 0.25,
+     "max": 1.05
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 52,
+     "min": 2.0,
+     "median": 2.0,
+     "p90": 2.01,
+     "max": 2.01
+    },
+    "click_to_verdict_total_s": {
+     "n": 52,
+     "min": 0.06,
+     "median": 0.1,
+     "p90": 0.28,
+     "max": 1.07
+    },
+    "presses_per_click": {
+     "n": 52,
+     "min": 1.0,
+     "median": 1.0,
+     "p90": 1.0,
+     "max": 1.0
+    }
+   },
+   "3_closing_burst_before_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 45,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 2.05,
+     "p90": 4.78,
+     "max": 5.63
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 10.93,
+     "p90": 20.99,
+     "max": 25.56
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 22.76,
+     "p90": 25.56,
+     "max": 51.16
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.06,
+     "median": 23.2,
+     "p90": 25.63,
+     "max": 52.13
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.0,
+     "median": 25.04,
+     "p90": 30.05,
+     "max": 55.09
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 0.07,
+     "median": 34.51,
+     "p90": 44.29,
+     "max": 52.14
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 3.0,
+     "p90": 6.0,
+     "max": 7.0
+    }
+   },
+   "4_burst_during_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 49,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 1.41,
+     "p90": 3.47,
+     "max": 4.98
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 10.56,
+     "p90": 23.58,
+     "max": 25.14
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 21.52,
+     "p90": 24.04,
+     "max": 51.17
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.81,
+     "median": 22.56,
+     "p90": 26.05,
+     "max": 51.27
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.01,
+     "median": 25.05,
+     "p90": 30.06,
+     "max": 56.2
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 1.59,
+     "median": 34.54,
+     "p90": 44.23,
+     "max": 51.29
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 4.0,
+     "p90": 7.0,
+     "max": 8.0
+    }
+   },
+   "ALL": {
+    "submissions": 232,
+    "clicks_needing_more_than_one_press": 142,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 1,
+    "first_press_response_s": {
+     "n": 232,
+     "min": 0.0,
+     "median": 1.21,
+     "p90": 3.87,
+     "max": 5.63
+    },
+    "click_to_confirmed_id_s": {
+     "n": 232,
+     "min": 0.01,
+     "median": 6.82,
+     "p90": 21.02,
+     "max": 27.56
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 232,
+     "min": 0.0,
+     "median": 21.56,
+     "p90": 24.86,
+     "max": 52.02
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 232,
+     "min": 0.0,
+     "median": 21.88,
+     "p90": 26.05,
+     "max": 52.13
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 232,
+     "min": 2.0,
+     "median": 25.04,
+     "p90": 30.04,
+     "max": 56.2
+    },
+    "click_to_verdict_total_s": {
+     "n": 232,
+     "min": 0.06,
+     "median": 31.97,
+     "p90": 42.64,
+     "max": 52.14
+    },
+    "presses_per_click": {
+     "n": 232,
+     "min": 1.0,
+     "median": 2.5,
+     "p90": 6.0,
+     "max": 8.0
+    }
+   }
+  },
+  "throttle": {
+   "seconds_observed": 259,
+   "peak_write_units_in_a_second": 50.0,
+   "peak_read_units_in_a_second": 36.5,
+   "seconds_write_saturated": 93,
+   "seconds_read_saturated": 16,
+   "seconds_with_throttling": 135,
+   "throttled_attempts_write": 1893,
+   "throttled_attempts_read": 93,
+   "write_units_by_item_kind": {
+    "LIM/SLOTS txn-update": {
+     "units": 954,
+     "writes": 477
+    },
+    "SUB/META txn-put": {
+     "units": 490,
+     "writes": 245
+    },
+    "SUB/SRC txn-put": {
+     "units": 490,
+     "writes": 245
+    },
+    "PEND/<time> txn-put": {
+     "units": 490,
+     "writes": 245
+    },
+    "USUB/<time> txn-put": {
+     "units": 490,
+     "writes": 245
+    },
+    "SUB/META txn-update": {
+     "units": 464,
+     "writes": 232
+    },
+    "PEND/<time> txn-delete": {
+     "units": 464,
+     "writes": 232
+    },
+    "STAND/U txn-put": {
+     "units": 464,
+     "writes": 232
+    },
+    "SUB/META upd": {
+     "units": 246,
+     "writes": 246
+    }
+   },
+   "units_by_tag": {
+    "r:GET /api/board": 184.5,
+    "r:GET /api/submissions/<id>": 747.5,
+    "r:POST /api/submissions": 884.0,
+    "r:worker": 710.0,
+    "w:POST /api/submissions": 2450,
+    "w:worker": 2102
+   },
+   "throttled_by_tag": {
+    "r:GET /api/board": 2,
+    "r:GET /api/submissions/<id>": 4,
+    "r:POST /api/submissions": 77,
+    "r:worker": 10,
+    "w:POST /api/submissions": 1118,
+    "w:worker": 775
+   },
+   "per_phase": {
+    "1_opening_burst": {
+     "seconds": 58,
+     "write_units_admitted": 1195.0,
+     "read_units_admitted": 713.5,
+     "peak_write_units_in_a_second": 50.0,
+     "seconds_write_saturated": 25,
+     "throttled_attempts": 675,
+     "avg_write_units_per_second": 20.6
+    },
+    "2_normal": {
+     "seconds": 144,
+     "write_units_admitted": 1029.0,
+     "read_units_admitted": 379.5,
+     "peak_write_units_in_a_second": 40.0,
+     "seconds_write_saturated": 17,
+     "throttled_attempts": 16,
+     "avg_write_units_per_second": 7.1
+    },
+    "3_closing_burst_before_freeze": {
+     "seconds": 60,
+     "write_units_admitted": 1216.0,
+     "read_units_admitted": 740.5,
+     "peak_write_units_in_a_second": 40.0,
+     "seconds_write_saturated": 25,
+     "throttled_attempts": 664,
+     "avg_write_units_per_second": 20.3
+    },
+    "4_burst_during_freeze": {
+     "seconds": 58,
+     "write_units_admitted": 1184.0,
+     "read_units_admitted": 733.5,
+     "peak_write_units_in_a_second": 36.0,
+     "seconds_write_saturated": 28,
+     "throttled_attempts": 651,
+     "avg_write_units_per_second": 20.4
+    }
+   },
+   "worker_exceptions_that_returned_the_message_to_the_queue": {},
+   "board_cache": {
+    "refreshes": 65,
+    "refresh_refused_by_throttle": 0,
+    "stale_board_served": 0
+   },
+   "judge_workers_stats": {
+    "claimed": 232,
+    "applied": 232,
+    "lost": 0,
+    "dup_done": 13,
+    "busy": 1,
+    "infra_error": 0,
+    "too_large": 0
+   },
+   "note": "SIMULATED 25 RCU / 25 WCU, 1 s bucket, no banked burst; write cost by documented rules (UNVERIFIED on AWS); see services/verdict_svc/throttle_sim.py"
+  },
+  "invariants": {
+   "click_sequences": 232,
+   "confirmed_to_students": 232,
+   "gave_up_never_confirmed": 0,
+   "submissions_in_database": 232,
+   "stored_but_student_never_confirmed": [],
+   "stored_but_never_confirmed_and_unexplained": [],
+   "one_more_press_after_giving_up_returns_the_same_submission": true,
+   "client_ids_with_more_than_one_submission": [],
+   "retried_click_sequences": 142,
+   "every_confirmed_submission_is_DONE": true,
+   "not_done": [],
+   "completed_more_than_once": [],
+   "internal_errors_IE": 0,
+   "judge_calls": 232,
+   "redelivered_judgements": 0,
+   "ledger_entries": 232,
+   "scoring_verdicts": 232,
+   "ver_sum": 232,
+   "slots_left": {},
+   "unfreeze_http_status": 200,
+   "public_board_while_frozen_matches_freeze_time_recomputation": true,
+   "public_board_differs_from_final_while_frozen": true,
+   "final_board_matches_raw_records": true,
+   "final_board_rows": 57,
+   "lost_confirmations_that_happened": 12,
+   "lost_then_retry_returned_the_same_submission": true,
+   "lost_and_still_unconfirmed_after_12_presses": 0,
+   "doubleclicks_with_an_accepted_press": 3,
+   "doubleclicks_made_exactly_one_submission": true,
+   "board_diff_if_any": {
+    "frozen_vs_recomputed": {},
+    "final_vs_raw": {}
+   },
+   "ok": true
+  },
+  "examples": {
+   "throttled_first_click_slowest": [
+    {
+     "user": "p10",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "TLE",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 2.9,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 6.4,
+       "status": 503,
+       "took_s": 0.01,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 10.31,
+       "status": 503,
+       "took_s": 0.93,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 13.57,
+       "status": 503,
+       "took_s": 0.42,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 17.52,
+       "status": "LOST (server said 202, student never saw it)",
+       "took_s": 5.01
+      },
+      {
+       "n": 6,
+       "t": 27.53,
+       "status": 202,
+       "took_s": 0.02,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 27.56,
+     "confirmed_to_verdict_s": 17.15,
+     "page_saw_verdict_after_s": 20.03
+    },
+    {
+     "user": "p04",
+     "phase": "3_closing_burst_before_freeze",
+     "plan": "plain",
+     "kind": "WA",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 5.18,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 7.47,
+       "status": 503,
+       "took_s": 0.42,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 10.71,
+       "status": 503,
+       "took_s": 2.14,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 16.41,
+       "status": 503,
+       "took_s": 0.79,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 20.05,
+       "status": 503,
+       "took_s": 2.15,
+       "error": "busy"
+      },
+      {
+       "n": 6,
+       "t": 25.54,
+       "status": 202,
+       "took_s": 0.01,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 25.56,
+     "confirmed_to_verdict_s": 18.85,
+     "page_saw_verdict_after_s": 21.15
+    }
+   ],
+   "throttled_first_click_count": 142,
+   "lost_confirmation": [
+    {
+     "user": "p45",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": "LOST (server said 202, student never saw it)",
+       "took_s": 0.23
+      },
+      {
+       "n": 2,
+       "t": 5.23,
+       "status": 503,
+       "took_s": 0.01,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 7.54,
+       "status": 503,
+       "took_s": 0.18,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 11.51,
+       "status": 503,
+       "took_s": 4.82,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 20.08,
+       "status": 202,
+       "took_s": 0.03,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 20.11,
+     "confirmed_to_verdict_s": 6.15,
+     "page_saw_verdict_after_s": 8.02
+    },
+    {
+     "user": "p12",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": "LOST (server said 202, student never saw it)",
+       "took_s": 4.09
+      },
+      {
+       "n": 2,
+       "t": 9.09,
+       "status": 503,
+       "took_s": 0.01,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 12.45,
+       "status": 503,
+       "took_s": 1.93,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 17.92,
+       "status": 503,
+       "took_s": 0.01,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 21.31,
+       "status": 202,
+       "took_s": 0.02,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 21.33,
+     "confirmed_to_verdict_s": 6.14,
+     "page_saw_verdict_after_s": 8.03
+    }
+   ],
+   "doubleclick": [
+    {
+     "user": "p53",
+     "phase": "1_opening_burst",
+     "plan": "doubleclick",
+     "kind": "WA",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 202,
+       "took_s": 4.33,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 4.33,
+     "confirmed_to_verdict_s": -3.1,
+     "page_saw_verdict_after_s": 2.01
+    }
+   ]
+  },
+  "contestants": 60
+ }
+}

@@ -1,0 +1,8699 @@
+{
+ "control_no_throttle": {
+  "config": {
+   "throttle": false,
+   "workers": 6,
+   "api_attempts": 10,
+   "worker_attempts": 10,
+   "worker_retry_s": 0.0,
+   "seed": 7,
+   "contestants": 60,
+   "normal_window_s": 150.0,
+   "normal_mean_gap_s": 180.0,
+   "burst_window_s": 3.0,
+   "board_watchers": 30,
+   "lost_per_burst": 4,
+   "doubleclick_per_burst": 3,
+   "label": "control_no_throttle"
+  },
+  "phases": [
+   {
+    "name": "1_opening_burst",
+    "contest_clock": 1800003605,
+    "t_start": 4.486599937081337e-05,
+    "t_end": 9.560211309028091,
+    "students": 60
+   },
+   {
+    "name": "2_normal",
+    "contest_clock": 1800007200,
+    "t_start": 9.560371748026228,
+    "t_end": 152.7207930110162,
+    "students": 52
+   },
+   {
+    "name": "3_closing_burst_before_freeze",
+    "contest_clock": 1800012580,
+    "t_start": 152.72117632001755,
+    "t_end": 162.53049518400803,
+    "students": 60
+   },
+   {
+    "name": "4_burst_during_freeze",
+    "contest_clock": 1800012720,
+    "t_start": 162.530673056026,
+    "t_end": 172.2852395560185,
+    "students": 60
+   }
+  ],
+  "timings": {
+   "1_opening_burst": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 4,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 4,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 0.03,
+     "p90": 0.05,
+     "max": 0.08
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 0.04,
+     "p90": 0.06,
+     "max": 5.06
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 0.57,
+     "p90": 0.8,
+     "max": 0.92
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 0.83,
+     "p90": 1.13,
+     "max": 1.68
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.0,
+     "median": 2.01,
+     "p90": 2.01,
+     "max": 2.02
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 0.59,
+     "median": 0.88,
+     "p90": 1.19,
+     "max": 1.74
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 1.0,
+     "p90": 1.0,
+     "max": 2.0
+    }
+   },
+   "2_normal": {
+    "submissions": 52,
+    "clicks_needing_more_than_one_press": 0,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 0.04
+    },
+    "click_to_confirmed_id_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 0.04
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 52,
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.0,
+     "max": 0.0
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 52,
+     "min": 0.05,
+     "median": 0.08,
+     "p90": 0.27,
+     "max": 1.05
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 52,
+     "min": 2.0,
+     "median": 2.0,
+     "p90": 2.01,
+     "max": 2.01
+    },
+    "click_to_verdict_total_s": {
+     "n": 52,
+     "min": 0.07,
+     "median": 0.1,
+     "p90": 0.29,
+     "max": 1.07
+    },
+    "presses_per_click": {
+     "n": 52,
+     "min": 1.0,
+     "median": 1.0,
+     "p90": 1.0,
+     "max": 1.0
+    }
+   },
+   "3_closing_burst_before_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 4,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 4,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.04,
+     "max": 0.06
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.05,
+     "max": 5.04
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.05,
+     "max": 0.16
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 0.09,
+     "p90": 0.29,
+     "max": 1.07
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.0,
+     "median": 2.0,
+     "p90": 2.01,
+     "max": 2.02
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 0.06,
+     "median": 0.11,
+     "p90": 0.37,
+     "max": 1.08
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 1.0,
+     "p90": 1.0,
+     "max": 2.0
+    }
+   },
+   "4_burst_during_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 4,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 4,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.04,
+     "max": 0.07
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.05,
+     "max": 5.05
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.38,
+     "max": 0.5
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 0.11,
+     "p90": 0.51,
+     "max": 1.22
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.0,
+     "median": 2.0,
+     "p90": 2.01,
+     "max": 2.02
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 0.07,
+     "median": 0.15,
+     "p90": 0.61,
+     "max": 1.24
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 1.0,
+     "p90": 1.0,
+     "max": 2.0
+    }
+   },
+   "ALL": {
+    "submissions": 232,
+    "clicks_needing_more_than_one_press": 12,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 12,
+    "first_press_response_s": {
+     "n": 232,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.04,
+     "max": 0.08
+    },
+    "click_to_confirmed_id_s": {
+     "n": 232,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.05,
+     "max": 5.06
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 232,
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.64,
+     "max": 0.92
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 232,
+     "min": 0.0,
+     "median": 0.11,
+     "p90": 1.02,
+     "max": 1.68
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 232,
+     "min": 2.0,
+     "median": 2.0,
+     "p90": 2.01,
+     "max": 2.02
+    },
+    "click_to_verdict_total_s": {
+     "n": 232,
+     "min": 0.06,
+     "median": 0.15,
+     "p90": 1.06,
+     "max": 1.74
+    },
+    "presses_per_click": {
+     "n": 232,
+     "min": 1.0,
+     "median": 1.0,
+     "p90": 1.0,
+     "max": 2.0
+    }
+   }
+  },
+  "throttle": {
+   "seconds_observed": 0,
+   "peak_write_units_in_a_second": 0,
+   "peak_read_units_in_a_second": 0,
+   "seconds_write_saturated": 0,
+   "seconds_read_saturated": 0,
+   "seconds_with_throttling": 0,
+   "throttled_attempts_write": 0,
+   "throttled_attempts_read": 0,
+   "write_units_by_item_kind": {},
+   "units_by_tag": {},
+   "throttled_by_tag": {},
+   "per_phase": {
+    "1_opening_burst": {
+     "seconds": 10,
+     "write_units_admitted": 0,
+     "read_units_admitted": 0,
+     "peak_write_units_in_a_second": 0,
+     "seconds_write_saturated": 0,
+     "throttled_attempts": 0,
+     "avg_write_units_per_second": 0.0
+    },
+    "2_normal": {
+     "seconds": 144,
+     "write_units_admitted": 0,
+     "read_units_admitted": 0,
+     "peak_write_units_in_a_second": 0,
+     "seconds_write_saturated": 0,
+     "throttled_attempts": 0,
+     "avg_write_units_per_second": 0.0
+    },
+    "3_closing_burst_before_freeze": {
+     "seconds": 11,
+     "write_units_admitted": 0,
+     "read_units_admitted": 0,
+     "peak_write_units_in_a_second": 0,
+     "seconds_write_saturated": 0,
+     "throttled_attempts": 0,
+     "avg_write_units_per_second": 0.0
+    },
+    "4_burst_during_freeze": {
+     "seconds": 11,
+     "write_units_admitted": 0,
+     "read_units_admitted": 0,
+     "peak_write_units_in_a_second": 0,
+     "seconds_write_saturated": 0,
+     "throttled_attempts": 0,
+     "avg_write_units_per_second": 0.0
+    }
+   },
+   "worker_exceptions_that_returned_the_message_to_the_queue": {},
+   "judge_workers_stats": {
+    "claimed": 232,
+    "applied": 232,
+    "lost": 0,
+    "dup_done": 16,
+    "busy": 7,
+    "infra_error": 0,
+    "too_large": 0
+   },
+   "note": "SIMULATED 25 RCU / 25 WCU, 1 s bucket, no banked burst; write cost by documented rules (UNVERIFIED on AWS); see services/verdict_svc/throttle_sim.py"
+  },
+  "invariants": {
+   "click_sequences": 232,
+   "confirmed_to_students": 232,
+   "gave_up_never_confirmed": 0,
+   "submissions_in_database": 232,
+   "stored_but_student_never_confirmed": [],
+   "client_ids_with_more_than_one_submission": [],
+   "retried_click_sequences": 12,
+   "every_confirmed_submission_is_DONE": true,
+   "not_done": [],
+   "completed_more_than_once": [],
+   "internal_errors_IE": 0,
+   "judge_calls": 232,
+   "redelivered_judgements": 0,
+   "ledger_entries": 232,
+   "scoring_verdicts": 232,
+   "ver_sum": 232,
+   "slots_left": {},
+   "unfreeze_http_status": 200,
+   "public_board_while_frozen_matches_freeze_time_recomputation": true,
+   "public_board_differs_from_final_while_frozen": true,
+   "final_board_matches_raw_records": true,
+   "final_board_rows": 57,
+   "board_diff_if_any": {
+    "frozen_vs_recomputed": {},
+    "final_vs_raw": {}
+   },
+   "ok": true
+  },
+  "examples": {
+   "throttled_first_click_slowest": [],
+   "throttled_first_click_count": 0,
+   "lost_confirmation": [
+    {
+     "user": "p10",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "TLE",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": "LOST (server said 202, student never saw it)",
+       "took_s": 0.03
+      },
+      {
+       "n": 2,
+       "t": 5.03,
+       "status": 202,
+       "took_s": 0.02,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 5.05,
+     "confirmed_to_verdict_s": -3.38,
+     "page_saw_verdict_after_s": 2.0
+    },
+    {
+     "user": "p45",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": "LOST (server said 202, student never saw it)",
+       "took_s": 0.04
+      },
+      {
+       "n": 2,
+       "t": 5.04,
+       "status": 202,
+       "took_s": 0.02,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 5.06,
+     "confirmed_to_verdict_s": -4.29,
+     "page_saw_verdict_after_s": 2.0
+    }
+   ],
+   "doubleclick": [
+    {
+     "user": "p53",
+     "phase": "1_opening_burst",
+     "plan": "doubleclick",
+     "kind": "WA",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 202,
+       "took_s": 0.05,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 0.05,
+     "confirmed_to_verdict_s": 0.66,
+     "page_saw_verdict_after_s": 2.01
+    }
+   ]
+  },
+  "contestants": 60
+ },
+ "r1_as_designed": {
+  "config": {
+   "throttle": true,
+   "workers": 6,
+   "api_attempts": 10,
+   "worker_attempts": 10,
+   "worker_retry_s": 0.0,
+   "seed": 7,
+   "contestants": 60,
+   "normal_window_s": 150.0,
+   "normal_mean_gap_s": 180.0,
+   "burst_window_s": 3.0,
+   "board_watchers": 30,
+   "lost_per_burst": 4,
+   "doubleclick_per_burst": 3,
+   "label": "r1_as_designed"
+  },
+  "phases": [
+   {
+    "name": "1_opening_burst",
+    "contest_clock": 1800003605,
+    "t_start": 3.8124999264255166e-05,
+    "t_end": 55.54348139898502,
+    "students": 60
+   },
+   {
+    "name": "2_normal",
+    "contest_clock": 1800007200,
+    "t_start": 55.54364036698826,
+    "t_end": 198.69190759400954,
+    "students": 52
+   },
+   {
+    "name": "3_closing_burst_before_freeze",
+    "contest_clock": 1800012580,
+    "t_start": 198.69203058999847,
+    "t_end": 255.4188147530076,
+    "students": 60
+   },
+   {
+    "name": "4_burst_during_freeze",
+    "contest_clock": 1800012720,
+    "t_start": 255.41895032700268,
+    "t_end": 312.93451792400447,
+    "students": 60
+   }
+  ],
+  "timings": {
+   "1_opening_burst": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 44,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 1,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 2.32,
+     "p90": 4.78,
+     "max": 5.29
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 10.82,
+     "p90": 24.14,
+     "max": 27.78
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 18.86,
+     "p90": 23.88,
+     "max": 40.94
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 19.67,
+     "p90": 23.95,
+     "max": 51.96
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.01,
+     "median": 20.03,
+     "p90": 25.04,
+     "max": 55.05
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 7.49,
+     "median": 32.94,
+     "p90": 41.05,
+     "max": 51.98
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 3.0,
+     "p90": 7.0,
+     "max": 8.0
+    }
+   },
+   "2_normal": {
+    "submissions": 52,
+    "clicks_needing_more_than_one_press": 0,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 1.71
+    },
+    "click_to_confirmed_id_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 1.71
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 52,
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.05,
+     "max": 0.15
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 52,
+     "min": 0.05,
+     "median": 0.07,
+     "p90": 0.24,
+     "max": 1.04
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 52,
+     "min": 2.0,
+     "median": 2.0,
+     "p90": 2.01,
+     "max": 2.01
+    },
+    "click_to_verdict_total_s": {
+     "n": 52,
+     "min": 0.06,
+     "median": 0.09,
+     "p90": 0.26,
+     "max": 1.79
+    },
+    "presses_per_click": {
+     "n": 52,
+     "min": 1.0,
+     "median": 1.0,
+     "p90": 1.0,
+     "max": 1.0
+    }
+   },
+   "3_closing_burst_before_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 46,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 1.86,
+     "p90": 4.52,
+     "max": 6.45
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 9.46,
+     "p90": 20.75,
+     "max": 24.08
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 21.41,
+     "p90": 23.74,
+     "max": 25.56
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.05,
+     "median": 21.94,
+     "p90": 25.61,
+     "max": 51.7
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.07,
+     "median": 25.03,
+     "p90": 30.04,
+     "max": 55.06
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 0.07,
+     "median": 33.52,
+     "p90": 42.52,
+     "max": 52.97
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 3.5,
+     "p90": 6.0,
+     "max": 7.0
+    }
+   },
+   "4_burst_during_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 46,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 1.8,
+     "p90": 3.73,
+     "max": 5.63
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 10.66,
+     "p90": 20.42,
+     "max": 25.87
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 22.09,
+     "p90": 25.38,
+     "max": 53.27
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.08,
+     "median": 22.35,
+     "p90": 25.81,
+     "max": 53.34
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.0,
+     "median": 25.03,
+     "p90": 30.04,
+     "max": 55.07
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 0.1,
+     "median": 34.0,
+     "p90": 42.65,
+     "max": 54.09
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 3.5,
+     "p90": 6.0,
+     "max": 7.0
+    }
+   },
+   "ALL": {
+    "submissions": 232,
+    "clicks_needing_more_than_one_press": 136,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 1,
+    "first_press_response_s": {
+     "n": 232,
+     "min": 0.0,
+     "median": 1.5,
+     "p90": 4.19,
+     "max": 6.45
+    },
+    "click_to_confirmed_id_s": {
+     "n": 232,
+     "min": 0.01,
+     "median": 6.52,
+     "p90": 20.75,
+     "max": 27.78
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 232,
+     "min": 0.0,
+     "median": 20.71,
+     "p90": 23.79,
+     "max": 53.27
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 232,
+     "min": 0.0,
+     "median": 20.98,
+     "p90": 25.61,
+     "max": 53.34
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 232,
+     "min": 2.0,
+     "median": 25.03,
+     "p90": 30.03,
+     "max": 55.07
+    },
+    "click_to_verdict_total_s": {
+     "n": 232,
+     "min": 0.06,
+     "median": 30.2,
+     "p90": 41.64,
+     "max": 54.09
+    },
+    "presses_per_click": {
+     "n": 232,
+     "min": 1.0,
+     "median": 2.0,
+     "p90": 6.0,
+     "max": 8.0
+    }
+   }
+  },
+  "throttle": {
+   "seconds_observed": 249,
+   "peak_write_units_in_a_second": 50.0,
+   "peak_read_units_in_a_second": 37.0,
+   "seconds_write_saturated": 92,
+   "seconds_read_saturated": 13,
+   "seconds_with_throttling": 132,
+   "throttled_attempts_write": 1946,
+   "throttled_attempts_read": 87,
+   "write_units_by_item_kind": {
+    "LIM/SLOTS txn-update": {
+     "units": 932,
+     "writes": 466
+    },
+    "SUB/META txn-put": {
+     "units": 468,
+     "writes": 234
+    },
+    "SUB/SRC txn-put": {
+     "units": 468,
+     "writes": 234
+    },
+    "SUB/META txn-update": {
+     "units": 464,
+     "writes": 232
+    },
+    "STAND/U txn-put": {
+     "units": 464,
+     "writes": 232
+    },
+    "SUB/META upd": {
+     "units": 234,
+     "writes": 234
+    },
+    "PEND/001800012720 txn-put": {
+     "units": 20,
+     "writes": 10
+    },
+    "USUB/001800012720 txn-put": {
+     "units": 20,
+     "writes": 10
+    },
+    "PEND/001800012720 txn-delete": {
+     "units": 20,
+     "writes": 10
+    },
+    "PEND/001800003605 txn-put": {
+     "units": 16,
+     "writes": 8
+    },
+    "USUB/001800003605 txn-put": {
+     "units": 16,
+     "writes": 8
+    },
+    "PEND/001800003605 txn-delete": {
+     "units": 16,
+     "writes": 8
+    },
+    "PEND/001800012580 txn-put": {
+     "units": 14,
+     "writes": 7
+    },
+    "USUB/001800012580 txn-put": {
+     "units": 14,
+     "writes": 7
+    },
+    "PEND/001800012580 txn-delete": {
+     "units": 14,
+     "writes": 7
+    },
+    "PEND/001800012581 txn-put": {
+     "units": 12,
+     "writes": 6
+    },
+    "USUB/001800012581 txn-put": {
+     "units": 12,
+     "writes": 6
+    },
+    "PEND/001800012581 txn-delete": {
+     "units": 12,
+     "writes": 6
+    },
+    "PEND/001800003606 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "USUB/001800003606 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800003606 txn-delete": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800003628 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "USUB/001800003628 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800003628 txn-delete": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800012735 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "USUB/001800012735 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800012735 txn-delete": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800003607 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800003607 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003617 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800003617 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003607 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003617 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012587 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800012587 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012590 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800012590 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012592 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800012592 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012594 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800012594 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012598 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800012598 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012587 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012590 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012592 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012594 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012598 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003614 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003614 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003615 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003615 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003625 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003625 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003614 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003615 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007254 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007254 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007254 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007281 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007281 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007281 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007317 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007317 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007317 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012586 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012586 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012595 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012595 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012597 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012597 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012600 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012600 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012586 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012595 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012597 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012600 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012721 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012721 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012726 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012726 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012729 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012729 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012730 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012730 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012731 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012731 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012733 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012733 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012738 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012738 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012739 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012739 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012740 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012740 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012721 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012726 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012729 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012730 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012731 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012733 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012738 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012739 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012740 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003611 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003611 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003612 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003612 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003616 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003616 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003618 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003618 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003619 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003619 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003621 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003621 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003622 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003622 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003630 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003630 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003631 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003631 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003611 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003612 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003616 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003618 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003619 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003621 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003622 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003625 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003630 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003631 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007229 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007229 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007229 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007231 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007231 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007231 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007272 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007272 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007272 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007279 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007279 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007279 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007305 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007305 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007305 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007311 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007311 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007311 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007319 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007319 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007319 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007335 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007335 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007335 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007336 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007336 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007336 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012582 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012582 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012585 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012585 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012589 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012589 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012593 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012593 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012596 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012596 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012603 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012603 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012582 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012585 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012589 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012593 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012596 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012725 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012725 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012727 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012727 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012728 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012728 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012734 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012734 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012736 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012736 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012737 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012737 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012741 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012741 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012725 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012727 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012728 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012734 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012736 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012737 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012741 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003610 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003610 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003613 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003613 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003620 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003620 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003623 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003623 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003624 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003624 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003626 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003626 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003610 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003629 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003629 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003632 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003632 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003613 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003620 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003623 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003626 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003624 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003629 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003632 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007204 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007204 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007204 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007209 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007209 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007209 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007210 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007210 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007210 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007211 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007211 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007211 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007215 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007215 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007215 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007216 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007216 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007216 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007219 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007219 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007219 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007228 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007228 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007228 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007236 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007236 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007236 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007239 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007239 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007239 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007246 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007246 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007246 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007251 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007251 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007251 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007259 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007259 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007259 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007264 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007264 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007264 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007273 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007273 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007273 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007274 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007274 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007274 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007280 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007280 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007280 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007282 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007282 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007282 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007289 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007289 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007289 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007299 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007299 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007299 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007306 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007306 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007306 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007312 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007312 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007312 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007326 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007326 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007326 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007330 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007330 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007330 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007341 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007341 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007341 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012591 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012591 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012601 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012601 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012604 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012604 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012605 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012605 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012591 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012601 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012603 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012604 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012605 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012722 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012722 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012732 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012732 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012742 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012742 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012743 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012743 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012722 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012732 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012742 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012743 txn-delete": {
+     "units": 2,
+     "writes": 1
+    }
+   },
+   "units_by_tag": {
+    "r:GET /api/board": 186.0,
+    "r:GET /api/submissions/<id>": 733.5,
+    "r:POST /api/submissions": 854.0,
+    "r:worker": 698.0,
+    "w:POST /api/submissions": 2340,
+    "w:worker": 2090
+   },
+   "throttled_by_tag": {
+    "r:GET /api/submissions/<id>": 4,
+    "r:POST /api/submissions": 80,
+    "r:worker": 3,
+    "w:POST /api/submissions": 1110,
+    "w:worker": 836
+   },
+   "per_phase": {
+    "1_opening_burst": {
+     "seconds": 56,
+     "write_units_admitted": 1151.0,
+     "read_units_admitted": 687.5,
+     "peak_write_units_in_a_second": 50.0,
+     "seconds_write_saturated": 28,
+     "throttled_attempts": 681,
+     "avg_write_units_per_second": 20.6
+    },
+    "2_normal": {
+     "seconds": 144,
+     "write_units_admitted": 1018.0,
+     "read_units_admitted": 377.0,
+     "peak_write_units_in_a_second": 38.0,
+     "seconds_write_saturated": 13,
+     "throttled_attempts": 16,
+     "avg_write_units_per_second": 7.1
+    },
+    "3_closing_burst_before_freeze": {
+     "seconds": 58,
+     "write_units_admitted": 1191.0,
+     "read_units_admitted": 740.5,
+     "peak_write_units_in_a_second": 44.0,
+     "seconds_write_saturated": 27,
+     "throttled_attempts": 712,
+     "avg_write_units_per_second": 20.5
+    },
+    "4_burst_during_freeze": {
+     "seconds": 58,
+     "write_units_admitted": 1140.0,
+     "read_units_admitted": 717.0,
+     "peak_write_units_in_a_second": 47.0,
+     "seconds_write_saturated": 26,
+     "throttled_attempts": 653,
+     "avg_write_units_per_second": 19.7
+    }
+   },
+   "worker_exceptions_that_returned_the_message_to_the_queue": {},
+   "judge_workers_stats": {
+    "claimed": 232,
+    "applied": 232,
+    "lost": 0,
+    "dup_done": 2,
+    "busy": 0,
+    "infra_error": 0,
+    "too_large": 0
+   },
+   "note": "SIMULATED 25 RCU / 25 WCU, 1 s bucket, no banked burst; write cost by documented rules (UNVERIFIED on AWS); see services/verdict_svc/throttle_sim.py"
+  },
+  "invariants": {
+   "click_sequences": 232,
+   "confirmed_to_students": 232,
+   "gave_up_never_confirmed": 0,
+   "submissions_in_database": 232,
+   "stored_but_student_never_confirmed": [],
+   "client_ids_with_more_than_one_submission": [],
+   "retried_click_sequences": 136,
+   "every_confirmed_submission_is_DONE": true,
+   "not_done": [],
+   "completed_more_than_once": [],
+   "internal_errors_IE": 0,
+   "judge_calls": 232,
+   "redelivered_judgements": 0,
+   "ledger_entries": 232,
+   "scoring_verdicts": 232,
+   "ver_sum": 232,
+   "slots_left": {},
+   "unfreeze_http_status": 200,
+   "public_board_while_frozen_matches_freeze_time_recomputation": true,
+   "public_board_differs_from_final_while_frozen": true,
+   "final_board_matches_raw_records": true,
+   "final_board_rows": 57,
+   "board_diff_if_any": {
+    "frozen_vs_recomputed": {},
+    "final_vs_raw": {}
+   },
+   "ok": true
+  },
+  "examples": {
+   "throttled_first_click_slowest": [
+    {
+     "user": "p54",
+     "phase": "1_opening_burst",
+     "plan": "plain",
+     "kind": "WA",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 4.99,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 7.58,
+       "status": 503,
+       "took_s": 0.76,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 12.29,
+       "status": 503,
+       "took_s": 0.99,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 15.97,
+       "status": 503,
+       "took_s": 0.01,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 18.48,
+       "status": 503,
+       "took_s": 5.27,
+       "error": "busy"
+      },
+      {
+       "n": 6,
+       "t": 27.23,
+       "status": 202,
+       "took_s": 0.54,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 27.78,
+     "confirmed_to_verdict_s": 14.92,
+     "page_saw_verdict_after_s": 15.03
+    },
+    {
+     "user": "p15",
+     "phase": "1_opening_burst",
+     "plan": "plain",
+     "kind": "TLE",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 4.0,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 7.98,
+       "status": 503,
+       "took_s": 0.01,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 11.79,
+       "status": 503,
+       "took_s": 5.86,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 21.43,
+       "status": 503,
+       "took_s": 0.27,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 25.45,
+       "status": 202,
+       "took_s": 1.01,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 26.47,
+     "confirmed_to_verdict_s": 15.98,
+     "page_saw_verdict_after_s": 20.03
+    }
+   ],
+   "throttled_first_click_count": 136,
+   "lost_confirmation": [
+    {
+     "user": "p12",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": "LOST (server said 202, student never saw it)",
+       "took_s": 0.15
+      },
+      {
+       "n": 2,
+       "t": 5.15,
+       "status": 503,
+       "took_s": 0.01,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 8.51,
+       "status": 503,
+       "took_s": 0.71,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 12.76,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 16.14,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 6,
+       "t": 18.87,
+       "status": 202,
+       "took_s": 1.73,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 20.59,
+     "confirmed_to_verdict_s": -0.14,
+     "page_saw_verdict_after_s": 2.01
+    },
+    {
+     "user": "p45",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 2.81,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 5.11,
+       "status": 503,
+       "took_s": 0.01,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 8.9,
+       "status": 202,
+       "took_s": 0.01,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 8.92,
+     "confirmed_to_verdict_s": 23.95,
+     "page_saw_verdict_after_s": 25.03
+    }
+   ],
+   "doubleclick": [
+    {
+     "user": "p53",
+     "phase": "1_opening_burst",
+     "plan": "doubleclick",
+     "kind": "WA",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 202,
+       "took_s": 3.45,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 3.45,
+     "confirmed_to_verdict_s": 4.17,
+     "page_saw_verdict_after_s": 6.01
+    }
+   ]
+  },
+  "contestants": 60
+ },
+ "r2_api_fails_fast": {
+  "config": {
+   "throttle": true,
+   "workers": 6,
+   "api_attempts": 3,
+   "worker_attempts": 10,
+   "worker_retry_s": 0.0,
+   "seed": 7,
+   "contestants": 60,
+   "normal_window_s": 150.0,
+   "normal_mean_gap_s": 180.0,
+   "burst_window_s": 3.0,
+   "board_watchers": 30,
+   "lost_per_burst": 4,
+   "doubleclick_per_burst": 3,
+   "label": "r2_api_fails_fast"
+  },
+  "phases": [
+   {
+    "name": "1_opening_burst",
+    "contest_clock": 1800003605,
+    "t_start": 4.888500552624464e-05,
+    "t_end": 56.66686174200731,
+    "students": 60
+   },
+   {
+    "name": "2_normal",
+    "contest_clock": 1800007200,
+    "t_start": 56.66709411301417,
+    "t_end": 199.81533760900493,
+    "students": 52
+   },
+   {
+    "name": "3_closing_burst_before_freeze",
+    "contest_clock": 1800012580,
+    "t_start": 199.81546975299716,
+    "t_end": 252.09808706701733,
+    "students": 60
+   },
+   {
+    "name": "4_burst_during_freeze",
+    "contest_clock": 1800012720,
+    "t_start": 252.0982517490047,
+    "t_end": 309.49355663199094,
+    "students": 60
+   }
+  ],
+  "timings": {
+   "1_opening_burst": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 49,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 0.36,
+     "p90": 0.37,
+     "max": 0.46
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 8.52,
+     "p90": 19.55,
+     "max": 23.08
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 21.34,
+     "median": 24.21,
+     "p90": 26.45,
+     "max": 37.47
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 21.43,
+     "median": 24.54,
+     "p90": 27.12,
+     "max": 52.09
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 25.03,
+     "median": 25.04,
+     "p90": 30.05,
+     "max": 55.05
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 25.69,
+     "median": 34.87,
+     "p90": 43.63,
+     "max": 52.15
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 4.0,
+     "p90": 7.0,
+     "max": 7.0
+    }
+   },
+   "2_normal": {
+    "submissions": 52,
+    "clicks_needing_more_than_one_press": 0,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 0.06
+    },
+    "click_to_confirmed_id_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 0.06
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 52,
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.05,
+     "max": 0.76
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 52,
+     "min": 0.05,
+     "median": 0.09,
+     "p90": 0.31,
+     "max": 1.06
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 52,
+     "min": 2.0,
+     "median": 2.0,
+     "p90": 2.01,
+     "max": 2.01
+    },
+    "click_to_verdict_total_s": {
+     "n": 52,
+     "min": 0.07,
+     "median": 0.11,
+     "p90": 0.33,
+     "max": 1.08
+    },
+    "presses_per_click": {
+     "n": 52,
+     "min": 1.0,
+     "median": 1.0,
+     "p90": 1.0,
+     "max": 1.0
+    }
+   },
+   "3_closing_burst_before_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 51,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 0.36,
+     "p90": 0.51,
+     "max": 0.86
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 10.04,
+     "p90": 19.76,
+     "max": 22.73
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 22.4,
+     "p90": 25.21,
+     "max": 25.74
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.07,
+     "median": 23.51,
+     "p90": 26.16,
+     "max": 34.62
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.36,
+     "median": 25.04,
+     "p90": 30.05,
+     "max": 36.1
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 0.08,
+     "median": 33.52,
+     "p90": 42.27,
+     "max": 49.13
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 4.0,
+     "p90": 7.0,
+     "max": 8.0
+    }
+   },
+   "4_burst_during_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 51,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 0.37,
+     "p90": 0.56,
+     "max": 0.76
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 10.35,
+     "p90": 19.88,
+     "max": 22.01
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 22.96,
+     "p90": 25.56,
+     "max": 48.34
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 11.31,
+     "median": 23.33,
+     "p90": 27.1,
+     "max": 49.34
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 15.03,
+     "median": 25.04,
+     "p90": 30.05,
+     "max": 50.1
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 25.1,
+     "median": 34.04,
+     "p90": 42.62,
+     "max": 55.38
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 4.0,
+     "p90": 7.0,
+     "max": 7.0
+    }
+   },
+   "ALL": {
+    "submissions": 232,
+    "clicks_needing_more_than_one_press": 151,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 232,
+     "min": 0.01,
+     "median": 0.36,
+     "p90": 0.51,
+     "max": 0.86
+    },
+    "click_to_confirmed_id_s": {
+     "n": 232,
+     "min": 0.01,
+     "median": 6.32,
+     "p90": 18.89,
+     "max": 23.08
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 232,
+     "min": 0.0,
+     "median": 22.75,
+     "p90": 25.56,
+     "max": 48.34
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 232,
+     "min": 0.05,
+     "median": 23.38,
+     "p90": 26.59,
+     "max": 52.09
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 232,
+     "min": 2.0,
+     "median": 25.04,
+     "p90": 30.04,
+     "max": 55.05
+    },
+    "click_to_verdict_total_s": {
+     "n": 232,
+     "min": 0.07,
+     "median": 31.13,
+     "p90": 42.27,
+     "max": 55.38
+    },
+    "presses_per_click": {
+     "n": 232,
+     "min": 1.0,
+     "median": 3.0,
+     "p90": 7.0,
+     "max": 8.0
+    }
+   }
+  },
+  "throttle": {
+   "seconds_observed": 247,
+   "peak_write_units_in_a_second": 52.0,
+   "peak_read_units_in_a_second": 44.5,
+   "seconds_write_saturated": 88,
+   "seconds_read_saturated": 19,
+   "seconds_with_throttling": 132,
+   "throttled_attempts_write": 3235,
+   "throttled_attempts_read": 179,
+   "write_units_by_item_kind": {
+    "LIM/SLOTS txn-update": {
+     "units": 930,
+     "writes": 465
+    },
+    "SUB/META txn-put": {
+     "units": 466,
+     "writes": 233
+    },
+    "SUB/SRC txn-put": {
+     "units": 466,
+     "writes": 233
+    },
+    "SUB/META txn-update": {
+     "units": 464,
+     "writes": 232
+    },
+    "STAND/U txn-put": {
+     "units": 464,
+     "writes": 232
+    },
+    "SUB/META upd": {
+     "units": 233,
+     "writes": 233
+    },
+    "PEND/001800012720 txn-put": {
+     "units": 12,
+     "writes": 6
+    },
+    "USUB/001800012720 txn-put": {
+     "units": 12,
+     "writes": 6
+    },
+    "PEND/001800012720 txn-delete": {
+     "units": 12,
+     "writes": 6
+    },
+    "PEND/001800003605 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "USUB/001800003605 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800003605 txn-delete": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800012580 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "USUB/001800012580 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800012580 txn-delete": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800003612 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800003612 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003618 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800003618 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003625 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800003625 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003612 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003618 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003625 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012601 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800012601 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012601 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003606 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003606 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003607 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003607 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003608 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003608 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003610 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003610 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003614 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003614 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003616 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003616 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003620 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003620 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003622 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003622 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003606 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003607 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003608 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003610 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003614 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003616 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003620 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003622 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007254 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007254 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007254 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007281 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007281 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007281 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007317 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007317 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007317 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012583 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012583 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012585 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012585 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012586 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012586 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012587 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012587 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012589 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012589 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012591 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012591 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012592 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012592 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012594 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012594 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012597 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012597 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012599 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012599 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012583 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012585 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012586 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012587 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012589 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012591 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012592 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012594 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012597 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012599 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012722 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012722 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012725 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012725 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012727 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012727 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012728 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012728 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012731 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012731 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012733 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012733 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012735 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012735 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012737 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012737 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012739 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012739 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012741 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012741 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012742 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012742 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012722 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012725 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012727 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012728 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012731 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012733 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012735 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012737 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012739 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012741 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012742 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003611 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003611 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003615 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003615 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003617 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003617 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003619 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003619 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003623 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003623 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003624 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003624 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003627 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003627 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003611 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003615 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003617 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003619 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003623 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003624 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003627 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007229 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007229 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007229 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007231 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007231 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007231 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007272 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007272 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007272 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007279 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007279 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007279 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007305 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007305 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007305 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007311 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007311 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007311 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007319 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007319 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007319 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007335 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007335 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007335 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007336 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007336 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007336 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012581 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012581 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012582 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012582 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012584 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012584 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012590 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012590 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012593 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012593 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012595 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012595 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012596 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012596 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012598 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012598 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012602 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012602 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012582 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012581 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012584 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012590 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012593 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012595 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012598 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012596 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012602 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012721 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012721 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012723 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012723 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012724 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012724 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012726 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012726 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012729 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012729 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012730 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012730 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012732 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012732 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012734 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012734 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012736 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012736 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012738 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012738 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012740 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012740 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012721 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012723 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012726 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012724 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012729 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012730 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012732 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012736 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012738 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012740 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003609 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003609 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003613 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003613 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003621 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003621 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003626 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003626 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003630 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003630 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003609 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003613 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003621 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003626 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003630 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007204 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007204 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007204 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007209 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007209 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007209 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007210 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007210 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007210 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007211 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007211 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007211 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007215 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007215 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007215 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007216 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007216 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007216 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007219 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007219 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007219 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007228 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007228 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007228 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007236 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007236 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007236 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007239 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007239 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007239 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007246 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007246 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007246 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007251 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007251 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007251 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007259 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007259 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007259 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007264 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007264 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007264 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007273 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007273 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007273 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007274 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007274 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007274 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007280 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007280 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007280 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007282 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007282 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007282 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007289 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007289 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007289 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007299 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007299 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007299 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007306 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007306 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007306 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007312 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007312 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007312 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007326 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007326 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007326 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007330 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007330 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007330 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007341 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007341 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007341 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012588 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012588 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012600 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012600 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012604 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012604 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012588 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012600 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012604 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012734 txn-delete": {
+     "units": 2,
+     "writes": 1
+    }
+   },
+   "units_by_tag": {
+    "r:GET /api/board": 179.0,
+    "r:GET /api/submissions/<id>": 779.0,
+    "r:POST /api/submissions": 872.0,
+    "r:worker": 697.0,
+    "w:POST /api/submissions": 2330,
+    "w:worker": 2089
+   },
+   "throttled_by_tag": {
+    "r:GET /api/submissions/<id>": 9,
+    "r:POST /api/submissions": 170,
+    "w:POST /api/submissions": 2304,
+    "w:worker": 931
+   },
+   "per_phase": {
+    "1_opening_burst": {
+     "seconds": 57,
+     "write_units_admitted": 1140.0,
+     "read_units_admitted": 710.0,
+     "peak_write_units_in_a_second": 50.0,
+     "seconds_write_saturated": 23,
+     "throttled_attempts": 1030,
+     "avg_write_units_per_second": 20.0
+    },
+    "2_normal": {
+     "seconds": 144,
+     "write_units_admitted": 1010.0,
+     "read_units_admitted": 365.5,
+     "peak_write_units_in_a_second": 38.0,
+     "seconds_write_saturated": 13,
+     "throttled_attempts": 21,
+     "avg_write_units_per_second": 7.0
+    },
+    "3_closing_burst_before_freeze": {
+     "seconds": 54,
+     "write_units_admitted": 1192.0,
+     "read_units_admitted": 767.0,
+     "peak_write_units_in_a_second": 52.0,
+     "seconds_write_saturated": 25,
+     "throttled_attempts": 1264,
+     "avg_write_units_per_second": 22.1
+    },
+    "4_burst_during_freeze": {
+     "seconds": 58,
+     "write_units_admitted": 1151.0,
+     "read_units_admitted": 733.0,
+     "peak_write_units_in_a_second": 52.0,
+     "seconds_write_saturated": 28,
+     "throttled_attempts": 1179,
+     "avg_write_units_per_second": 19.8
+    }
+   },
+   "worker_exceptions_that_returned_the_message_to_the_queue": {},
+   "judge_workers_stats": {
+    "claimed": 232,
+    "applied": 232,
+    "lost": 0,
+    "dup_done": 1,
+    "busy": 0,
+    "infra_error": 0,
+    "too_large": 0
+   },
+   "note": "SIMULATED 25 RCU / 25 WCU, 1 s bucket, no banked burst; write cost by documented rules (UNVERIFIED on AWS); see services/verdict_svc/throttle_sim.py"
+  },
+  "invariants": {
+   "click_sequences": 232,
+   "confirmed_to_students": 232,
+   "gave_up_never_confirmed": 0,
+   "submissions_in_database": 232,
+   "stored_but_student_never_confirmed": [],
+   "client_ids_with_more_than_one_submission": [],
+   "retried_click_sequences": 151,
+   "every_confirmed_submission_is_DONE": true,
+   "not_done": [],
+   "completed_more_than_once": [],
+   "internal_errors_IE": 0,
+   "judge_calls": 232,
+   "redelivered_judgements": 0,
+   "ledger_entries": 232,
+   "scoring_verdicts": 232,
+   "ver_sum": 232,
+   "slots_left": {},
+   "unfreeze_http_status": 200,
+   "public_board_while_frozen_matches_freeze_time_recomputation": true,
+   "public_board_differs_from_final_while_frozen": true,
+   "final_board_matches_raw_records": true,
+   "final_board_rows": 57,
+   "board_diff_if_any": {
+    "frozen_vs_recomputed": {},
+    "final_vs_raw": {}
+   },
+   "ok": true
+  },
+  "examples": {
+   "throttled_first_click_slowest": [
+    {
+     "user": "p49",
+     "phase": "1_opening_burst",
+     "plan": "plain",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 4.27,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 7.99,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 10.68,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 14.71,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 6,
+       "t": 18.77,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 7,
+       "t": 23.06,
+       "status": 202,
+       "took_s": 0.02,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 23.08,
+     "confirmed_to_verdict_s": 21.43,
+     "page_saw_verdict_after_s": 25.04
+    },
+    {
+     "user": "p54",
+     "phase": "3_closing_burst_before_freeze",
+     "plan": "plain",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 4.02,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 7.81,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 11.99,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 16.2,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 6,
+       "t": 19.99,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 7,
+       "t": 22.71,
+       "status": 202,
+       "took_s": 0.02,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 22.73,
+     "confirmed_to_verdict_s": 19.95,
+     "page_saw_verdict_after_s": 20.03
+    }
+   ],
+   "throttled_first_click_count": 151,
+   "lost_confirmation": [
+    {
+     "user": "p12",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 3.7,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 7.61,
+       "status": 202,
+       "took_s": 0.17,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 7.77,
+     "confirmed_to_verdict_s": 24.63,
+     "page_saw_verdict_after_s": 25.04
+    },
+    {
+     "user": "p40",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "WA",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 0.37,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 2.7,
+       "status": 202,
+       "took_s": 0.02,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 2.72,
+     "confirmed_to_verdict_s": 25.2,
+     "page_saw_verdict_after_s": 30.04
+    }
+   ],
+   "doubleclick": [
+    {
+     "user": "p53",
+     "phase": "1_opening_burst",
+     "plan": "doubleclick",
+     "kind": "WA",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 3.8,
+       "status": 202,
+       "took_s": 0.17,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 3.96,
+     "confirmed_to_verdict_s": 24.82,
+     "page_saw_verdict_after_s": 25.05
+    }
+   ]
+  },
+  "contestants": 60
+ },
+ "r3_worker_patient": {
+  "config": {
+   "throttle": true,
+   "workers": 6,
+   "api_attempts": 10,
+   "worker_attempts": 3,
+   "worker_retry_s": 30.0,
+   "seed": 7,
+   "contestants": 60,
+   "normal_window_s": 150.0,
+   "normal_mean_gap_s": 180.0,
+   "burst_window_s": 3.0,
+   "board_watchers": 30,
+   "lost_per_burst": 4,
+   "doubleclick_per_burst": 3,
+   "label": "r3_worker_patient"
+  },
+  "phases": [
+   {
+    "name": "1_opening_burst",
+    "contest_clock": 1800003605,
+    "t_start": 6.02040090598166e-05,
+    "t_end": 45.333994721993804,
+    "students": 60
+   },
+   {
+    "name": "2_normal",
+    "contest_clock": 1800007200,
+    "t_start": 45.334148463996826,
+    "t_end": 188.49474324000767,
+    "students": 52
+   },
+   {
+    "name": "3_closing_burst_before_freeze",
+    "contest_clock": 1800012580,
+    "t_start": 188.49488148701494,
+    "t_end": 380.6169931930199,
+    "students": 60
+   },
+   {
+    "name": "4_burst_during_freeze",
+    "contest_clock": 1800012720,
+    "t_start": 380.61727067801985,
+    "t_end": 424.77032872801647,
+    "students": 60
+   }
+  ],
+  "timings": {
+   "1_opening_burst": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 47,
+    "gave_up": 1,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 1.69,
+     "p90": 4.22,
+     "max": 5.66
+    },
+    "click_to_confirmed_id_s": {
+     "n": 59,
+     "min": 0.01,
+     "median": 11.68,
+     "p90": 37.86,
+     "max": 41.79
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 59,
+     "min": 0.15,
+     "median": 7.57,
+     "p90": 12.02,
+     "max": 23.02
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 59,
+     "min": 0.21,
+     "median": 9.34,
+     "p90": 13.53,
+     "max": 24.64
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 59,
+     "min": 2.0,
+     "median": 10.02,
+     "p90": 15.03,
+     "max": 25.03
+    },
+    "click_to_verdict_total_s": {
+     "n": 59,
+     "min": 1.49,
+     "median": 25.27,
+     "p90": 38.72,
+     "max": 42.22
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 4.0,
+     "p90": 11.0,
+     "max": 12.0
+    }
+   },
+   "2_normal": {
+    "submissions": 52,
+    "clicks_needing_more_than_one_press": 0,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 0.45
+    },
+    "click_to_confirmed_id_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 0.45
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 52,
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.05,
+     "max": 0.35
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 52,
+     "min": 0.05,
+     "median": 0.08,
+     "p90": 0.27,
+     "max": 1.04
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 52,
+     "min": 2.0,
+     "median": 2.0,
+     "p90": 2.01,
+     "max": 2.01
+    },
+    "click_to_verdict_total_s": {
+     "n": 52,
+     "min": 0.06,
+     "median": 0.1,
+     "p90": 0.29,
+     "max": 1.06
+    },
+    "presses_per_click": {
+     "n": 52,
+     "min": 1.0,
+     "median": 1.0,
+     "p90": 1.0,
+     "max": 1.0
+    }
+   },
+   "3_closing_burst_before_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 46,
+    "gave_up": 46,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 1.47,
+     "p90": 4.01,
+     "max": 4.85
+    },
+    "click_to_confirmed_id_s": {
+     "n": 14,
+     "min": 0.01,
+     "median": 2.16,
+     "p90": 4.18,
+     "max": 4.85
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 14,
+     "min": 0.0,
+     "median": 17.29,
+     "p90": 31.81,
+     "max": 56.73
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 14,
+     "min": 0.05,
+     "median": 98.76,
+     "p90": 183.46,
+     "max": 185.72
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 14,
+     "min": 2.49,
+     "median": 100.07,
+     "p90": 185.16,
+     "max": 190.15
+    },
+    "click_to_verdict_total_s": {
+     "n": 14,
+     "min": 0.07,
+     "median": 101.61,
+     "p90": 183.84,
+     "max": 186.28
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 12.0,
+     "p90": 12.0,
+     "max": 12.0
+    }
+   },
+   "4_burst_during_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 55,
+    "gave_up": 5,
+    "verdict_already_existed_when_id_confirmed": 1,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 0.36,
+     "p90": 1.47,
+     "max": 3.89
+    },
+    "click_to_confirmed_id_s": {
+     "n": 55,
+     "min": 0.01,
+     "median": 14.46,
+     "p90": 35.3,
+     "max": 40.96
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 55,
+     "min": 0.0,
+     "median": 4.21,
+     "p90": 9.52,
+     "max": 16.33
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 55,
+     "min": 0.0,
+     "median": 5.49,
+     "p90": 11.62,
+     "max": 19.66
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 55,
+     "min": 2.0,
+     "median": 6.01,
+     "p90": 15.03,
+     "max": 20.05
+    },
+    "click_to_verdict_total_s": {
+     "n": 55,
+     "min": 0.11,
+     "median": 24.17,
+     "p90": 35.71,
+     "max": 41.08
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 5.5,
+     "p90": 12.0,
+     "max": 12.0
+    }
+   },
+   "ALL": {
+    "submissions": 232,
+    "clicks_needing_more_than_one_press": 148,
+    "gave_up": 52,
+    "verdict_already_existed_when_id_confirmed": 1,
+    "first_press_response_s": {
+     "n": 232,
+     "min": 0.0,
+     "median": 0.58,
+     "p90": 3.5,
+     "max": 5.66
+    },
+    "click_to_confirmed_id_s": {
+     "n": 180,
+     "min": 0.01,
+     "median": 4.19,
+     "p90": 33.12,
+     "max": 41.79
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 180,
+     "min": 0.0,
+     "median": 1.07,
+     "p90": 11.7,
+     "max": 56.73
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 180,
+     "min": 0.0,
+     "median": 3.19,
+     "p90": 16.39,
+     "max": 185.72
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 180,
+     "min": 2.0,
+     "median": 4.01,
+     "p90": 20.03,
+     "max": 190.15
+    },
+    "click_to_verdict_total_s": {
+     "n": 180,
+     "min": 0.06,
+     "median": 18.51,
+     "p90": 39.41,
+     "max": 186.28
+    },
+    "presses_per_click": {
+     "n": 232,
+     "min": 1.0,
+     "median": 4.0,
+     "p90": 12.0,
+     "max": 12.0
+    }
+   }
+  },
+  "throttle": {
+   "seconds_observed": 340,
+   "peak_write_units_in_a_second": 52.0,
+   "peak_read_units_in_a_second": 42.0,
+   "seconds_write_saturated": 70,
+   "seconds_read_saturated": 84,
+   "seconds_with_throttling": 196,
+   "throttled_attempts_write": 3036,
+   "throttled_attempts_read": 6242,
+   "write_units_by_item_kind": {
+    "LIM/SLOTS txn-update": {
+     "units": 726,
+     "writes": 363
+    },
+    "SUB/META txn-put": {
+     "units": 364,
+     "writes": 182
+    },
+    "SUB/SRC txn-put": {
+     "units": 364,
+     "writes": 182
+    },
+    "SUB/META txn-update": {
+     "units": 362,
+     "writes": 181
+    },
+    "STAND/U txn-put": {
+     "units": 362,
+     "writes": 181
+    },
+    "SUB/META upd": {
+     "units": 211,
+     "writes": 211
+    },
+    "PEND/001800012580 txn-put": {
+     "units": 18,
+     "writes": 9
+    },
+    "USUB/001800012580 txn-put": {
+     "units": 18,
+     "writes": 9
+    },
+    "PEND/001800012580 txn-delete": {
+     "units": 18,
+     "writes": 9
+    },
+    "PEND/001800003605 txn-put": {
+     "units": 12,
+     "writes": 6
+    },
+    "USUB/001800003605 txn-put": {
+     "units": 12,
+     "writes": 6
+    },
+    "PEND/001800003605 txn-delete": {
+     "units": 12,
+     "writes": 6
+    },
+    "PEND/001800012581 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "USUB/001800012581 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800012581 txn-delete": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800003607 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800003607 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003607 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012720 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800012720 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012720 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003606 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003606 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003612 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003612 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003614 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003614 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003606 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003612 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003614 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003640 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003640 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003640 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007254 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007254 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007254 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007281 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007281 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007281 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007317 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007317 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007317 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012724 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012724 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012724 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012729 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012729 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012729 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012735 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012735 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012735 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012746 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012746 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012746 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012756 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012756 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012756 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003610 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003610 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003611 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003611 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003613 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003613 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003615 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003615 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003617 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003617 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003610 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003611 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003623 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003623 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003613 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003625 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003625 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003628 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003628 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003617 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003615 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003625 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003623 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003628 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003641 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003641 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003641 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007229 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007229 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007229 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007231 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007231 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007231 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007272 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007272 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007272 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007279 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007279 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007279 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007305 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007305 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007305 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007311 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007311 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007311 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007319 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007319 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007319 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007335 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007335 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007335 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007336 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007336 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007336 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012721 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012721 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012721 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012725 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012725 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012727 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012727 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012728 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012728 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012725 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012727 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012731 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012731 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012732 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012732 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012733 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012733 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012728 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012737 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012737 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012738 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012738 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012739 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012739 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012742 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012742 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012732 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012733 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012737 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012731 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012738 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012742 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012755 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012755 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012755 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012757 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012757 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012757 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012760 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012760 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012760 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003618 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003618 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003619 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003619 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003620 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003620 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003622 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003622 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003624 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003624 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003626 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003626 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003630 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003630 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003619 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003631 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003631 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003622 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003618 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003620 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003632 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003632 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003626 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003634 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003634 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003631 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003624 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003635 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003635 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003634 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003635 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003638 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003638 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003630 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003638 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003632 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003639 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003639 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003639 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003643 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003643 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003644 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003644 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003643 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003644 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003646 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003646 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003646 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003645 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003645 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003647 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003647 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003645 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003647 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003648 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003648 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003648 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007204 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007204 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007204 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007209 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007209 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007209 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007210 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007210 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007210 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007211 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007211 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007211 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007215 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007215 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007215 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007216 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007216 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007216 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007219 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007219 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007219 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007228 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007228 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007228 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007236 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007236 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007236 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007239 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007239 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007239 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007246 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007246 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007246 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007251 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007251 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007251 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007259 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007259 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007259 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007264 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007264 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007264 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007273 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007273 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007273 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007274 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007274 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007274 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007280 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007280 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007280 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007282 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007282 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007282 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007289 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007289 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007289 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007299 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007299 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007299 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007306 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007306 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007306 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007312 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007312 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007312 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007326 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007326 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007326 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007330 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007330 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007330 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007341 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007341 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007341 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012582 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012582 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012582 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012723 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012723 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012726 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012726 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012730 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012730 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012726 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012736 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012736 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012730 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012723 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012740 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012740 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012745 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012745 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012747 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012747 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012739 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012740 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012745 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012747 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012751 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012751 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012751 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012752 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012752 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012736 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012752 txn-delete": {
+     "units": 2,
+     "writes": 1
+    }
+   },
+   "units_by_tag": {
+    "r:GET /api/board": 2062.5,
+    "r:GET /api/submissions/<id>": 438.0,
+    "r:POST /api/submissions": 1175.5,
+    "r:worker": 1058.5,
+    "w:POST /api/submissions": 1820,
+    "w:worker": 1659
+   },
+   "throttled_by_tag": {
+    "r:GET /api/board": 3753,
+    "r:GET /api/submissions/<id>": 297,
+    "r:POST /api/submissions": 614,
+    "r:worker": 1578,
+    "w:POST /api/submissions": 1141,
+    "w:worker": 1895
+   },
+   "per_phase": {
+    "1_opening_burst": {
+     "seconds": 46,
+     "write_units_admitted": 1121.0,
+     "read_units_admitted": 831.5,
+     "peak_write_units_in_a_second": 52.0,
+     "seconds_write_saturated": 27,
+     "throttled_attempts": 1490,
+     "avg_write_units_per_second": 24.4
+    },
+    "2_normal": {
+     "seconds": 144,
+     "write_units_admitted": 1028.0,
+     "read_units_admitted": 392.0,
+     "peak_write_units_in_a_second": 40.0,
+     "seconds_write_saturated": 15,
+     "throttled_attempts": 39,
+     "avg_write_units_per_second": 7.1
+    },
+    "3_closing_burst_before_freeze": {
+     "seconds": 193,
+     "write_units_admitted": 354.0,
+     "read_units_admitted": 2728.0,
+     "peak_write_units_in_a_second": 40.0,
+     "seconds_write_saturated": 5,
+     "throttled_attempts": 6366,
+     "avg_write_units_per_second": 1.8
+    },
+    "4_burst_during_freeze": {
+     "seconds": 45,
+     "write_units_admitted": 1056.0,
+     "read_units_admitted": 834.5,
+     "peak_write_units_in_a_second": 40.0,
+     "seconds_write_saturated": 25,
+     "throttled_attempts": 1414,
+     "avg_write_units_per_second": 23.5
+    }
+   },
+   "worker_exceptions_that_returned_the_message_to_the_queue": {
+    "ProvisionedThroughputExceededException:ProvisionedThroughputExceededException": 18
+   },
+   "judge_workers_stats": {
+    "claimed": 199,
+    "applied": 181,
+    "lost": 0,
+    "dup_done": 1,
+    "busy": 6,
+    "infra_error": 0,
+    "too_large": 0,
+    "db_throttled_retries": 748
+   },
+   "note": "SIMULATED 25 RCU / 25 WCU, 1 s bucket, no banked burst; write cost by documented rules (UNVERIFIED on AWS); see services/verdict_svc/throttle_sim.py"
+  },
+  "invariants": {
+   "click_sequences": 232,
+   "confirmed_to_students": 180,
+   "gave_up_never_confirmed": 52,
+   "submissions_in_database": 181,
+   "stored_but_student_never_confirmed": [
+    "a5cd1bdc-904f-40aa-af6b-d5d578f3ea45"
+   ],
+   "client_ids_with_more_than_one_submission": [],
+   "retried_click_sequences": 148,
+   "every_confirmed_submission_is_DONE": true,
+   "not_done": [],
+   "completed_more_than_once": [],
+   "internal_errors_IE": 0,
+   "judge_calls": 183,
+   "redelivered_judgements": 2,
+   "ledger_entries": 181,
+   "scoring_verdicts": 181,
+   "ver_sum": 181,
+   "slots_left": {},
+   "unfreeze_http_status": 200,
+   "public_board_while_frozen_matches_freeze_time_recomputation": true,
+   "public_board_differs_from_final_while_frozen": true,
+   "final_board_matches_raw_records": true,
+   "final_board_rows": 53,
+   "board_diff_if_any": {
+    "frozen_vs_recomputed": {},
+    "final_vs_raw": {}
+   },
+   "ok": false
+  },
+  "examples": {
+   "throttled_first_click_slowest": [
+    {
+     "user": "p34",
+     "phase": "1_opening_burst",
+     "plan": "plain",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 1.07,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 3.76,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 7.62,
+       "status": 503,
+       "took_s": 0.01,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 11.22,
+       "status": 503,
+       "took_s": 0.58,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 14.51,
+       "status": 503,
+       "took_s": 0.1,
+       "error": "busy"
+      },
+      {
+       "n": 6,
+       "t": 17.43,
+       "status": 503,
+       "took_s": 0.5,
+       "error": "busy"
+      },
+      {
+       "n": 7,
+       "t": 20.12,
+       "status": 503,
+       "took_s": 0.01,
+       "error": "busy"
+      },
+      {
+       "n": 8,
+       "t": 23.0,
+       "status": 503,
+       "took_s": 0.79,
+       "error": "busy"
+      },
+      {
+       "n": 9,
+       "t": 27.06,
+       "status": 503,
+       "took_s": 0.29,
+       "error": "busy"
+      },
+      {
+       "n": 10,
+       "t": 29.89,
+       "status": 503,
+       "took_s": 0.63,
+       "error": "busy"
+      },
+      {
+       "n": 11,
+       "t": 34.48,
+       "status": 503,
+       "took_s": 0.02,
+       "error": "busy"
+      },
+      {
+       "n": 12,
+       "t": 36.58,
+       "status": 503,
+       "took_s": 0.13,
+       "error": "busy"
+      }
+     ],
+     "click_to_confirmed_s": null,
+     "confirmed_to_verdict_s": null,
+     "page_saw_verdict_after_s": null
+    },
+    {
+     "user": "p32",
+     "phase": "3_closing_burst_before_freeze",
+     "plan": "plain",
+     "kind": "WA",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 1.05,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 3.51,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 6.46,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 8.8,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 11.47,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 6,
+       "t": 13.55,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 7,
+       "t": 16.17,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 8,
+       "t": 18.22,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 9,
+       "t": 20.34,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 10,
+       "t": 22.37,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 11,
+       "t": 25.91,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 12,
+       "t": 28.77,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      }
+     ],
+     "click_to_confirmed_s": null,
+     "confirmed_to_verdict_s": null,
+     "page_saw_verdict_after_s": null
+    }
+   ],
+   "throttled_first_click_count": 148,
+   "lost_confirmation": [
+    {
+     "user": "p12",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 1.59,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 4.94,
+       "status": 202,
+       "took_s": 0.01,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 4.95,
+     "confirmed_to_verdict_s": 9.34,
+     "page_saw_verdict_after_s": 10.02
+    },
+    {
+     "user": "p45",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 2.1,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 4.4,
+       "status": 503,
+       "took_s": 0.0,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 8.2,
+       "status": 202,
+       "took_s": 0.01,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 8.21,
+     "confirmed_to_verdict_s": 10.13,
+     "page_saw_verdict_after_s": 15.03
+    }
+   ],
+   "doubleclick": [
+    {
+     "user": "p50",
+     "phase": "1_opening_burst",
+     "plan": "doubleclick",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 202,
+       "took_s": 1.69,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 1.69,
+     "confirmed_to_verdict_s": 17.39,
+     "page_saw_verdict_after_s": 20.03
+    }
+   ]
+  },
+  "contestants": 60
+ },
+ "r4_both": {
+  "config": {
+   "throttle": true,
+   "workers": 6,
+   "api_attempts": 3,
+   "worker_attempts": 3,
+   "worker_retry_s": 30.0,
+   "seed": 7,
+   "contestants": 60,
+   "normal_window_s": 150.0,
+   "normal_mean_gap_s": 180.0,
+   "burst_window_s": 3.0,
+   "board_watchers": 30,
+   "lost_per_burst": 4,
+   "doubleclick_per_burst": 3,
+   "label": "r4_both"
+  },
+  "phases": [
+   {
+    "name": "1_opening_burst",
+    "contest_clock": 1800003605,
+    "t_start": 4.5558990677818656e-05,
+    "t_end": 47.67761125200195,
+    "students": 60
+   },
+   {
+    "name": "2_normal",
+    "contest_clock": 1800007200,
+    "t_start": 47.67848858097568,
+    "t_end": 190.83148925899877,
+    "students": 52
+   },
+   {
+    "name": "3_closing_burst_before_freeze",
+    "contest_clock": 1800012580,
+    "t_start": 190.83166702699964,
+    "t_end": 234.53584572297405,
+    "students": 60
+   },
+   {
+    "name": "4_burst_during_freeze",
+    "contest_clock": 1800012720,
+    "t_start": 234.53599195598508,
+    "t_end": 283.48273445499945,
+    "students": 60
+   }
+  ],
+  "timings": {
+   "1_opening_burst": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 49,
+    "gave_up": 1,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 0.36,
+     "p90": 0.37,
+     "max": 0.41
+    },
+    "click_to_confirmed_id_s": {
+     "n": 59,
+     "min": 0.01,
+     "median": 10.27,
+     "p90": 28.86,
+     "max": 38.41
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 59,
+     "min": 2.5,
+     "median": 13.68,
+     "p90": 16.5,
+     "max": 21.14
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 59,
+     "min": 2.57,
+     "median": 15.43,
+     "p90": 20.0,
+     "max": 23.51
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 59,
+     "min": 4.01,
+     "median": 20.03,
+     "p90": 20.08,
+     "max": 25.04
+    },
+    "click_to_verdict_total_s": {
+     "n": 59,
+     "min": 3.91,
+     "median": 29.18,
+     "p90": 39.52,
+     "max": 43.58
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 4.0,
+     "p90": 9.0,
+     "max": 12.0
+    }
+   },
+   "2_normal": {
+    "submissions": 52,
+    "clicks_needing_more_than_one_press": 0,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 0.38
+    },
+    "click_to_confirmed_id_s": {
+     "n": 52,
+     "min": 0.01,
+     "median": 0.02,
+     "p90": 0.02,
+     "max": 0.38
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 52,
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.05,
+     "max": 0.42
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 52,
+     "min": 0.05,
+     "median": 0.08,
+     "p90": 0.25,
+     "max": 1.04
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 52,
+     "min": 2.0,
+     "median": 2.0,
+     "p90": 2.0,
+     "max": 2.01
+    },
+    "click_to_verdict_total_s": {
+     "n": 52,
+     "min": 0.07,
+     "median": 0.09,
+     "p90": 0.27,
+     "max": 1.06
+    },
+    "presses_per_click": {
+     "n": 52,
+     "min": 1.0,
+     "median": 1.0,
+     "p90": 1.0,
+     "max": 1.0
+    }
+   },
+   "3_closing_burst_before_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 51,
+    "gave_up": 4,
+    "verdict_already_existed_when_id_confirmed": 1,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.01,
+     "median": 0.36,
+     "p90": 0.56,
+     "max": 0.72
+    },
+    "click_to_confirmed_id_s": {
+     "n": 56,
+     "min": 0.01,
+     "median": 13.28,
+     "p90": 30.38,
+     "max": 39.41
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 56,
+     "min": 0.0,
+     "median": 8.14,
+     "p90": 12.08,
+     "max": 14.17
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 56,
+     "min": 0.0,
+     "median": 10.1,
+     "p90": 15.21,
+     "max": 25.43
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 56,
+     "min": 2.0,
+     "median": 10.75,
+     "p90": 20.04,
+     "max": 30.39
+    },
+    "click_to_verdict_total_s": {
+     "n": 56,
+     "min": 0.07,
+     "median": 26.3,
+     "p90": 37.71,
+     "max": 41.8
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 5.5,
+     "p90": 12.0,
+     "max": 12.0
+    }
+   },
+   "4_burst_during_freeze": {
+    "submissions": 60,
+    "clicks_needing_more_than_one_press": 51,
+    "gave_up": 0,
+    "verdict_already_existed_when_id_confirmed": 0,
+    "first_press_response_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 0.36,
+     "p90": 0.71,
+     "max": 0.86
+    },
+    "click_to_confirmed_id_s": {
+     "n": 60,
+     "min": 0.02,
+     "median": 10.64,
+     "p90": 24.93,
+     "max": 31.72
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 60,
+     "min": 0.0,
+     "median": 17.77,
+     "p90": 20.28,
+     "max": 28.45
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 60,
+     "min": 0.08,
+     "median": 18.95,
+     "p90": 23.67,
+     "max": 28.5
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 60,
+     "min": 2.05,
+     "median": 20.03,
+     "p90": 25.04,
+     "max": 30.04
+    },
+    "click_to_verdict_total_s": {
+     "n": 60,
+     "min": 0.09,
+     "median": 32.8,
+     "p90": 41.21,
+     "max": 43.12
+    },
+    "presses_per_click": {
+     "n": 60,
+     "min": 1.0,
+     "median": 4.0,
+     "p90": 8.0,
+     "max": 10.0
+    }
+   },
+   "ALL": {
+    "submissions": 232,
+    "clicks_needing_more_than_one_press": 151,
+    "gave_up": 5,
+    "verdict_already_existed_when_id_confirmed": 1,
+    "first_press_response_s": {
+     "n": 232,
+     "min": 0.01,
+     "median": 0.36,
+     "p90": 0.51,
+     "max": 0.86
+    },
+    "click_to_confirmed_id_s": {
+     "n": 227,
+     "min": 0.01,
+     "median": 7.13,
+     "p90": 26.27,
+     "max": 39.41
+    },
+    "confirmed_id_to_judging_started_s": {
+     "n": 227,
+     "min": 0.0,
+     "median": 9.63,
+     "p90": 18.7,
+     "max": 28.45
+    },
+    "confirmed_id_to_verdict_s": {
+     "n": 227,
+     "min": 0.0,
+     "median": 11.61,
+     "p90": 20.36,
+     "max": 28.5
+    },
+    "confirmed_id_to_verdict_seen_by_page_s": {
+     "n": 227,
+     "min": 2.0,
+     "median": 15.03,
+     "p90": 25.03,
+     "max": 30.39
+    },
+    "click_to_verdict_total_s": {
+     "n": 227,
+     "min": 0.07,
+     "median": 23.89,
+     "p90": 39.17,
+     "max": 43.58
+    },
+    "presses_per_click": {
+     "n": 232,
+     "min": 1.0,
+     "median": 3.0,
+     "p90": 9.0,
+     "max": 12.0
+    }
+   }
+  },
+  "throttle": {
+   "seconds_observed": 233,
+   "peak_write_units_in_a_second": 50.0,
+   "peak_read_units_in_a_second": 47.5,
+   "seconds_write_saturated": 93,
+   "seconds_read_saturated": 62,
+   "seconds_with_throttling": 138,
+   "throttled_attempts_write": 6007,
+   "throttled_attempts_read": 1273,
+   "write_units_by_item_kind": {
+    "LIM/SLOTS txn-update": {
+     "units": 910,
+     "writes": 455
+    },
+    "SUB/META txn-put": {
+     "units": 456,
+     "writes": 228
+    },
+    "SUB/SRC txn-put": {
+     "units": 456,
+     "writes": 228
+    },
+    "SUB/META txn-update": {
+     "units": 454,
+     "writes": 227
+    },
+    "STAND/U txn-put": {
+     "units": 454,
+     "writes": 227
+    },
+    "SUB/META upd": {
+     "units": 228,
+     "writes": 228
+    },
+    "PEND/001800003605 txn-put": {
+     "units": 12,
+     "writes": 6
+    },
+    "USUB/001800003605 txn-put": {
+     "units": 12,
+     "writes": 6
+    },
+    "PEND/001800003605 txn-delete": {
+     "units": 12,
+     "writes": 6
+    },
+    "PEND/001800012720 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "USUB/001800012720 txn-put": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800012720 txn-delete": {
+     "units": 10,
+     "writes": 5
+    },
+    "PEND/001800003614 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800003614 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003614 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012580 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800012580 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012580 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012731 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "USUB/001800012731 txn-put": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800012731 txn-delete": {
+     "units": 8,
+     "writes": 4
+    },
+    "PEND/001800003608 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003608 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003612 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003612 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003616 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003616 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003608 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003622 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003622 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003612 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003616 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003632 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800003632 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003622 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003632 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007254 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007254 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007254 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007281 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007281 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007281 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007317 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800007317 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800007317 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012581 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012581 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012582 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012582 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012581 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012582 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012590 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012590 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012592 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012592 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012590 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012592 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012723 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012723 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012725 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012725 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012733 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "USUB/001800012733 txn-put": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012723 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012725 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800012733 txn-delete": {
+     "units": 6,
+     "writes": 3
+    },
+    "PEND/001800003606 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003606 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003607 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003607 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003610 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003610 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003606 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003613 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003613 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003617 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003617 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003607 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003618 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003618 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003621 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003621 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003623 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800003623 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003610 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003613 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003618 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003617 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003621 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003623 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007229 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007229 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007229 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007231 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007231 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007231 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007272 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007272 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007272 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007279 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007279 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007279 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007305 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007305 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007305 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007311 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007311 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007311 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007319 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007319 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007319 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007335 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007335 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007335 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007336 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800007336 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800007336 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012586 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012586 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012588 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012588 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012589 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012589 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012593 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012593 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012595 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012595 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012586 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012596 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012596 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012588 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012597 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012597 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012599 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012599 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012589 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012593 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012604 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012604 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012605 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012605 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012606 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012606 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012596 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012597 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012609 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012609 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012595 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012599 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012604 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012605 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012606 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012609 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012721 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012721 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012722 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012722 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012724 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012724 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012726 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012726 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012727 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012727 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012728 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012728 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012729 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012729 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012721 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012730 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012730 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012722 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012734 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012734 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012736 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012736 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012737 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012737 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012738 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012738 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012739 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012739 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012740 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012740 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012724 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012742 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012742 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012745 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012745 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012726 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012727 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012728 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012748 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "USUB/001800012748 txn-put": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012729 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012730 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012734 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012736 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012738 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012737 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012739 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012740 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012742 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012745 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800012748 txn-delete": {
+     "units": 4,
+     "writes": 2
+    },
+    "PEND/001800003609 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003609 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003611 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003611 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003619 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003619 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003620 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003620 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003624 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003624 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003609 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003626 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003626 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003611 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003629 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003629 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003630 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003630 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003631 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003631 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003633 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003633 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003634 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003634 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003635 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003635 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003619 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003636 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003636 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003620 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003639 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003639 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003630 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003641 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003641 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003626 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003631 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003634 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003643 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003643 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003633 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003644 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003644 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003636 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003645 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800003645 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003629 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003635 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003624 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003643 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003641 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003645 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003644 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800003639 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007204 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007204 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007204 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007209 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007209 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007209 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007210 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007210 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007210 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007211 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007211 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007211 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007215 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007215 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007215 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007216 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007216 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007216 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007219 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007219 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007219 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007228 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007228 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007228 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007236 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007236 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007236 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007239 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007239 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007239 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007246 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007246 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007246 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007251 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007251 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007251 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007259 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007259 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007259 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007264 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007264 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007264 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007273 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007273 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007273 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007274 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007274 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007274 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007280 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007280 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007280 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007282 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007282 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007282 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007289 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007289 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007289 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007299 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007299 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007299 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007306 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007306 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007306 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007312 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007312 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007312 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007326 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007326 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007326 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007330 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007330 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007330 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007341 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800007341 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800007341 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012583 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012583 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012584 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012584 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012585 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012585 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012584 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012587 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012587 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012587 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012583 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012594 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012594 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012598 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012598 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012600 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012600 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012601 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012601 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012594 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012607 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012607 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012608 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012608 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012610 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012610 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012585 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012598 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012612 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012612 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012613 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012613 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012601 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012600 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012607 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012617 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012617 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012610 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012618 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012618 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012617 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012612 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012608 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012620 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012620 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012613 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012620 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012621 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012621 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012621 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012735 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012735 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012741 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012741 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012743 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012743 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012744 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012744 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012746 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012746 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012747 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012747 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012749 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012749 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012752 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "USUB/001800012752 txn-put": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012735 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012741 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012746 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012744 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012747 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012752 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012749 txn-delete": {
+     "units": 2,
+     "writes": 1
+    },
+    "PEND/001800012743 txn-delete": {
+     "units": 2,
+     "writes": 1
+    }
+   },
+   "units_by_tag": {
+    "r:GET /api/board": 171.5,
+    "r:GET /api/submissions/<id>": 556.0,
+    "r:POST /api/submissions": 1079.5,
+    "r:worker": 1410.0,
+    "w:POST /api/submissions": 2280,
+    "w:worker": 2044
+   },
+   "throttled_by_tag": {
+    "r:GET /api/board": 44,
+    "r:GET /api/submissions/<id>": 133,
+    "r:POST /api/submissions": 788,
+    "r:worker": 308,
+    "w:POST /api/submissions": 2826,
+    "w:worker": 3181
+   },
+   "per_phase": {
+    "1_opening_burst": {
+     "seconds": 48,
+     "write_units_admitted": 1121.0,
+     "read_units_admitted": 948.5,
+     "peak_write_units_in_a_second": 50.0,
+     "seconds_write_saturated": 27,
+     "throttled_attempts": 2211,
+     "avg_write_units_per_second": 23.4
+    },
+    "2_normal": {
+     "seconds": 144,
+     "write_units_admitted": 1009.0,
+     "read_units_admitted": 364.5,
+     "peak_write_units_in_a_second": 38.0,
+     "seconds_write_saturated": 13,
+     "throttled_attempts": 20,
+     "avg_write_units_per_second": 7.0
+    },
+    "3_closing_burst_before_freeze": {
+     "seconds": 45,
+     "write_units_admitted": 1115.0,
+     "read_units_admitted": 984.5,
+     "peak_write_units_in_a_second": 40.0,
+     "seconds_write_saturated": 27,
+     "throttled_attempts": 3012,
+     "avg_write_units_per_second": 24.8
+    },
+    "4_burst_during_freeze": {
+     "seconds": 50,
+     "write_units_admitted": 1140.0,
+     "read_units_admitted": 948.0,
+     "peak_write_units_in_a_second": 40.0,
+     "seconds_write_saturated": 27,
+     "throttled_attempts": 2061,
+     "avg_write_units_per_second": 22.8
+    }
+   },
+   "worker_exceptions_that_returned_the_message_to_the_queue": {},
+   "judge_workers_stats": {
+    "claimed": 227,
+    "applied": 227,
+    "lost": 0,
+    "dup_done": 1,
+    "busy": 0,
+    "infra_error": 0,
+    "too_large": 0,
+    "db_throttled_retries": 718
+   },
+   "note": "SIMULATED 25 RCU / 25 WCU, 1 s bucket, no banked burst; write cost by documented rules (UNVERIFIED on AWS); see services/verdict_svc/throttle_sim.py"
+  },
+  "invariants": {
+   "click_sequences": 232,
+   "confirmed_to_students": 227,
+   "gave_up_never_confirmed": 5,
+   "submissions_in_database": 227,
+   "stored_but_student_never_confirmed": [],
+   "client_ids_with_more_than_one_submission": [],
+   "retried_click_sequences": 151,
+   "every_confirmed_submission_is_DONE": true,
+   "not_done": [],
+   "completed_more_than_once": [],
+   "internal_errors_IE": 0,
+   "judge_calls": 227,
+   "redelivered_judgements": 0,
+   "ledger_entries": 227,
+   "scoring_verdicts": 227,
+   "ver_sum": 227,
+   "slots_left": {},
+   "unfreeze_http_status": 200,
+   "public_board_while_frozen_matches_freeze_time_recomputation": true,
+   "public_board_differs_from_final_while_frozen": true,
+   "final_board_matches_raw_records": true,
+   "final_board_rows": 57,
+   "board_diff_if_any": {
+    "frozen_vs_recomputed": {},
+    "final_vs_raw": {}
+   },
+   "ok": true
+  },
+  "examples": {
+   "throttled_first_click_slowest": [
+    {
+     "user": "p33",
+     "phase": "1_opening_burst",
+     "plan": "plain",
+     "kind": "RE",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 2.52,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 5.77,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 10.12,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 14.39,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 6,
+       "t": 18.01,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 7,
+       "t": 22.14,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 8,
+       "t": 26.16,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 9,
+       "t": 28.95,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 10,
+       "t": 33.23,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 11,
+       "t": 36.99,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 12,
+       "t": 41.19,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      }
+     ],
+     "click_to_confirmed_s": null,
+     "confirmed_to_verdict_s": null,
+     "page_saw_verdict_after_s": null
+    },
+    {
+     "user": "p42",
+     "phase": "3_closing_burst_before_freeze",
+     "plan": "plain",
+     "kind": "AC",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 0.51,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 2.59,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 5.69,
+       "status": 503,
+       "took_s": 0.41,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 8.21,
+       "status": 503,
+       "took_s": 0.51,
+       "error": "busy"
+      },
+      {
+       "n": 5,
+       "t": 12.66,
+       "status": 503,
+       "took_s": 0.77,
+       "error": "busy"
+      },
+      {
+       "n": 6,
+       "t": 15.88,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 7,
+       "t": 18.45,
+       "status": 503,
+       "took_s": 0.41,
+       "error": "busy"
+      },
+      {
+       "n": 8,
+       "t": 21.26,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 9,
+       "t": 24.05,
+       "status": 503,
+       "took_s": 0.37,
+       "error": "busy"
+      },
+      {
+       "n": 10,
+       "t": 27.6,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 11,
+       "t": 31.24,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 12,
+       "t": 34.17,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      }
+     ],
+     "click_to_confirmed_s": null,
+     "confirmed_to_verdict_s": null,
+     "page_saw_verdict_after_s": null
+    }
+   ],
+   "throttled_first_click_count": 151,
+   "lost_confirmation": [
+    {
+     "user": "p40",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "WA",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 2.69,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 6.26,
+       "status": 202,
+       "took_s": 0.01,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 6.27,
+     "confirmed_to_verdict_s": 16.13,
+     "page_saw_verdict_after_s": 20.04
+    },
+    {
+     "user": "p10",
+     "phase": "1_opening_burst",
+     "plan": "lost",
+     "kind": "TLE",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 2,
+       "t": 3.87,
+       "status": 503,
+       "took_s": 0.36,
+       "error": "busy"
+      },
+      {
+       "n": 3,
+       "t": 8.12,
+       "status": 503,
+       "took_s": 0.37,
+       "error": "busy"
+      },
+      {
+       "n": 4,
+       "t": 10.82,
+       "status": 202,
+       "took_s": 0.16,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 10.98,
+     "confirmed_to_verdict_s": 16.02,
+     "page_saw_verdict_after_s": 20.03
+    }
+   ],
+   "doubleclick": [
+    {
+     "user": "p30",
+     "phase": "1_opening_burst",
+     "plan": "doubleclick",
+     "kind": "RE",
+     "presses": [
+      {
+       "n": 1,
+       "t": 0.0,
+       "status": 202,
+       "took_s": 0.37,
+       "error": null
+      }
+     ],
+     "click_to_confirmed_s": 0.37,
+     "confirmed_to_verdict_s": 8.63,
+     "page_saw_verdict_after_s": 10.02
+    }
+   ]
+  },
+  "contestants": 60
+ }
+}

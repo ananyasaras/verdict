@@ -11,6 +11,8 @@ scripts/dev_up.sh          # needs Docker; first run builds the judge image. Ctr
 Identities: **alice, bob, carol, dave** (contestants; dave's display name is deliberately hostile HTML to prove it renders as text) and **olga** (organizer).
 Contest time is **simulated**: the small DEV box (bottom right) jumps it to 10:00, 11:29, 11:31 or 12:05. It never moves by itself. The contest runs 09:00-12:00; the public board freezes at 11:30.
 
+> The local server uses the college-contest configuration (`contest_config.py`): at most 2 submissions waiting and **at least 10 s between one person's submissions**, so a second quick submit shows "Please wait N more seconds..." (your code stays in the box). The browser tests use a configuration without the interval.
+
 ## Five-minute walkthrough (the 11:29 / 11:31 scenario)
 Use separate browser profiles or a private window per person (cookies are per browser, so two tabs in one window share one login).
 1. **Alice** (10:00): open the problem, paste `print(0)`, Submit -> **WA**. Paste `import sys` ... a real solution (`a,b=map(int,input().split());print(a+b)`) -> after you set the clock to 11:29 it counts as submitted at 11:29.

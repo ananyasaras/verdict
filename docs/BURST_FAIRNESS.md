@@ -48,10 +48,11 @@ I tested the obvious one, `jobs ahead x mean job time / workers`, after the fact
 - In a deep queue (D: 60 simultaneous, **synthetic** 1.0 s jobs on 4 workers, median verdict 7.7 s, max 14.7 s) it is accurate **only if the job time is known in advance** (median error 0.3 s); it cannot learn it, because nothing has finished when the burst arrives.
 So the estimate depends on the real job time and judge concurrency on Lambda, which are exactly what has not been measured (deployment is on hold). Contestants see "Judging...". Reconsider once real Lambda timings exist.
 
-## Decisions that change what contestants see (yours to confirm)
-1. **Limit of 2 outstanding submissions** (on by default). Needed: without it one contestant delayed everyone by about 27 s in the measurement.
-2. **Minimum interval: built, default OFF.** It is the thing that protects the write budget from a fast flooder, but it blocks an honest contestant from fixing a typo within N seconds. I suggest 10 s; set `min_interval_s` on the contest to enable.
-3. **A refusal can repeat for up to 2 s.** After a refusal, a retry within 2 s is refused from memory even if a verdict has just freed a slot (same message). Shorter memo = more database reads under a flood. Lengthening the polling-free window is the cost of cheap refusals.
+## Decisions that change what contestants see (decided 2026-12-16)
+1. **Limit of 2 outstanding submissions: approved**, on by default.
+2. **Minimum interval: enabled at 10 s for the college-contest configuration** (`services/verdict_svc/contest_config.py`), still a per-contest setting (`min_interval_s`, 0 turns it off; `Store.set_limits` changes it without a deploy). The library default for contests that do not set it stays off.
+3. **Two-second refusal memory: approved.** A retry within 2 s of a refusal can be refused again from memory (same message).
+4. **Retry safety, code kept in the editor, "Judging..." with no queue-time estimate: kept.**
 
 ## Not proven
 Anything on real DynamoDB/SQS/Lambda (throttling, retries, burst capacity, real job times, SQS batch size must be 1 on the event source mapping), more than 4 workers, more than 60 users, and behaviour over a whole contest. The flooder here is a script that never sleeps; a smarter one that stays at the limits (2 outstanding, one every 10 s) is the intended steady state, not an attack. Per-IP limits, many accounts, and an organizer-side "pause this user" are not built.
