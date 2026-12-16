@@ -1,0 +1,15 @@
+{
+ "keep_alive": false,
+ "worker_exits": false,
+ "worker_dies": true,
+ "steps": [
+  {
+   "file": "a.py",
+   "lang": "python",
+   "expect": [
+    "AC"
+   ],
+   "tainted": false
+  }
+ ]
+}

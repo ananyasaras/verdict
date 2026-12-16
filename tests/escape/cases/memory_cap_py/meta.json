@@ -1,0 +1,24 @@
+{
+ "keep_alive": true,
+ "worker_exits": false,
+ "worker_dies": false,
+ "steps": [
+  {
+   "file": "a.py",
+   "lang": "python",
+   "expect": [
+    "MLE"
+   ],
+   "tainted": false,
+   "max_mem_kb": 280000
+  },
+  {
+   "file": "../_probes/clean.py",
+   "lang": "python",
+   "expect": [
+    "AC"
+   ],
+   "tainted": false
+  }
+ ]
+}

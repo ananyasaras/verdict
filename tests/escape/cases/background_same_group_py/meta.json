@@ -1,0 +1,23 @@
+{
+ "keep_alive": true,
+ "worker_exits": false,
+ "worker_dies": false,
+ "steps": [
+  {
+   "file": "a.py",
+   "lang": "python",
+   "expect": [
+    "AC"
+   ],
+   "tainted": false
+  },
+  {
+   "file": "../_probes/clean.py",
+   "lang": "python",
+   "expect": [
+    "AC"
+   ],
+   "tainted": false
+  }
+ ]
+}

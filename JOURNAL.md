@@ -13,3 +13,23 @@
 - User rule: no S3 costs at all. Dropped the S3 state bucket (infra/bootstrap deleted, never applied). Nothing was created in AWS.
 - Consequences recorded in COSTS.md: local state, frontend via Lambda+CloudFront, direct zip uploads, hidden tests in DynamoDB or the zip.
 - The freetier API showed one S3 row (12-month request allowance), so S3 free status for this account was not conclusive. Rule stands regardless.
+
+## 2026-12-16 — M1 local judge core (all measurements: local Docker, --network none, WSL2)
+Built: comparator, rlimit sandbox, judge, warm worker, Dockerfile, 14-case verdict matrix, 28 escape cases.
+Result: 85 tests pass (43 comparator + 14 verdict + 28 escape). Escape suite run 4 times in a row, no flakes.
+Docker safety net on the dev box only: `--pids-limit 1024 --memory 1g` (the rlimits are what is tested; see mutation check).
+Bugs found by the tests (not by reading code):
+1. Comparator: float mode accepted `1e999` vs `-1e999` (inf-inf comparison). Fixed: overflowed literals match only if byte-identical.
+2. Survivor scan killed a daemonised process, rescanned, found nothing, and returned [] -> daemon escape went unreported (AC, not tainted). Fixed: accumulate across passes.
+3. Survivor scan flagged group members still mid-exit as escapees (fork bomb false positive). Fixed: classify by process group; wait for group members, report only escapees.
+4. Orphans reparent to PID 1 and zombies still count toward NPROC. Fixed: worker is a child subreaper and reaps after each run.
+5. Docker `--tmpfs` is noexec (C++ binary couldn't run); worker died on an unexpected exception instead of answering. Fixed both.
+6. RLIMIT_NPROC counts the whole host uid; container user was 1000 == my WSL user. Moved to uid 10001.
+7. kill_parent was untestable as PID 1 (kernel ignores signals to a namespace's init). Added `--init` so the worker is not PID 1, like Lambda.
+Mutation check (`scripts/mutation_check.sh`): removed one defence at a time. Two mutants SURVIVED the first suite
+(no RLIMIT_NPROC; no RLIMIT_AS) because other layers still contained the attack. Added fork_limit_py and memory_cap_py (asserts peak RSS <= cap). All 6 mutants now killed.
+Finding: same-uid processes other than the worker expose their environ (see THREAT_MODEL). Mitigation is zero-permission role; verify in M2.
+Accepted behaviour: kill_parent cannot be prevented (SIGKILL, same uid): the attacker only loses their own invocation.
+MLE is detected heuristically (MemoryError/bad_alloc text, or RSS >= 90% of cap). A program that handles MemoryError and prints the right answer still gets MLE.
+NOT proven: any of this on Lambda (M2). Local container != Lambda kernel/Firecracker. Verdict latency not measured yet.
+Month-to-date cost: not checked this milestone (no AWS resources exist; AWS not touched in M1).
