@@ -28,19 +28,29 @@ Last researched: 2026-12-16. Published limits come from AWS pages via search-res
 - M2 smoke run (prepared, NOT applied): at most 6 invocations; worst case 6 x 30 s x 1 GB = **180 GB-s**; realistic about 9 GB-s. Against the *published* 400,000 GB-s that is 0.045% worst case. Whether those 400,000 are all still available to us is unknown.
 - 2-hour, 100-person contest estimate: TODO. It needs real measured judge durations from real Lambda (M2/M7). Not estimating before measuring.
 
-## DynamoDB capacity (PAPER arithmetic, not measured; DynamoDB Local does not enforce capacity)
-Single table, provisioned 25 RCU / 25 WCU, **no GSIs** (indexes would share the same 25/25). Billing rules used: 1 WCU = one write of up to 1 KB; transactional writes cost 2x; 1 RCU = one strongly consistent read of up to 4 KB.
-Per submission with a 5 KB source (typical contest solutions are 1-5 KB):
+## DynamoDB capacity (PAPER arithmetic, not measured on AWS; DynamoDB Local does not enforce capacity)
+Single table, provisioned 25 RCU / 25 WCU, **no GSIs** (an index would share the same 25/25 and double write costs). Rules used: 1 WCU = one write of up to 1 KB; transactional writes cost 2x; 1 RCU = one strongly consistent read of up to 4 KB (unverified recollection of the pricing rules).
+Per submission with a 5 KB source (typical contest solutions are 1-5 KB), including the sweeper's marker item:
 | Step | Operation | WCU | RCU |
 |---|---|---|---|
-| submit | transaction: META (<1 KB) + SRC (5 KB) | 2 x (1 + 5) = **12** | 0 |
+| submit | transaction: META (<1 KB) + SRC (5 KB) + PEND marker (<1 KB) | 2 x (1 + 5 + 1) = **14** | 0 |
 | claim | update META | 1 | 0 |
 | fetch source | get SRC (strongly consistent) | 0 | 2 |
-| complete | get META, get standings, then transaction (META update + standings put) | 2 x (1 + 1) = **4** | 1 + 1 |
-| total | | **about 17 WCU** | **about 4 RCU** |
-- Sustained at 25 WCU/s: roughly 1.5 submissions/second (about 88/minute). Burst: DynamoDB can spend up to 5 minutes of unused provisioned capacity, so a 100-submission opening burst (about 1,700 WCU) is plausible but **not proven**; M7 must measure throttling on real DynamoDB.
+| complete | get META, get standings, then transaction: META update + marker delete + standings put | 2 x (1 + 1 + 1) = **6** | 1 + 1 |
+| total | | **about 21 WCU** | **about 4 RCU** |
+- Sustained at 25 WCU/s: roughly 1.2 submissions/second (about 71/minute). Burst: DynamoDB can spend up to 5 minutes of unused provisioned capacity, so a 100-submission opening burst (about 2,100 WCU) is plausible but **not proven**; M7 must measure throttling on real DynamoDB.
+- The marker costs +4 WCU per submission (+2 on submit, +2 on complete). That is the price of making stuck submissions findable.
 - Source sits in its own item on purpose: an update is billed on item size, so a 10 KB source inside META would make every status update cost 10 WCU instead of 1.
-- **Design alarm for M4:** hidden tests must NOT be fetched from DynamoDB per judging. An item can be up to 400 KB = up to 100 RCU per strongly consistent read, which alone would exceed the 25 RCU/s budget in a burst. Tests must be cached in the dispatcher's warm memory or packaged into its deployment zip at deploy time (never committed to git, never in S3).
+
+### Sweeper read cost (how it finds stuck submissions)
+It Queries the `PEND` partition (strongly consistent) for markers older than the grace period. No scan, no GSI.
+| Approach | Reads | Verdict |
+|---|---|---|
+| **Query of overdue markers** (chosen) | markers are about 150 B. Nothing overdue: the emulator reported 0 RCU; AWS's per-Query minimum is, as I recall, 1 RCU strongly consistent (unverified), so I budget **1 RCU per sweep**. 20 overdue: emulator reported 1.0 RCU. Worst case at the default cap of 500 markers: about 19 RCU for that one sweep. | **Fits.** Sweeping every 30 s at 1 RCU = 0.033 RCU/s = 0.13% of the 25 RCU budget. |
+| Table scan with a filter on status | reads every item including 5 KB sources. Emulator-reported: **408 RCU** for one consistent scan of only 300 submissions (about 2,700 for 2,000). | Rejected: one scan costs 16 s of the whole read budget. |
+| Sparse GSI on pending | cheap reads, but eventually consistent, extra write per status change, and its capacity is carved out of the same 25/25 (a throttled GSI can throttle table writes). | Rejected |
+Emulator numbers are DynamoDB Local's reported capacity units, not AWS billing. Known limit: the sweeper reads oldest-first and caps at 500 markers per sweep, so more than 500 unfinished old submissions at once could delay newer ones. That would mean the system is already failing.
+- **Design alarm for M4:** hidden tests must NOT be fetched from DynamoDB per judging (see docs/adr/0001-hidden-test-loading.md).
 
 ## SQS request arithmetic (unverified details)
 Per submission: 1 send + 1 receive + 1 delete = 3 requests, plus duplicates. 100 users x 10 submissions = about 3,000 requests: trivial. **The risk is idle polling:** Lambda's SQS event source mapping polls continuously, and every poll counts as a request even when empty. I have not verified the poll rate. If the mapping runs 24/7 it could consume a large part of the 1M monthly allowance. Plan: create the mapping only for the contest window, or disable it between tests. Verify before M3 deployment.

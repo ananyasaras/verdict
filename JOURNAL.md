@@ -73,3 +73,11 @@ Things I did NOT prove / known gaps:
   - Dispatcher -> Lambda invoke and its error mapping to JudgeInvocationError are untested (no Lambda).
   - Hidden tests: still a local dict. DynamoDB capacity arithmetic (COSTS.md) shows tests cannot be read from DynamoDB per submission. Decide in M4.
 Cost: no AWS resource touched. Month-to-date not read (Cost Explorer is billed per call).
+
+## 2026-12-16 — M3 sweeper (local: DynamoDB Local + ElasticMQ; no AWS)
+Built: a `PEND` marker item per unfinished submission, written in the submit transaction and deleted in the same transaction that records the verdict (complete/fail). Sweeper Queries overdue markers (strongly consistent, one partition) and re-sends the ordinary queue message after a compare-and-swap on the marker; back-off grace*(n+1).
+Acceptance (passes): the API runs in a real process that is SIGKILLed after the DB write and before the enqueue; no client retry. Submission stays PENDING with no message anywhere; sweeper leaves it alone inside the grace period, requeues it after; one worker run gives 1 judge call, 1 verdict, standings ver 1 (one score update), no markers left. Also passing: late original message after recovery (dup_done, nothing changes), original arriving mid-judge (busy, no second judge), two sweepers forced to overlap on the same 5 submissions (5 requeues, 5 lost races, 5 messages not 10, 5 verdicts), non-scoring CE recovered with no score change, message lost after a worker claimed it, back-off.
+Read cost (emulator-reported): empty sweep 0 RCU (I budget 1), 20 overdue 1.0 RCU, full scan of 300 submissions 408 RCU. Write cost: marker adds +4 WCU per submission (about 21 WCU total at 5 KB source).
+Mutation check: 12/12 killed (7 pipeline + 5 sweeper: no CAS, no back-off, no marker on create, marker kept after DONE, CAS ignored).
+Total: 134 tests pass locally (about 2 min). Not proven: real SQS/DynamoDB behaviour and capacity, the sweeper's cadence on Lambda (needs a scheduler: EventBridge Scheduler pricing UNVERIFIED, or run it inside the dispatcher on each invocation), >500 stuck markers.
+No AWS resources created or called.

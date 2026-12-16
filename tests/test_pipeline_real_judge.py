@@ -103,6 +103,7 @@ def test_200_scripted_submissions_give_exactly_200_verdicts_and_no_duplicates(ma
             p.wait(15)
     assert env.wait_idle(60), "queue not drained (duplicates should all be acknowledged)"
     assert env.dlq.depth() == {"visible": 0, "in_flight": 0}
+    assert env.scan("PEND") == []                      # invariant: no unfinished-markers left once every submission is DONE
 
     metas = {m["id"]: m for m in env.scan("SUB#") if m["SK"] == "META"}
     assert len(metas) == 200 and all(m["status"] == "DONE" for m in metas.values())

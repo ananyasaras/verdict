@@ -5,6 +5,9 @@ Table `verdict` (PK S, SK S), provisioned, NO GSIs (the 25 RCU/25 WCU free allow
   SUB#<id> / META   small, hot: status PENDING|RUNNING|DONE, lease, attempt, verdict fields, contest/user/problem, timestamps
   SUB#<id> / SRC    source code (up to 64 KB), written once. Kept out of META because an update is billed on item size:
                     a 10 KB source inside META would make every status update cost 10 WCU instead of 1.
+  PEND / <submitted_at:012d>#<id>          "unfinished" marker. Exists exactly while the submission is not DONE (written with META+SRC,
+                    deleted in the same transaction that records the verdict). The sweeper Queries it by time: a hand-made sparse index
+                    with strongly consistent reads and no second capacity pool (a GSI would share the 25/25 and double write costs).
   STAND#<contest> / U#<user>#P#<problem>   ledger {sub_id: {ts, cls}} + derived solved/penalty/wrong + `ver` for optimistic locking
 """
 import time
@@ -59,6 +62,13 @@ def create_table(client, name: str) -> None:
     )
 
 
+PEND_PK = "PEND"
+
+
+def marker_key(submitted_at: int, sid: str) -> dict:
+    return {"PK": PEND_PK, "SK": f"{int(submitted_at):012d}#{sid}"}
+
+
 def _cancel_codes(e: ClientError) -> list:
     return [r.get("Code") for r in e.response.get("CancellationReasons", [])]
 
@@ -87,10 +97,12 @@ class Store:
         sid = meta["id"]
         m = {**meta, "PK": f"SUB#{sid}", "SK": "META", "status": "PENDING", "attempt": 0}
         s = {"PK": f"SUB#{sid}", "SK": "SRC", "source": source}
+        mk = {**marker_key(meta["submitted_at"], sid), "id": sid, "submitted_at": int(meta["submitted_at"]), "requeued_at": 0, "n": 0}
         try:
             self.c.transact_write_items(TransactItems=[
                 {"Put": {"TableName": self.t, "Item": _item(m), "ConditionExpression": "attribute_not_exists(PK)"}},
                 {"Put": {"TableName": self.t, "Item": _item(s), "ConditionExpression": "attribute_not_exists(PK)"}},
+                {"Put": {"TableName": self.t, "Item": _item(mk)}},
             ])
             return True
         except ClientError as e:
@@ -153,7 +165,7 @@ class Store:
                 "ExpressionAttributeValues": _vals({":done": "DONE", ":run": "RUNNING", ":tok": token, ":v": verdict["verdict"],
                                                     ":ft": verdict.get("failed_test") or 0, ":tm": int(verdict.get("time_ms", 0)),
                                                     ":mk": int(verdict.get("mem_kb", 0)), ":dt": str(verdict.get("detail", ""))[:500], ":now": now})}}
-            items = [done]
+            items = [done, {"Delete": {"TableName": self.t, "Key": _item(marker_key(meta["submitted_at"], sid))}}]
             if cls is not None:
                 cur = self.get_standing(meta["contest"], meta["user"], meta["problem"])
                 ledger = dict(cur["ledger"]) if cur else {}
@@ -181,13 +193,51 @@ class Store:
     def fail(self, sid: str, reason: str, now: Optional[float] = None) -> bool:
         """Retries exhausted (dead-letter queue): finish with IE so the user isn't left waiting. No score change."""
         now = int(time.time() if now is None else now)
+        meta = self.get_meta(sid)
+        if meta is None or meta["status"] == "DONE":
+            return False
+        try:
+            self.c.transact_write_items(TransactItems=[
+                {"Update": {
+                    "TableName": self.t, "Key": _item({"PK": f"SUB#{sid}", "SK": "META"}),
+                    "UpdateExpression": "SET #s=:done, verdict=:ie, detail=:dt, judged_at=:now REMOVE lease_token, lease_until",
+                    "ConditionExpression": "attribute_exists(PK) AND #s <> :done",
+                    "ExpressionAttributeNames": {"#s": "status"},
+                    "ExpressionAttributeValues": _vals({":done": "DONE", ":ie": "IE", ":dt": reason[:500], ":now": now})}},
+                {"Delete": {"TableName": self.t, "Key": _item(marker_key(meta["submitted_at"], sid))}},
+            ])
+            return True
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "TransactionCanceledException" and "ConditionalCheckFailed" in _cancel_codes(e):
+                return False
+            raise
+
+    # ---- sweeper support ---------------------------------------------------------------------------------------------
+    def overdue_markers(self, cutoff: int, max_items: int = 500):
+        """Markers of unfinished submissions submitted at or before `cutoff`, oldest first. Returns (markers, consumed_RCU, truncated).
+        Strongly consistent Query on ONE partition: cost = ceil(bytes read / 4 KB), about 1 RCU when nothing is overdue."""
+        out, rcu, kw = [], 0.0, {}
+        while True:
+            r = self.c.query(TableName=self.t, KeyConditionExpression="PK = :p AND SK < :c", ConsistentRead=True,
+                             ExpressionAttributeValues=_vals({":p": PEND_PK, ":c": f"{int(cutoff) + 1:012d}"}),
+                             ReturnConsumedCapacity="TOTAL", Limit=max(1, max_items - len(out)), **kw)
+            out += [_unitem(i) for i in r["Items"]]
+            rcu += r.get("ConsumedCapacity", {}).get("CapacityUnits", 0.0)
+            if "LastEvaluatedKey" not in r:
+                return out, rcu, False
+            if len(out) >= max_items:
+                return out, rcu, True
+            kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
+
+    def mark_requeued(self, marker: dict, now: float) -> bool:
+        """Compare-and-swap on the marker's retry counter. Of two sweepers racing on the same marker exactly one wins and
+        sends the message. Also fails (False) if the verdict was recorded meanwhile, because that deleted the marker."""
         try:
             self.c.update_item(
-                TableName=self.t, Key=_item({"PK": f"SUB#{sid}", "SK": "META"}),
-                UpdateExpression="SET #s=:done, verdict=:ie, detail=:dt, judged_at=:now REMOVE lease_token, lease_until",
-                ConditionExpression="attribute_exists(PK) AND #s <> :done",
-                ExpressionAttributeNames={"#s": "status"},
-                ExpressionAttributeValues=_vals({":done": "DONE", ":ie": "IE", ":dt": reason[:500], ":now": now}))
+                TableName=self.t, Key=_item({"PK": marker["PK"], "SK": marker["SK"]}),
+                UpdateExpression="SET n = :n1, requeued_at = :now",
+                ConditionExpression="attribute_exists(PK) AND n = :n",
+                ExpressionAttributeValues=_vals({":n": marker["n"], ":n1": marker["n"] + 1, ":now": int(now)}))
             return True
         except ClientError as e:
             if e.response["Error"]["Code"] == "ConditionalCheckFailedException":

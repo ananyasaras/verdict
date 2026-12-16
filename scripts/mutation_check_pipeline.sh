@@ -15,7 +15,7 @@ if old2:
     s=s.replace(old2,new2,1)
 open(p,"w").write(s)
 PY
-  if timeout 300 .venv/bin/pytest tests/test_pipeline.py -q -x -o pythonpath="judge $M/$name/services tests" -k "$5" >/dev/null 2>&1; then
+  if timeout 300 .venv/bin/pytest ${TESTS:-tests/test_pipeline.py} -q -x -o pythonpath="judge $M/$name/services tests" -k "$5" >/dev/null 2>&1; then
     echo "SURVIVED (bad): $name  (tests '$5' still pass)"; fail=1
   else echo "killed (good): $name"; fi
 }
@@ -28,4 +28,12 @@ run ack_before_done   worker.py '        self.stats["claimed"] += 1' '        se
 run no_optimistic_lock store.py 'cond = "attribute_not_exists(PK)" if cur is None else "ver = :ev"' 'cond = "attribute_exists(PK) OR attribute_not_exists(PK)"' "many_verdicts"
 run non_atomic        store.py  'self.c.transact_write_items(TransactItems=items)' '[self.c.transact_write_items(TransactItems=[i]) for i in items]' "rolls_back"
 run no_ledger_keying  store.py  'ledger[sid] = {"ts": int(meta["submitted_at"]), "cls": cls}' 'ledger[sid + str(time.time())] = {"ts": int(meta["submitted_at"]), "cls": cls}' "delivered_twice or redelivery"
+
+# ---- sweeper mutants ----
+TESTS=tests/test_sweeper.py
+run sweeper_no_cas      sweeper.py 'elif self.store.mark_requeued(m, now):' 'elif True:' "two_sweepers"
+run sweeper_no_backoff  sweeper.py '            if now < due_at:' '            if False:' "backoff"
+run no_marker_on_create store.py   '                {"Put": {"TableName": self.t, "Item": _item(mk)}},' '' "acceptance"
+run marker_kept_after_done store.py 'items = [done, {"Delete": {"TableName": self.t, "Key": _item(marker_key(meta["submitted_at"], sid))}}]' 'items = [done]' "late_original"
+run marker_cas_ignored  store.py   'ConditionExpression="attribute_exists(PK) AND n = :n",' 'ConditionExpression="attribute_exists(PK)",' "two_sweepers or backoff"
 exit $fail
