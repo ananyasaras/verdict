@@ -19,4 +19,6 @@ run form_limit_ignored   web/app.js 'btn.disabled = over || n === 0;' 'btn.disab
 run unfreeze_no_ack      web/app.js 'class: "danger", disabled: true' 'class: "danger", disabled: false'
 run board_ignores_banner web/app.js 'r.data.frozen ? h("div"' 'false ? h("div"'
 run server_error_wiped   web/app.js 'srv.replaceChildren(h("div", { class: "msg error", "data-testid": "form-error" }' 'note.replaceChildren(h("div", { class: "msg error", "data-testid": "form-error" }' tests/test_browser_limit.py
+run lost_response_unhandled web/app.js 'return { ok: false, status: 0, data: { error: "no_answer", message: NO_ANSWER } };' 'throw _;' tests/test_browser_limit.py
+run new_id_on_every_retry   web/app.js 'if (!state.submitId) state.submitId = crypto.randomUUID();' 'state.submitId = crypto.randomUUID();' tests/test_browser_limit.py
 exit $fail

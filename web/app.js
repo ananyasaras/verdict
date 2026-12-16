@@ -16,13 +16,18 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 
+const NO_ANSWER = "No answer from the server. Your submission may or may not have arrived. Press Submit again: it will not be counted twice. Your code is still in the box.";
 async function api(method, path, body) {
-  const opts = { method, headers: { "X-Verdict": "1" }, credentials: "same-origin" };
+  const opts = { method, headers: { "X-Verdict": "1" }, credentials: "same-origin", signal: AbortSignal.timeout(20000) };   // never hang forever
   if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
-  const r = await fetch(path, opts);
-  let data = null;
-  try { data = await r.json(); } catch (_) { /* non-JSON error */ }
-  return { ok: r.ok, status: r.status, data };
+  try {
+    const r = await fetch(path, opts);
+    let data = null;
+    try { data = await r.json(); } catch (_) { /* non-JSON error */ }
+    return { ok: r.ok, status: r.status, data };
+  } catch (_) {                                                      // connection dropped, response lost, or timed out
+    return { ok: false, status: 0, data: { error: "no_answer", message: NO_ANSWER } };
+  }
 }
 
 const VERDICT_TEXT = {
