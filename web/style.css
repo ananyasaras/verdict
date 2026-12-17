@@ -1,3 +1,29 @@
+@font-face { font-family:"Bricolage Grotesque"; font-weight:700; font-style:normal; font-display:swap; src:url("/fonts/bricolage-grotesque-700.woff2") format("woff2"); }
+@font-face { font-family:"Bricolage Grotesque"; font-weight:500; font-style:normal; font-display:swap; src:url("/fonts/bricolage-grotesque-500.woff2") format("woff2"); }
+@font-face { font-family:"Inter Tight"; font-weight:400; font-style:normal; font-display:swap; src:url("/fonts/inter-tight-400.woff2") format("woff2"); }
+@font-face { font-family:"Inter Tight"; font-weight:500; font-style:normal; font-display:swap; src:url("/fonts/inter-tight-500.woff2") format("woff2"); }
+@font-face { font-family:"Inter Tight"; font-weight:700; font-style:normal; font-display:swap; src:url("/fonts/inter-tight-700.woff2") format("woff2"); }
+@font-face { font-family:"IBM Plex Mono"; font-weight:400; font-style:normal; font-display:swap; src:url("/fonts/ibm-plex-mono-400.woff2") format("woff2"); }
+@font-face { font-family:"IBM Plex Mono"; font-weight:600; font-style:normal; font-display:swap; src:url("/fonts/ibm-plex-mono-600.woff2") format("woff2"); }
+/* verdict: ultraviolet ink. ONE token block for the whole site (the landing scenes in home.css use the same names).
+   Ink surfaces, one violet accent, hairlines. Verdict colours (accepted / wrong / limit / compile) are semantic only and always come with an icon and the letters.
+   Fonts: Bricolage Grotesque (display), Inter Tight (UI), IBM Plex Mono (code, timers, numbers); all self-hosted. No inline styles: the page CSP forbids them. */
+:root {
+  --ink-950:#07060c; --ink-900:#0e0c16; --ink-800:#171422; --ink-700:#221e30; --paper:#ede9f5;
+  --text:#f3f1f8; --muted:#a9a3bc; --faint:#6f6a82;
+  --violet-300:#b9a6ff; --violet-500:#7c5cff; --violet-600:#6a48f0; --violet-700:#4b2fc9; --violet-900:#2a1a66; --teal-glow:#0b3b3a;
+  --accepted:#3ddc97; --wrong:#ff5c7a; --limit:#ffb547; --compile:#9aa6bc;
+  --hair:rgba(255,255,255,.08); --hair-2:rgba(255,255,255,.18);
+  /* roles used by the app pages */
+  --canvas:var(--ink-950); --bg:var(--ink-900); --page:var(--ink-900); --panel:var(--ink-800); --raised:var(--ink-700); --line:var(--hair); --line-strong:var(--hair-2);
+  --fg:var(--text); --on-dark:var(--text); --muted-dark:var(--muted);
+  --accent:var(--violet-600); --accent-hover:#7656f5; --accent-text:var(--violet-300); --accent-soft:rgba(124,92,255,.16); --focus:var(--violet-500); --white:var(--ink-700); --dark:var(--ink-950); --dark-2:var(--ink-800); --dark-3:var(--ink-900); --dark-line:var(--hair); --dark-line-2:var(--hair-2);
+  --ok:var(--accepted); --ok-bg:rgba(61,220,151,.13); --bad:var(--wrong); --bad-bg:rgba(255,92,122,.14); --warn:var(--limit); --warn-bg:rgba(255,181,71,.14); --rose:var(--compile); --rose-bg:rgba(154,166,188,.15); --pend:var(--violet-300); --pend-bg:rgba(185,166,255,.13);
+  --info:var(--pend); --info-bg:var(--pend-bg);
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace; --sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --display:"Bricolage Grotesque","Inter Tight",system-ui,sans-serif;
+  --r-sheet:8px; --r-card:8px; --r-pill:999px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --sheet:var(--ink-900); --shadow-sheet:none; --ease:cubic-bezier(.16,1,.3,1);
+}
 * { box-sizing:border-box; }
 html { color-scheme:dark; scroll-padding-top:84px; }
 button, select, summary { touch-action:manipulation; }
@@ -6,36 +32,27 @@ body { margin:0; font:15px/1.55 var(--sans); background:var(--canvas); color:var
 .skip:focus { left:8px; }
 :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 h1,h2,h3 { line-height:1.15; margin:0; letter-spacing:-.02em; font-weight:400; }
-h1 { font:var(--display-w) 2.4rem/1.05 var(--display); letter-spacing:var(--display-track); } h2 { font-size:1.25rem; font-weight:600; } h3 { font-size:.85rem; color:var(--muted); font-weight:600; letter-spacing:0; }
+h1 { font:500 2rem/1.1 var(--display); letter-spacing:-.005em; } h2 { font-size:1.3rem; font-weight:700; } h3 { font-size:.85rem; color:var(--muted); font-weight:600; letter-spacing:0; }
 .muted { color:var(--muted); } code,.mono { font-family:var(--mono); }
 .colon { color:var(--accent-text); }
 
 /* shell: flat bar on the canvas, then a sheet */
 header#top { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2) var(--s5); padding:14px 28px; background:rgba(7,6,12,.86); backdrop-filter:blur(10px); border-bottom:1px solid var(--hair); position:sticky; top:0; z-index:10; }
 .brand { display:flex; align-items:center; gap:var(--s3); }
-.home-link { color:var(--fg); text-decoration:none; font:var(--display-w) 1.65rem/1 var(--display); letter-spacing:var(--display-track); }
+.home-link { color:var(--fg); text-decoration:none; font:500 1.4rem/1 var(--display); letter-spacing:-.01em; }
 .home-link .colon { color:var(--accent-text); }
 .brand .contest { color:var(--muted); font-size:.85rem; padding-left:var(--s3); border-left:1px solid var(--line-strong); }
 nav { display:flex; gap:var(--s1); flex:1; flex-wrap:wrap; }
-/* ONE button system: .btn-like controls are <button> and a.hbtn. 40 px high, 6 px corners, 14 px medium label.
-   primary (filled accent, at most one per view) / secondary (default, outlined) / ghost (nav, toolbar) / link. Disabled, loading and focus states below. */
-button, a.hbtn { font:500 14px/1 var(--sans); color:var(--fg); background:transparent; border:1px solid var(--line-strong); border-radius:var(--r-btn); padding:0 16px; cursor:pointer; min-height:var(--btn-h); display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; white-space:nowrap; transition:background-color .15s, border-color .15s, color .15s; }
-button:hover:not(:disabled):not([aria-disabled="true"]), a.hbtn:hover { border-color:var(--violet-300); background:rgba(255,255,255,.04); }
+button { font:inherit; color:var(--fg); background:var(--white); border:1px solid var(--line-strong); border-radius:var(--r-pill); padding:6px 18px; cursor:pointer; min-height:38px; transition:background-color .15s, border-color .15s; }
+button:hover:not(:disabled) { border-color:var(--violet-300); background:var(--raised); }
 nav button { background:none; border-color:transparent; color:var(--muted); }
 nav button:hover:not(:disabled) { background:var(--ink-800); border-color:transparent; color:var(--fg); }
-nav button[aria-current="page"] { color:var(--fg); background:var(--ink-700); border-color:transparent; font-weight:600; }
-button.primary, a.hbtn.primary, a.hbtn:not(.ghost):not(.link) { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
-button.primary:hover:not(:disabled):not([aria-disabled="true"]), a.hbtn:not(.ghost):not(.link):hover { background:var(--accent-hover); border-color:var(--accent-hover); }
-a.hbtn.ghost { background:transparent; color:var(--fg); border-color:var(--line-strong); font-weight:500; } a.hbtn.ghost:hover { background:rgba(255,255,255,.05); border-color:var(--violet-300); }
-button.danger { background:var(--bad); color:#1a0509; border-color:var(--bad); font-weight:600; }
+nav button[aria-current="page"] { color:var(--fg); background:var(--ink-700); border-color:transparent; font-weight:700; }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+button.primary:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover); }
+button.danger { background:var(--bad); color:#1a0509; border-color:var(--bad); }
 button:disabled { opacity:.55; cursor:not-allowed; }
-button[aria-disabled="true"] { cursor:not-allowed; opacity:.7; background:var(--ink-800); color:var(--muted); border-color:var(--line-strong); }
-button[aria-busy="true"] { position:relative; opacity:1; cursor:progress; color:transparent; }               /* loading: the label keeps its width; a spinner sits on top */
-button[aria-busy="true"]::after { content:""; position:absolute; width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; animation:spin .7s linear infinite; }
-@keyframes spin { to { transform:rotate(360deg); } } @media (prefers-reduced-motion:reduce) { button[aria-busy="true"]::after { animation-duration:2s; } }
-button.linklike, a.link { border:none; background:none; color:var(--accent-text); text-decoration:none; padding:0 2px; min-height:0; border-radius:4px; font-weight:500; }
-button.linklike:hover:not(:disabled), a.link:hover { text-decoration:underline; background:none; }
-@media (pointer:coarse), (max-width:900px) { button, a.hbtn { min-height:44px; } button.linklike, a.link, button.view { min-height:0; position:relative; } button.linklike::after, a.link::after, button.view::after { content:""; position:absolute; inset:-12px -6px; } }
+button.linklike { border:none; background:none; color:var(--accent-text); text-decoration:underline; padding:0 2px; min-height:0; border-radius:4px; }
 #who { display:flex; align-items:center; gap:var(--s3); color:var(--muted); font-size:.9rem; }
 main { max-width:1368px; width:calc(100% - 32px); margin:0 auto 16px; padding:var(--s6); background:var(--ink-900); border:1px solid var(--hair); border-radius:var(--r-sheet); }
 main:focus { outline:none; }
@@ -43,7 +60,7 @@ body.home main { max-width:none; width:100%; margin:0; padding:0; background:non
 
 /* status chips: a dot, a short label */
 .chip { font-size:.85rem; font-family:var(--mono); color:var(--muted); white-space:nowrap; } .chip.verdict { font-weight:600; }
-.chip.live, .chip.warn, .chip.pill { display:inline-flex; align-items:center; gap:8px; padding:0; background:none; border:0; font:400 .85rem var(--sans); color:var(--muted); }   /* a status, not a control: a dot and text, no outline */
+.chip.live, .chip.warn, .chip.pill { display:inline-flex; align-items:center; gap:8px; padding:4px 14px; background:var(--white); border:1px solid var(--line); border-radius:var(--r-pill); font:500 .82rem var(--sans); color:var(--fg); }
 .chip > i, .chip.live:not(:has(i))::before, .chip.warn:not(:has(i))::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--ok); }
 .chip.warn > i, .chip.warn::before { background:var(--limit); }
 .chip:empty { display:none; }
@@ -64,7 +81,7 @@ input[type=text]:focus-visible, input[type=password]:focus-visible { outline:2px
 .hint { color:var(--muted); font-size:.85rem; margin-top:var(--s1); }
 .row { display:flex; gap:var(--s3); align-items:center; flex-wrap:wrap; margin:var(--s3) 0; }
 .entry { max-width:460px; margin:var(--s6) auto var(--s7); }
-.entry h1, body[data-tab=enter] .auth-wrap h1 { font-size:2.8rem; margin-bottom:var(--s2); }
+.entry h1, body[data-tab=enter] .auth-wrap h1 { font-size:2.6rem; letter-spacing:-.01em; margin-bottom:var(--s2); }
 .entry .lead { color:var(--muted); margin:0 0 var(--s5); }
 .seg { display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; margin-bottom:var(--s4); background:var(--ink-800); border-radius:var(--r-pill); }
 .seg button { border-color:transparent; background:none; color:var(--muted); min-height:40px; }
@@ -116,7 +133,7 @@ kbd { font:.75rem var(--mono); border:1px solid var(--line-strong); border-radiu
 .verdict.AC::before { content:"\2713" / ""; } .verdict.WA::before,.verdict.RE::before,.verdict.CE::before { content:"\2715" / ""; } .verdict.TLE::before,.verdict.MLE::before { content:"\29D7" / ""; }
 .verdict.AC { color:var(--ok); } .verdict.IE { color:var(--warn); } .verdict.WA { color:var(--bad); } .verdict.TLE,.verdict.MLE { color:var(--warn); } .verdict.RE,.verdict.CE { color:var(--rose); }
 .verdict-line { display:flex; align-items:baseline; gap:var(--s3); flex-wrap:wrap; margin:var(--s3) 0 0; }
-.verdict-line .big { font:600 2.2rem/1 var(--sans); line-height:1; letter-spacing:-.02em; } .verdict-line > span:last-child { font-size:1.05rem; }
+.verdict-line .big { font:500 2.4rem/1 var(--display); line-height:1; letter-spacing:-.02em; } .verdict-line > span:last-child { font-size:1.05rem; }
 .judging { display:flex; align-items:center; gap:var(--s2); color:var(--pend); margin-top:var(--s3); font-weight:600; }
 .judging::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--pend); animation:calm 1.8s ease-in-out infinite; }
 @keyframes calm { 0%,100% { opacity:.35; transform:scale(.85); } 50% { opacity:1; transform:scale(1); } }

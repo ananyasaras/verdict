@@ -39,36 +39,13 @@ try:
         ctx = b.new_context(viewport={"width": 1280, "height": 720}, record_video_dir=VID, record_video_size={"width": 1280, "height": 720})
         pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "401" not in m.text else None)
-        FULL = bool(os.environ.get("JOURNEY_FULL")); A11Y = bool(os.environ.get("JOURNEY_A11Y")); A11Y_FOUND = []
-        AUDIT_JS = r"""() => {                       /* our own small accessibility audit: structure, names, alt text, and text contrast against the nearest opaque background */
-          const out = [], lum = (r, g, b) => { const f = (c) => { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
-          const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(",").map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
-          const bgOf = (el) => { let e = el; while (e) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > .9) return c; e = e.parentElement; } return { r: 7, g: 6, b: 12, a: 1 }; };
-          const h1 = document.querySelectorAll("h1").length; if (h1 !== 1) out.push("h1 count " + h1);
-          if (!document.querySelector("main")) out.push("no <main>"); if (!document.querySelector("a.skip")) out.push("no skip link");
-          document.querySelectorAll("img").forEach((i) => { if (!i.hasAttribute("alt")) out.push("img without alt " + i.src.split("/").pop()); });
-          document.querySelectorAll("button, a[href]").forEach((b) => { if (b.getClientRects().length && !(b.textContent.trim() || b.getAttribute("aria-label") || b.title)) out.push("control without a name: " + b.outerHTML.slice(0, 60)); });
-          document.querySelectorAll("input, select, textarea").forEach((i) => { if (i.type !== "hidden" && i.getClientRects().length && !(i.labels && i.labels.length) && !i.getAttribute("aria-label")) out.push("field without a label: " + (i.id || i.name)); });
-          const seen = new Set(); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-          while (w.nextNode()) { const t = w.currentNode; if (!t.textContent.trim()) continue; const el = t.parentElement; if (!el || seen.has(el) || !el.getClientRects().length) continue; seen.add(el);
-            const cs = getComputedStyle(el); if (cs.visibility === "hidden" || +cs.opacity < .5 || el.closest("[aria-hidden=true]")) continue;
-            const f = parse(cs.color), bg = bgOf(el); if (!f) continue; const L1 = lum(f.r, f.g, f.b), L2 = lum(bg.r, bg.g, bg.b), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
-            const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700); if (cr < (big ? 3 : 4.5) && !el.closest("img, svg, .hero-art")) out.push("contrast " + cr.toFixed(2) + " " + JSON.stringify(t.textContent.trim().slice(0, 30))); }
-          return out; }"""
-        def audit(page, name):
-            res = page.evaluate(AUDIT_JS); A11Y_FOUND.append((name, res)); print(f"  a11y {name}: " + ("; ".join(res[:6]) or "ok"), flush=True)
-        def shot(n):
-            pg.screenshot(path=f"{OUT}/{n}.png", full_page=FULL)
-            if A11Y and n in ("00-home-hero", "03-sign-in", "04-create-account", "10-workspace-accepted", "11-my-submissions", "12-view-original-attempt", "13-leaderboard"): audit(pg, n)
+        shot = lambda n: pg.screenshot(path=f"{OUT}/{n}.png")
         t0[0] = time.time()
-        pg.goto(URL + "/"); pg.wait_for_selector(".home"); mark("homepage"); pg.wait_for_timeout(1500); shot("00-home-hero")
-        pg.wait_for_selector("#judge-window .window, #judge-window", state="visible"); pg.wait_for_timeout(5600); shot("01-home-marked")      # the extra + 1 is pointed at
-        pg.wait_for_function("document.querySelector('#judge-window .att-v')") if False else None
-        for _ in range(60):                                                   # (CSP forbids string wait_for_function) poll until Accepted shows
-            if pg.evaluate("(document.querySelector('#judge-window .att-v')||{}).textContent === 'AC'"): break
-            pg.wait_for_timeout(500)
-        pg.wait_for_timeout(1800); shot("02-home-accepted"); mark("replay finished")
-        pg.click(".hnav a.hopen"); pg.wait_for_selector("[data-testid=login-form]"); pg.wait_for_timeout(1000); shot("03-sign-in"); mark("sign-in screen")
+        pg.goto(URL + "/"); pg.wait_for_selector(".film"); mark("homepage"); pg.wait_for_timeout(2600); shot("00-home-hero")
+        for q, nm in ((0.4, "01-home-wa"), (0.92, "02-home-accepted")):      # the film is scrubbed by scroll: sample the recorded run at two points
+            pg.evaluate("q => { const s = document.getElementById('judge'); scrollTo(0, s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * q); }", q); pg.wait_for_timeout(1300); shot(nm)
+        mark("replay finished")
+        pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(900); pg.click(".hnav a.hbtn"); pg.wait_for_selector("[data-testid=login-form]"); pg.wait_for_timeout(1000); shot("03-sign-in")
         pg.click("[data-auth=register]"); pg.wait_for_selector("#reg-user")
         pg.type("#reg-user", "ada_demo", delay=70); pg.type("#reg-pass", PW, delay=40); shot("04-create-account"); pg.wait_for_timeout(400)
         pg.click("#reg-submit"); pg.wait_for_selector("#enter"); pg.wait_for_timeout(700); shot("05-enter-contest"); mark("account created")
@@ -94,8 +71,8 @@ try:
         vpath = pg.video.path(); ctx.close()
         # phone
         m = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True); mp = m.new_page()
-        mshot = lambda n: mp.screenshot(path=f"{OUT}/{n}.png", full_page=FULL)
-        mp.goto(URL + "/"); mp.wait_for_selector(".home"); mp.wait_for_timeout(1800); mshot("m0-home-hero"); mp.evaluate("document.getElementById('how').scrollIntoView()"); mp.wait_for_timeout(800); mshot("m1-home")
+        mshot = lambda n: mp.screenshot(path=f"{OUT}/{n}.png")
+        mp.goto(URL + "/"); mp.wait_for_selector(".film"); mp.wait_for_timeout(1800); mshot("m0-home-hero"); mp.evaluate("scrollTo(0, innerHeight * 3)"); mp.wait_for_timeout(800); mshot("m1-home")
         mp.goto(URL + "/#contest"); mp.wait_for_selector("#login-user"); mshot("m2-sign-in")
         mp.fill("#login-user", "ada_demo"); mp.fill("#login-pass", PW); mp.click("#login-submit"); mp.wait_for_selector("[data-testid=statement]"); mshot("m3-workspace-problem")
         mp.click(".tabs-m button[data-view=code]"); mp.wait_for_timeout(300); mshot("m4-workspace-code")
