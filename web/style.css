@@ -166,7 +166,7 @@ table.board td:not(:nth-child(2)), table.board th:not(:nth-child(2)) { width:1%;
 }
 /* narrower than a laptop: one pane at a time; phones switch between reading and editing and the draft is never lost */
 @media (max-width:900px) {
-  main { padding:var(--s3); } header#top { padding:var(--s2) var(--s3); position:static; }
+  main { padding:var(--s3); } header#top { padding:var(--s2) var(--s3); position:relative; }
   .ws { grid-template-columns:1fr; }
   .editor-pane { grid-template-columns:minmax(0,1fr); grid-template-rows:none; }
   .editor-pane > *, .result { grid-column:1; grid-row:auto; }
@@ -195,3 +195,15 @@ table.board td:not(:nth-child(2)), table.board th:not(:nth-child(2)) { width:1%;
   table.hist .c-a { grid-area:a; font-weight:600; } table.hist .c-v { grid-area:v; text-align:right; } table.hist .c-s { grid-area:s; color:var(--muted); text-align:left; }
   table.hist .c-t { grid-area:t; text-align:right; color:var(--muted); } table.hist .c-l { grid-area:l; color:var(--muted); } table.hist .c-x { grid-area:x; }
 }
+
+/* entry: one restrained touch of the homepage wash behind the heading, nothing else */
+body[data-tab=login] header#top, body[data-tab=enter] header#top { background:transparent; border-bottom-color:transparent; backdrop-filter:none; }
+body[data-tab=login] main, body[data-tab=enter] main { position:relative; isolation:isolate; max-width:none; }
+body[data-tab=login] main::before, body[data-tab=enter] main::before { content:""; position:absolute; z-index:-1; left:0; right:0; top:-62px; height:420px; pointer-events:none;
+  background:radial-gradient(60% 90% at 14% 0%, #d3e4ff 0%, rgba(211,228,255,0) 70%), radial-gradient(50% 80% at 88% 0%, #ffe1cf 0%, rgba(255,225,207,0) 72%), linear-gradient(rgba(255,255,255,0), #fff 98%); }
+.field-err { margin-top:6px; } .field-err .msg { margin:0; padding:8px 12px; font-size:.88rem; }
+input[aria-invalid="true"] { border-color:var(--bad); }
+body[data-tab=enter] .auth-wrap h1 { font-size:2.2rem; font-weight:300; letter-spacing:-.035em; }
+.result.fresh { animation:fresh 1.1s ease-out 1; }
+@keyframes fresh { from { background:var(--accent-soft); } to { background:var(--page); } }
+@media (prefers-reduced-motion:reduce) { .result.fresh { animation:none; } }

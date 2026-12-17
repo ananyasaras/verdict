@@ -2,7 +2,7 @@
 """The whole contestant journey in a REAL browser against the REAL launcher (throw-away HOME, port 8099, real Docker judge, real clock, real 10 s cooldown),
 recording a video and a screenshot of every screen.  LOCAL ONLY; your own accounts and leaderboard are not touched.
   signed-out homepage -> Open contest -> create account -> Enter contest -> wrong submission -> edit during the cooldown -> accepted -> My submissions
-  -> View code on attempt 1 -> leaderboard.      Output: build/journey/*.webm, docs/screenshots/final-*.png, build/journey/timings.json"""
+  -> View code on attempt 1 -> leaderboard.      Output: build/journey/*.webm, docs/screenshots/<tag>/*.png, build/journey-<tag>/ (tag from JOURNEY_TAG, default v3)"""
 import json, os, signal, subprocess, sys, tempfile, time, urllib.request
 from playwright.sync_api import sync_playwright
 
@@ -10,7 +10,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIBS = os.path.join(REPO, "build", "browser-libs", "root", "usr", "lib", "x86_64-linux-gnu")
 HOME = tempfile.mkdtemp(prefix="verdict-journey-home-"); ENV = {**os.environ, "HOME": HOME, "PORT": "8099"}
 URL, PW = "http://127.0.0.1:8099", "a long passphrase 42"
-OUT, VID = os.path.join(REPO, "docs", "screenshots"), os.path.join(REPO, "build", "journey")
+TAGDIR = os.environ.get("JOURNEY_TAG", "v3")           # never writes over build/journey or docs/screenshots/final-*: the approved recording lives there
+OUT, VID = os.path.join(REPO, "docs", "screenshots", TAGDIR), os.path.join(REPO, "build", "journey-" + TAGDIR)
 os.makedirs(VID, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 WRONG = "a, b = map(int, input().split())\nprint(a + b + 1)"
 T = {}; t0 = [0.0]
@@ -38,11 +39,11 @@ try:
         ctx = b.new_context(viewport={"width": 1280, "height": 720}, record_video_dir=VID, record_video_size={"width": 1280, "height": 720})
         pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "401" not in m.text else None)
-        shot = lambda n: pg.screenshot(path=f"{OUT}/final-{n}.png")
+        shot = lambda n: pg.screenshot(path=f"{OUT}/{n}.png")
         t0[0] = time.time()
         pg.goto(URL + "/"); pg.wait_for_selector(".scene"); mark("homepage")
         pg.wait_for_selector('.scene[data-step="2"]'); pg.wait_for_timeout(300); shot("01-home-wa")
-        pg.wait_for_selector('.scene[data-step="5"]'); pg.wait_for_timeout(2600); shot("02-home-accepted"); mark("replay finished")
+        pg.wait_for_selector('.scene[data-step="6"]'); pg.wait_for_timeout(2600); shot("02-home-accepted"); mark("replay finished")
         pg.click(".hnav a.hbtn"); pg.wait_for_selector("[data-testid=login-form]"); pg.wait_for_timeout(1200); shot("03-sign-in"); mark("sign-in screen")
         pg.click("[data-auth=register]"); pg.wait_for_selector("#reg-user")
         pg.type("#reg-user", "ada_demo", delay=70); pg.type("#reg-pass", PW, delay=40); shot("04-create-account"); pg.wait_for_timeout(400)
@@ -69,8 +70,8 @@ try:
         vpath = pg.video.path(); ctx.close()
         # phone
         m = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True); mp = m.new_page()
-        mshot = lambda n: mp.screenshot(path=f"{OUT}/final-{n}.png")
-        mp.goto(URL + "/"); mp.wait_for_selector(".scene"); mp.wait_for_selector('.scene[data-step="5"]'); mp.wait_for_timeout(1000); mshot("m1-home")
+        mshot = lambda n: mp.screenshot(path=f"{OUT}/{n}.png")
+        mp.goto(URL + "/"); mp.wait_for_selector(".scene"); mp.wait_for_selector('.scene[data-step="6"]'); mp.wait_for_timeout(1000); mshot("m1-home")
         mp.goto(URL + "/#contest"); mp.wait_for_selector("#login-user"); mshot("m2-sign-in")
         mp.fill("#login-user", "ada_demo"); mp.fill("#login-pass", PW); mp.click("#login-submit"); mp.wait_for_selector("[data-testid=statement]"); mshot("m3-workspace-problem")
         mp.click(".tabs-m button[data-view=code]"); mp.wait_for_timeout(300); mshot("m4-workspace-code")

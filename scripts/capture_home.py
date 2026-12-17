@@ -19,7 +19,7 @@ try:
             pg.goto(URL + "/"); pg.wait_for_selector(".scene")
             if reduced == "no-preference":
                 pg.wait_for_selector('.scene[data-step="2"]'); pg.wait_for_timeout(250); pg.screenshot(path=f"{OUT}/home-{TAG}-{name}-wa.png")
-                pg.wait_for_selector('.scene[data-step="5"]'); pg.wait_for_timeout(900)
+                pg.wait_for_selector('.scene[data-step="6"]'); pg.wait_for_timeout(900)
             else: pg.wait_for_timeout(500)
             pg.screenshot(path=f"{OUT}/home-{TAG}-{name}.png"); print(name, "console/page errors:", errs)
             if name == "1440": pg.screenshot(path=f"{OUT}/home-{TAG}-1440-full.png", full_page=True)

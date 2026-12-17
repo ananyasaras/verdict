@@ -14,6 +14,15 @@
         "value": "geist mono",
         "createdAt": "2026-12-16T21:40:53.303Z",
         "reason": "Paired with Geist for code and numbers; same reference-driven choice"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-17T06:02:01.563Z",
+        "reason": "Brief requires a soft pastel wash on a LIGHT page; the detector reads the page as dark because of the code slab. Confined to the hero and entry heading."
       }
     ]
   }

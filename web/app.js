@@ -66,7 +66,9 @@ function renderShell() {
 async function go(tab, arg) {
   clearTimers(); state.tab = tab; renderShell(); document.body.classList.toggle("home", tab === "home"); document.body.dataset.tab = tab;
   const main = $("#main"); main.replaceChildren(); main.classList.remove("workspace");
-  ({ home: viewHome, login: viewLogin, enter: viewEnter, problem: viewProblem, mine: viewMine, code: viewCode, board: viewBoard, admin: viewAdmin }[tab] || viewBoard)(main, arg);
+  const done = ({ home: viewHome, login: viewLogin, enter: viewEnter, problem: viewProblem, mine: viewMine, code: viewCode, board: viewBoard, admin: viewAdmin }[tab] || viewBoard)(main, arg);
+  if (tab !== "home" && tab !== "login" && tab !== "enter") Promise.resolve(done).then(() => { if (document.activeElement === document.body) main.focus({ preventScroll: true }); });   // a new view starts at its top for keyboard and screen-reader users; login and enter place focus on their own field/button
+  return done;
 }
 
 async function logout() {
@@ -84,13 +86,21 @@ function authForm(kind, onDone) {
   const user = h("input", { type: "text", id: `${isReg ? "reg" : "login"}-user`, name: "username", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, maxlength: 20 });
   const pass = h("input", { type: "password", id: `${isReg ? "reg" : "login"}-pass`, name: "password", autocomplete: isReg ? "new-password" : "current-password", required: true, maxlength: 128 });
   const invite = isReg && state.contest.invite_required ? h("input", { type: "text", id: "reg-invite", name: "invite", autocomplete: "off", autocapitalize: "none", spellcheck: "false", required: true, maxlength: 200 }) : null;
-  const errBox = h("div", { role: "alert", "data-testid": `${kind}-error` });
+  const errBox = h("div", { role: "alert", class: "field-err", "data-testid": `${kind}-error` });
   const btn = h("button", { type: "submit", class: "primary", id: `${isReg ? "reg" : "login"}-submit` }, isReg ? "Create account" : "Sign in");
-  const form = h("form", { class: "panel", "data-testid": `${kind}-form`, novalidate: true, onsubmit: async (e) => {
-    e.preventDefault(); errBox.replaceChildren(); btn.disabled = true;
+  // An error sits directly under the field it is about (and that field takes focus); only errors about the whole form stay above the button.
+  const fields = [user, pass, ...(invite ? [invite] : [])];
+  const clearError = () => { errBox.replaceChildren(); fields.forEach((f) => { f.removeAttribute("aria-invalid"); f.removeAttribute("aria-describedby"); }); };
+  const showError = (message, code) => {
+    const target = /invite/i.test(message) && invite ? invite : /^choose a username|username is taken/i.test(message) ? user : code === "username_taken" ? user : /password/i.test(message) || code === "bad_credentials" || code === "locked" ? pass : null;
+    errBox.id = `${kind}-err`; errBox.replaceChildren(h("div", { class: "msg error" }, message));
+    if (target) { target.setAttribute("aria-invalid", "true"); target.setAttribute("aria-describedby", errBox.id); target.after(errBox); target.focus(); } else btn.closest(".row").before(errBox);
+  };
+  const form = h("form", { class: "panel", "data-testid": `${kind}-form`, novalidate: true, oninput: () => { if (errBox.firstChild) clearError(); }, onsubmit: async (e) => {
+    e.preventDefault(); clearError(); btn.disabled = true;
     const r = await api("POST", isReg ? "/api/register" : "/api/login", { username: user.value, password: pass.value, ...(invite ? { invite: invite.value } : {}) });
     btn.disabled = false;
-    if (!r.ok) { errBox.replaceChildren(h("div", { class: "msg error" }, (r.data && r.data.message) || "Could not do that. Try again.")); return; }
+    if (!r.ok) { showError((r.data && r.data.message) || "Could not do that. Try again.", r.data && r.data.error); return; }
     try { localStorage.setItem("verdict-last-user", user.value.trim().toLowerCase()); } catch (_) { /* private mode */ }
     pass.value = ""; if (invite) invite.value = ""; state.pending = null; state.attempt = null; state.attemptNo = 0; state.lastSubmission = null;
     onDone();
@@ -153,6 +163,7 @@ async function viewEnter(main) {
         if (!r.ok) { err.replaceChildren(h("div", { class: "msg error" }, (r.data && r.data.message) || "Could not enter. Try again.")); return; }
         await boot();
       } }, "Enter contest")))));
+  $("#enter").focus({ preventScroll: true });                          // the one thing to do on this screen
 }
 
 // ---------------------------------------------------------------------------------------------------- problem + submit
@@ -271,7 +282,7 @@ function poll(result, attempt, after) {
     if (r.ok && state.attempt && state.attempt.id === attempt.id) {
       state.lastSubmission = r.data;
       showResult(result, attempt, r.data); if (after) after();
-      if (r.data.status === "DONE") return;
+      if (r.data.status === "DONE") { revealResult(result); return; }
     }
     timer = setTimeout(tick, Date.now() - t0 < 10000 ? 2000 : 5000);
     state.timers.push({ cancel: () => clearTimeout(timer) });
@@ -279,6 +290,13 @@ function poll(result, attempt, after) {
   tick();
 }
 
+// When a verdict lands: if the strip is (partly) off-screen, as on a phone where it sits under the editor, bring it into view without moving focus, and flash it once.
+function revealResult(result) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const r = result.getBoundingClientRect();
+  if (r.height && (r.bottom > innerHeight || r.top < 0)) result.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  if (!calm) { result.classList.remove("fresh"); void result.offsetWidth; result.classList.add("fresh"); }
+}
 function chip(attempt, s) {                                          // the verdict again, next to Submit, where the eyes already are (the full strip stays below the editor)
   const c = document.getElementById("attempt-chip"); if (!c) return;
   c.className = attempt && s && s.status === "DONE" ? `chip verdict ${s.verdict}` : "chip";
