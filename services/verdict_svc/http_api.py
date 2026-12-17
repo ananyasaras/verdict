@@ -155,6 +155,12 @@ class App:
             name, ctype = STATIC[p]
             with open(os.path.join(self.web_dir, name), "rb") as f:
                 return 200, {"Content-Type": ctype, "Cache-Control": "public, max-age=60"}, f.read()
+        if m == "GET" and re.match(r"^/(fonts|img)/[A-Za-z0-9._-]+$", p):          # fonts and images: a flat whitelist of folders, no path tricks
+            ctype = {"woff2": "font/woff2", "svg": "image/svg+xml", "png": "image/png", "webp": "image/webp", "jpg": "image/jpeg"}.get(p.rsplit(".", 1)[-1])
+            fp = os.path.join(self.web_dir, p.lstrip("/"))
+            if ctype and os.path.isfile(fp):
+                with open(fp, "rb") as f:
+                    return 200, {"Content-Type": ctype, "Cache-Control": "public, max-age=60"}, f.read()
         if not p.startswith("/api/"):
             raise err(404, "not_found", "Not found.")
         if m == "POST":
