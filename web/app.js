@@ -145,9 +145,7 @@ async function viewLogin(main, which) {                       // two pages with 
   const entry = h("div", { class: "entry glass" }, h("h1", {}, isReg ? "Create your account" : "Open the contest"),
     h("p", { class: "lead" }, isReg ? `${state.contest.name}. One account for the contest; the leaderboard stays public.` : `${state.contest.name}. Sign in to pick up where you left off. The leaderboard is public.`), form);
   const pic = h("picture", { class: "auth-bg", "aria-hidden": "true" }, h("source", { srcset: "/img/peak.webp", type: "image/webp" }), h("img", { src: "/img/peak.jpg", alt: "", width: "1400", height: "933", decoding: "async" }));
-  const fact = (t, d) => h("li", {}, h("b", {}, t), h("span", {}, d));
-  const facts = h("ul", { class: "auth-facts" }, fact("Python 3 or C++17", "Pick a language for each submission."), fact("Hidden tests", "You see the verdict, time and memory. The cases stay on the judge."), fact("ICPC scoring", "Most solved ranks first; lower penalty breaks ties."));
-  const wrap = h("div", { class: "auth-stage" }, pic, h("div", { class: "auth-col" }, entry, facts));
+  const wrap = h("div", { class: "auth-stage" }, pic, h("div", { class: "auth-col" }, entry));
   main.append(wrap);
   (!isReg && last ? form.querySelector("input[type=password]") : form.querySelector("input")).focus();
   if (!state.contest.demo) return;                                  // identities exist only when the server was started in DEMO/TEST mode

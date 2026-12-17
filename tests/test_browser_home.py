@@ -124,7 +124,7 @@ def test_sign_in_and_create_account_link_to_each_other(stack):
     with pw.sync_playwright() as p:
         b = launch(p); ctx, pg, errs = page_for(b, stack.url + "/#contest", wait="[data-testid=login-form]")
         try:
-            pg.wait_for_selector("[data-testid=login-form]"); assert "Don't have an account?" in pg.inner_text(".switch") and pg.is_visible(".auth-bg img") and pg.evaluate("getComputedStyle(document.querySelector('.glass')).backdropFilter").startswith("blur") and "Hidden tests" in pg.inner_text(".auth-facts") and pg.locator("a[href*='unsplash']").count() == 0
+            pg.wait_for_selector("[data-testid=login-form]"); assert "Don't have an account?" in pg.inner_text(".switch") and pg.is_visible(".auth-bg img") and pg.evaluate("getComputedStyle(document.querySelector('.glass')).backdropFilter").startswith("blur") and pg.locator(".auth-facts").count() == 0 and pg.locator("a[href*='unsplash']").count() == 0
             pg.click("#login-submit"); assert "Enter your username" in pg.inner_text("[data-testid=login-error]")                 # inline, under the field
             assert pg.evaluate("document.activeElement.id") == "login-user"
             pg.click(".switch a"); pg.wait_for_selector("[data-testid=register-form]"); assert pg.url.endswith("#register") and "Already have an account?" in pg.inner_text(".switch")
