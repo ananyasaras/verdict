@@ -1,4 +1,4 @@
-> 2026-12-16: homepage headline is now "Competitive programming, in practice." with one supporting sentence; sections Contest, Recorded run, How it works. Older lines below about "Submit a solution. See how it scores." are superseded.
+> 2026-12-17: homepage headline is now "Solve a problem. Climb the standings." (chosen over "Competitive programming, in practice." after rendering both: it says what a contestant does and what the page ranks). Earlier: it was "Competitive programming, in practice." with one supporting sentence; sections Contest, Recorded run, How it works. Older lines below about "Submit a solution. See how it scores." are superseded.
 
 # COPY
 
