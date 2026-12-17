@@ -81,7 +81,16 @@ def build(env=None, store=None, backend=None, clock=time.time, queue_mode=None):
         if not e.get("VERDICT_SANDBOX_SNAPSHOT"):
             raise RuntimeError("missing environment: VERDICT_SANDBOX_SNAPSHOT")
         backend = VercelSandboxJudge(e["VERDICT_SANDBOX_SNAPSHOT"])
-    problems = ProblemStore(e.get("VERDICT_TESTS_ROOT") or os.path.join(root, "tests_bundle"))
+    tests_root = e.get("VERDICT_TESTS_ROOT") or os.path.join(root, "tests_bundle")
+    problems = ProblemStore(tests_root)
+    if e.get("VERDICT_AUTO_SETUP", "1") == "1" and hasattr(store, "ensure_schema"):
+        # Idempotent first-start setup (the database URL is a sensitive variable that cannot be pulled to a laptop, so the function does it itself):
+        # tables if missing; the contest only if absent, pinned to the packed tests. An existing contest is never changed.
+        from .bootstrap import seed_contest
+        store.ensure_schema()
+        bundles = sorted(d for d in os.listdir(tests_root) if len(d) == 16)
+        if bundles and store.get_contest(contest) is None:
+            seed_contest(store, contest_id=contest, bundle=bundles[-1], name="Verdict practice contest", hours=float(e.get("VERDICT_CONTEST_HOURS", 720)))
     worker = Worker(store, _NoAck(), backend, problems.load, lease_s=float(e.get("VERDICT_LEASE_S", 150)), name="vercel", clock=clock)
     queue = InlineQueue(store, lambda: worker, mode=queue_mode or e.get("VERDICT_QUEUE_MODE", "auto"))
     stmts = next(p for p in (os.path.join(root, "statements"), os.path.join(root, "examples", "statements")) if os.path.isdir(p))

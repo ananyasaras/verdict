@@ -46,7 +46,7 @@ def main():
         f.write("psycopg[binary]>=3.2\nargon2-cffi>=23\nboto3>=1.34\nvercel>=0.13\n")
     cfg = {"rewrites": [{"source": "/api/(.*)", "destination": "/api/index.py"}],
            "headers": [{"source": "/(.*)", "headers": SEC}, {"source": "/api/(.*)", "headers": [{"key": "Cache-Control", "value": "private, no-store"}]}],
-           "functions": {"api/index.py": {"maxDuration": 300, "includeFiles": "{verdict_svc,statements,tests_bundle}/**"}}}
+           "functions": {"api/index.py": {"maxDuration": 300, "includeFiles": "{verdict_svc,statements,tests_bundle,public}/**"}}}
     with open(os.path.join(OUT, "vercel.json"), "w") as f:
         json.dump(cfg, f, indent=2)
     print(f"built {OUT} (bundle {bundle})")
