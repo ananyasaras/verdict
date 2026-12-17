@@ -122,9 +122,9 @@ function heroScene(chip, crystalHost) {
 function judgeSection(run, scn, crystalHost) {
   return h("section", { class: "scene pin len-260", id: "judge", "data-glow": "c", "aria-labelledby": "judge-h" },
     h("div", { class: "stage" },
-      h("div", { class: "judge-copy" }, crystalHost, h("h2", { id: "judge-h", class: "mid" }, "judged."),
+      h("div", { class: "judge-copy" }, h("h2", { id: "judge-h", class: "mid" }, "judged."),
         h("p", { class: "line" }, `A real run through Verdict's own judge (${run.where}, ${run.captured}). The first attempt printed a + b + 1 and got Wrong answer. Removing the + 1 got Accepted.`),
-        h("p", { class: "tiny" }, h("b", { class: "recbadge" }, `Recorded run · ${run.captured}`), " A replay of a stored recording, not live judging.", h("span", { class: "live-only" }, " Scroll to play it."))),
+        h("p", { class: "tiny" }, h("b", { class: "recbadge" }, `Recorded run · ${run.captured}`), " A replay of a stored recording, not live judging.", h("span", { class: "live-only" }, " Scroll to play it.")), crystalHost),
       scn.win));
 }
 
