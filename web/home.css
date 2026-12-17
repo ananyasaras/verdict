@@ -203,3 +203,8 @@ body.boot header#top { display:none; } body.boot main { max-width:none; width:10
 .hero .crystal:not(.crystal-judge) { top:40%; width:clamp(170px,23vw,360px); }
 @media (max-width:767px) { .bigmark { font-size:23.5vw; } }
 @media (max-width:767px) { .hero .crystal:not(.crystal-judge) { top:96px; width:min(66vw,280px); right:-4vw; transform:none; } }
+/* the mask must not clip the glyphs: give the box room on every side, and fade by opacity only */
+.bigmark { line-height:1; padding:.04em .12em .12em .04em; bottom:-.02em; box-sizing:content-box; -webkit-mask-image:linear-gradient(180deg,#000 40%,rgba(0,0,0,.25) 100%); mask-image:linear-gradient(180deg,#000 40%,rgba(0,0,0,.25) 100%); }
+.bigmark { font-size:clamp(6rem,20vw,20rem); }
+@media (max-width:767px) { .bigmark { font-size:23.5vw; } }
+@media (min-width:768px) { .bigmark { font-size:clamp(5rem,min(20vw,27vh),20rem); } }
