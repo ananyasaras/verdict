@@ -208,3 +208,8 @@ body.boot header#top { display:none; } body.boot main { max-width:none; width:10
 .bigmark { font-size:clamp(6rem,20vw,20rem); }
 @media (max-width:767px) { .bigmark { font-size:23.5vw; } }
 @media (min-width:768px) { .bigmark { font-size:clamp(5rem,min(20vw,27vh),20rem); } }
+
+/* variable-weight headline: one small Latin-only variable cut of Bricolage Grotesque (OFL), weights 300-800, used only by the hero headline */
+@font-face { font-family:"Bricolage VF"; font-weight:300 800; font-style:normal; font-display:swap; src:url("/fonts/bricolage-grotesque-var.woff2") format("woff2"); }
+.hero h1 { font-family:"Bricolage VF", var(--display); font-weight:400; font-variation-settings:"wght" 400; }
+.hero h1 .pw { display:inline-block; white-space:nowrap; } .hero h1 .pl { display:inline-block; font-variation-settings:"wght" 400; }

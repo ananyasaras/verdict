@@ -106,6 +106,47 @@ function photo(k) {              // a full-bleed <picture> (WebP with a JPG fall
   return h("picture", { class: eager ? "hero-photo" : `bgp ${k}`, "aria-hidden": "true" }, ...mob, h("source", { srcset: `/img/${k}.webp`, type: "image/webp" }), img);
 }
 
+// ------------------------------------------------------------------------------------------------ variable-weight headline
+// The letters of `el` get heavier the closer the cursor is (a port of the "variable font cursor proximity" component to plain JS: no React, no build step).
+// from/to are the font weights far from / right under the cursor; the effect reaches `radiusEm` font-sizes. Mouse-like pointers only, and not under reduced motion:
+// elsewhere the headline is just text. Letters are aria-hidden copies; the heading keeps its real text as its accessible name.
+function proximityText(el, { from = 400, to = 800, radiusEm = 2.4 } = {}) {
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!fine || calm) return el;
+  el.setAttribute("aria-label", [...el.querySelectorAll(".hl")].map((l) => l.textContent).join(" "));
+  const letters = [];
+  for (const line of el.querySelectorAll(".hl > span")) {
+    const words = line.textContent.split(" ");
+    line.textContent = "";
+    words.forEach((w, i) => {
+      const word = h("span", { class: "pw", "aria-hidden": "true" });
+      for (const ch of w) { const l = h("span", { class: "pl" }, ch); word.append(l); letters.push({ el: l, w: from, to: from }); }
+      line.append(word);
+      if (i < words.length - 1) line.append(" ");
+    });
+  }
+  let x = -1e4, y = -1e4, raf = 0;
+  const frame = () => {
+    raf = 0;
+    if (!el.isConnected) { removeEventListener("pointermove", move); return; }
+    const r = parseFloat(getComputedStyle(el).fontSize) * radiusEm;
+    let moving = false;
+    for (const L of letters) {
+      const b = L.el.getBoundingClientRect(), d = Math.hypot(x - (b.left + b.width / 2), y - (b.top + b.height / 2));
+      L.to = from + (to - from) * Math.pow(Math.max(0, 1 - d / r), 1.4);
+      const next = L.w + (L.to - L.w) * 0.28;
+      L.w = Math.abs(L.to - next) < 0.5 ? L.to : next;
+      if (L.w !== L.to) moving = true;
+      L.el.style.fontVariationSettings = `"wght" ${L.w.toFixed(0)}`;
+    }
+    if (moving) raf = requestAnimationFrame(frame);
+  };
+  const move = (e) => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener("pointermove", move, { passive: true });
+  document.addEventListener("pointerleave", () => { x = y = -1e4; if (!raf) raf = requestAnimationFrame(frame); });
+  return el;
+}
+
 // ------------------------------------------------------------------------------------------------ the scenes
 function heroScene(chip, crystalHost) {
   return h("section", { class: "scene hero", id: "top", "aria-label": "Verdict" },
@@ -113,7 +154,7 @@ function heroScene(chip, crystalHost) {
     h("div", { class: "stage" },
       homeNav(), crystalHost,
       h("p", { class: "hero-chip" }, h("span", { class: "chip" + (chip.live ? " live" : ""), "data-testid": "contest-chip" }, h("i", { "aria-hidden": "true" }), chip.text)),
-      h("h1", {}, h("span", { class: "hl" }, h("span", {}, "Solve a problem.")), h("span", { class: "hl" }, h("span", {}, "Climb the standings."))),
+      proximityText(h("h1", { class: "prox" }, h("span", { class: "hl" }, h("span", {}, "Solve a problem.")), h("span", { class: "hl" }, h("span", {}, "Climb the standings.")))),
       h("p", { class: "hero-sub" }, "Submit Python or C++, watch a sandboxed judge run it against hidden tests, and see the ICPC-style standings move."),
       h("div", { class: "hero-cta" }, h("a", { class: "hbtn", href: "#judge" }, "Watch it judge ", h("span", { "aria-hidden": "true" }, "↓"))),
       h("p", { class: "bigmark", "aria-hidden": "true", translate: "no" }, "verdict", h("span", { class: "colon" }, ":"))));
