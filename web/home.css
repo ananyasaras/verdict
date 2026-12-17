@@ -196,3 +196,10 @@ pre.code { margin:0; padding:var(--s5) var(--s5) var(--s4); font-family:var(--mo
 .hero h1 { font-weight:700; letter-spacing:-.035em; } h2.mid { font-weight:700; letter-spacing:-.03em; }
 /* before the first view is chosen, reserve nothing: the app header and the sheet around <main> appear together with the content, so the page does not jump */
 body.boot header#top { display:none; } body.boot main { max-width:none; width:100%; margin:0; padding:0; background:none; border:0; border-radius:0; }
+/* the wordmark is solid again and large, tucked behind the headline block and fading into the dark at the bottom edge */
+.bigmark { font-weight:700; font-size:clamp(6rem,24vw,24rem); bottom:-.12em; left:calc(var(--pad) - .04em); color:rgba(237,233,245,.13); -webkit-text-stroke:0; -webkit-mask-image:linear-gradient(180deg,#000 35%,rgba(0,0,0,.35) 100%); mask-image:linear-gradient(180deg,#000 35%,rgba(0,0,0,.35) 100%); }
+.bigmark .colon { color:rgba(185,166,255,.42); -webkit-text-stroke:0; }
+@media (max-width:767px) { .bigmark { font-size:34vw; bottom:auto; margin:var(--s2) 0 -.1em; } }
+.hero .crystal:not(.crystal-judge) { top:40%; width:clamp(170px,23vw,360px); }
+@media (max-width:767px) { .bigmark { font-size:23.5vw; } }
+@media (max-width:767px) { .hero .crystal:not(.crystal-judge) { top:96px; width:min(66vw,280px); right:-4vw; transform:none; } }
