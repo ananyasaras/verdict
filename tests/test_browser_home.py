@@ -44,7 +44,7 @@ def test_recording_is_real_and_scrolling_plays_it_then_open_contest_leads_to_sig
             assert " ".join(pg.inner_text("h1").split()) == "Solve a problem. Climb the standings."
             assert pg.locator("h1").count() == 1 and pg.is_visible("#top.scene") and pg.evaluate("getComputedStyle(document.querySelector('header#top')).display") == "none"   # one h1; the app header is not on the homepage
             assert pg.query_selector("#source") is None and pg.query_selector("[data-testid=login-form]") is None      # account forms live in the contest entry flow
-            assert pg.evaluate("document.querySelectorAll('.rail a').length") == 9 and pg.evaluate("document.querySelectorAll('.scene').length") >= 10      # 9 stops on the rail
+            assert pg.evaluate("document.querySelectorAll('.rail a').length") == 5 and pg.evaluate("document.querySelectorAll('.scene').length") == 6      # five stops on the rail: nothing that only fills scroll
             at(pg, "judge", 0.2); assert pg.inner_text(".att-v, .vs-j").strip() in ("Not submitted yet", "Judging…")      # typed but not judged yet
             at(pg, "judge", 0.6)
             assert pg.inner_text(".att-v") == "WA" and "marked" in pg.get_attribute(".chg", "class") and "wa" in pg.get_attribute(".window", "class").split()      # the mistake is highlighted when WA lands
@@ -141,8 +141,8 @@ def test_reduced_motion_shows_every_scene_finished_and_phone_has_no_sideways_scr
             pg.wait_for_timeout(800)
             assert "static" in pg.get_attribute(".film", "class").split() and pg.query_selector(".intro") is None            # nothing pinned, no intro, nothing animates by itself
             assert pg.evaluate("getComputedStyle(document.querySelector('#judge')).height") == pg.evaluate("getComputedStyle(document.querySelector('#judge .stage')).height")
-            assert pg.inner_text(".att-v") == "AC" and pg.inner_text("#c-dup") == "13" and pg.inner_text("#c-lost") == "12" and pg.inner_text("#c-sub") == "232"      # finished states, with the rehearsal's figures
-            assert pg.locator(".card").count() == 5 and "min" in pg.inner_text("#fair")
+            assert pg.inner_text(".att-v") == "AC" and all(x in pg.inner_text("#claims") for x in ("13", "26.9 s", "0.44 s", "232"))      # finished states, with the measured figures
+            assert pg.locator(".card").count() == 5 and "30 min" in pg.inner_text("#standings") and pg.locator("#submit, #safe, #tests, #fair").count() == 0
         finally:
             ctx.close()
         ctx, pg, errs = page_for(b, stack.url + "/", size=(390, 844))

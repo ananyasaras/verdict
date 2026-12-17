@@ -1,0 +1,19 @@
+{
+ "form_factor": "mobile (Lighthouse default emulation), local server, headless Chromium",
+ "scores": {
+  "performance": 92,
+  "accessibility": 100,
+  "best-practices": 96,
+  "seo": 100
+ },
+ "FCP": "1.7 s",
+ "LCP": "3.2 s",
+ "CLS": "0.001",
+ "TBT": "10 ms",
+ "SI": "1.7 s",
+ "before_this_pass": {
+  "performance": 94,
+  "LCP": "2.6 s",
+  "CLS": "0.086"
+ }
+}

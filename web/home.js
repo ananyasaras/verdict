@@ -21,7 +21,6 @@ function contestChip() {
 
 const wordmark = (cls) => h("span", { class: cls, translate: "no" }, "verdict", h("span", { class: "colon" }, ":"));
 const cap = (pos, text) => h("p", { class: `cap ${pos}` }, text);
-const sceneNo = (n, total) => h("p", { class: "no", "aria-hidden": "true" }, `${String(n).padStart(2, "0")}/${String(total).padStart(2, "0")}`);
 
 const NAV_LINKS = [["#judge", "Watch it judge"], ["#life", "How it works"], ["#leaderboard", "Leaderboard"]];
 function homeNav() {
@@ -107,34 +106,23 @@ function photo(k) {              // a full-bleed <picture> (WebP with a JPG fall
 // ------------------------------------------------------------------------------------------------ the scenes
 function heroScene(chip, crystalHost) {
   return h("section", { class: "scene hero", id: "top", "aria-label": "Verdict" },
-    photo("hero"), h("div", { class: "stage" },
+    photo("hero"), h("div", { class: "hero-light", "aria-hidden": "true" }),
+    h("div", { class: "stage" },
       homeNav(), crystalHost,
-      h("p", { class: "bigmark", "aria-hidden": "true", translate: "no" }, "verdict", h("span", { class: "colon" }, ":")),
-      h("h1", {}, "Solve a problem. ", h("br"), "Climb the standings."),
+      h("p", { class: "hero-chip" }, h("span", { class: "chip" + (chip.live ? " live" : ""), "data-testid": "contest-chip" }, h("i", { "aria-hidden": "true" }), chip.text)),
+      h("h1", {}, h("span", { class: "hl" }, h("span", {}, "Solve a problem.")), h("span", { class: "hl" }, h("span", {}, "Climb the standings."))),
       h("p", { class: "hero-sub" }, "Submit Python or C++, watch a sandboxed judge run it against hidden tests, and see the ICPC-style standings move."),
-      h("div", { class: "hero-cta" },
-        h("span", { class: "chip" + (chip.live ? " live" : ""), "data-testid": "contest-chip" }, h("i", { "aria-hidden": "true" }), chip.text),
-        h("a", { class: "hbtn ghost", href: "#judge" }, "Watch it judge ", h("span", { "aria-hidden": "true" }, "↓"))),
-      cap("tl", state.contest.name), cap("br", "ICPC rules · live standings"), h("a", { class: "cue", href: "#submit" }, "Scroll to judge ", h("span", { "aria-hidden": "true" }, "↓"))));
-}
-
-function submitScene(crystalHost) {
-  const word = h("h2", { class: "giant", "aria-label": "submit." },
-    h("span", { class: "echo", "aria-hidden": "true" }, ...[3, 2, 1].map((k) => h("span", { class: `e e${k}` }, "sub", h("span", { class: "gap" }), "it."))),
-    h("span", { class: "front", "aria-hidden": "true" }, "sub", crystalHost, "it."));
-  return h("section", { class: "scene pin len-150", id: "submit", "data-glow": "b" },
-    h("div", { class: "stage" }, sceneNo(2, 9), cap("tl", "Step one"), word,
-      h("p", { class: "line" }, "Press Submit. The API checks the size and the cooldown, stores your code with its timestamp, and queues it. Your code stays in the editor."),
-      cap("br", "Python 3 · C++17")));
+      h("div", { class: "hero-cta" }, h("a", { class: "hbtn", href: "#judge" }, "Watch it judge ", h("span", { "aria-hidden": "true" }, "↓"))),
+      h("p", { class: "bigmark", "aria-hidden": "true", translate: "no" }, "verdict", h("span", { class: "colon" }, ":"))));
 }
 
 function judgeSection(run, scn, crystalHost) {
   return h("section", { class: "scene pin len-260", id: "judge", "data-glow": "c", "aria-labelledby": "judge-h" },
-    h("div", { class: "stage" }, sceneNo(3, 9), cap("tl", "Recorded run"), crystalHost,
+    h("div", { class: "stage" }, crystalHost,
       h("div", { class: "judge-copy" }, h("h2", { id: "judge-h", class: "mid" }, "judged."),
         h("p", { class: "line" }, `A real run through Verdict's own judge (${run.where}, ${run.captured}). The first attempt printed a + b + 1 and got Wrong answer. Removing the + 1 got Accepted.`),
-        h("p", { class: "tiny" }, "A replay of a stored recording, not live judging.", h("span", { class: "live-only" }, " Scroll to play it."))),
-      scn.win, cap("br", "Recorded " + run.captured)));
+        h("p", { class: "tiny" }, h("b", { class: "recbadge" }, `Recorded run · ${run.captured}`), " A replay of a stored recording, not live judging.", h("span", { class: "live-only" }, " Scroll to play it."))),
+      scn.win));
 }
 
 const SHOTS = [
@@ -151,18 +139,8 @@ function lifeScene() {
   const box = h("div", { class: "selbox", "aria-hidden": "true" }, ...["tl", "tr", "bl", "br"].map((c) => h("i", { class: `h ${c}` })));
   const track = h("div", { class: "track" }, cards, box);
   return h("section", { class: "scene pin len-300", id: "life", "data-glow": "a", "aria-labelledby": "life-h" },
-    h("div", { class: "stage" }, photo("clouds"), sceneNo(4, 9), cap("tl", "How it works"), h("h2", { id: "life-h", class: "mid" }, "Life of a submission."),
-      h("div", { class: "gallery" }, track), cap("br", "Screenshots of this app, from a real run")));
-}
-
-function safeScene() {
-  const n = (id, label) => h("div", { class: "ctr" }, h("b", { class: "mono", id }, "0"), h("span", {}, label));
-  return h("section", { class: "scene pin len-200", id: "safe", "data-glow": "d", "aria-labelledby": "safe-h" },
-    h("div", { class: "stage" }, sceneNo(5, 9), cap("tl", "When things go wrong"),
-      h("h2", { id: "safe-h", class: "mid" }, "Press it twice.", h("br"), "It counts once."),
-      h("p", { class: "line" }, "A submission is stored before it is queued. If a response is lost, pressing Submit again returns the same submission. If a judge stops mid-run, another takes over when its lease runs out."),
-      h("div", { class: "ctrs" }, n("c-dup", "duplicate queue messages, all ignored"), n("c-lost", "lost confirmations, all recovered"), n("c-sub", "submissions, and exactly this many judge calls")),
-      h("p", { class: "src" }, "Source: local rehearsal, 60 simulated contestants, Docker judge (docs/REHEARSAL.md). Not yet run on AWS."), cap("br", "Retries are safe")));
+    h("div", { class: "stage" }, photo("clouds"), h("h2", { id: "life-h", class: "mid" }, "Life of a submission."),
+      h("p", { class: "lead-sm" }, "Screenshots of this app, from a real run."), h("div", { class: "gallery" }, track)));
 }
 
 function claimsScene() {
@@ -172,44 +150,33 @@ function claimsScene() {
   const clock = svg('<g class="bl"><circle cx="100" cy="70" r="52"/><line x1="100" y1="70" x2="100" y2="28"/><line x1="100" y1="70" x2="128" y2="82"/><line x1="10" y1="70" x2="40" y2="70"/><line x1="160" y1="70" x2="190" y2="70"/></g><g class="an"><circle cx="100" cy="70" r="3.5"/><circle cx="100" cy="28" r="3.5"/></g>', "art");
   [circle, bars, clock].forEach((s) => s.setAttribute("viewBox", "0 0 200 140"));
   return h("section", { class: "scene claims", id: "claims", "data-glow": "a", "aria-labelledby": "claims-h" },
-    h("div", { class: "stage flow" }, sceneNo(6, 9), cap("tl", "Engineering claims"), h("h2", { id: "claims-h", class: "mid" }, "Numbers we measured."),
+    h("div", { class: "stage flow" }, h("h2", { id: "claims-h", class: "mid" }, "Numbers we measured."), h("p", { class: "lead-sm" }, "From local load tests and a rehearsal with 60 simulated contestants. Not yet measured on AWS."),
       h("div", { class: "bps" },
         fig("Delivered twice. Scored once.", "13", "duplicate messages", "In the rehearsal the judge ran exactly once per submission: 232 submissions, 232 judge calls.", "Source: local rehearsal, 60 simulated contestants (docs/REHEARSAL.md)", circle),
         fig("One flooder cannot starve the rest.", "26.9 s → 0.44 s", "90th percentile, time to verdict", "59 ordinary contestants while one user floods the queue: first without the per-user limiter, then with it.", "Source: local load test, 4 workers, Docker judge (docs/measurements/burst_local.json)", bars),
         fig("From queue to verdict.", "0.13 s", "median, judge side", "60 submissions at once, real sandbox. Your browser shows the result on its next poll (every 2 s). Not yet measured on AWS: that is reported after the first deployed contest.", "Source: local load test, 4 workers, Docker judge (docs/measurements/burst_local.json)", clock))));
 }
 
-function macroScene() {
-  return h("section", { class: "scene macro", id: "tests", "aria-labelledby": "macro-h" },
-    h("div", { class: "macro-img", role: "img", "aria-label": "A drawn circuit-board texture in violet on ink" }),
-    h("div", { class: "stage" }, sceneNo(7, 9), cap("tl", "Hidden tests"), h("h2", { id: "macro-h", class: "caps" }, "Hidden tests.", h("br"), "No peeking."),
-      h("p", { class: "line" }, "You see a verdict, a time and a memory figure. The test cases never leave the judge."), cap("br", "Verdicts: AC · WA · TLE · MLE · RE · CE")));
-}
-
-function fairScene() {
-  const c = state.contest;
-  const col = (big, t, d) => h("div", { class: "fcol" }, h("b", { class: "mono" }, big), h("h3", {}, t), h("p", {}, d));
-  return h("section", { class: "scene fair", id: "fair", "aria-labelledby": "fair-h" },
-    h("div", { class: "stage flow" }, h("p", { class: "no", "aria-hidden": "true" }, "08/09"), cap("tl", "ICPC scoring"), h("h2", { id: "fair-h", class: "giant dark" }, "fair."),
-      h("div", { class: "fcols" },
-        col("1st", "Solved first", "More problems solved ranks higher."),
-        col("+20", "Penalty minutes", "Your penalty is the minute of your first Accepted plus 20 for each earlier wrong try. Lower is better."),
-        col(`${c.freeze_min} min`, "Freeze", `The public board freezes ${c.freeze_min} minutes before the end.`))));
-}
-
 function standingsScene() {
+  const c = state.contest, ended = Date.now() / 1000 >= c.end;
   const box = h("div", { class: "rows", "aria-live": "polite" }, h("p", { class: "muted" }, "Loading the standings…")), fresh = freshness({ testid: "home-board-fresh", interval: 3000, refresh: () => stand.refresh && stand.refresh() });
-  const ended = Date.now() / 1000 >= state.contest.end;
+  const rule = (big, t, d) => h("li", {}, h("b", { class: "mono" }, big), h("div", {}, h("h3", {}, t), h("p", {}, d)));
   const stand = { box, fresh, refresh: null, el: null }; stand.el = h("section", { class: "scene stand", id: "standings", "data-glow": "a", "aria-labelledby": "stand-h" },
-    h("div", { class: "stage flow" }, photo("summit"), sceneNo(9, 9), cap("tl", ended ? "Final standings" : "Live standings"),
-      h("div", { class: "between" }, h("h2", { id: "stand-h", class: "mid" }, ended ? "How it ended." : "Where it stands."), fresh.el), box));
+    h("div", { class: "stage flow" }, photo("summit"),
+      h("div", { class: "split" },
+        h("div", { class: "rules" }, h("h2", { id: "stand-h", class: "mid" }, ended ? "How it ended." : "Where it stands."),
+          h("p", { class: "lead-sm" }, "ICPC rules: the most problems solved ranks first, and a lower penalty breaks ties."),
+          h("ul", { class: "rule-list" },
+            rule("1st", "Solved first", "More problems solved ranks higher."),
+            rule("+20", "Penalty minutes", "The minute of your first Accepted, plus 20 for each earlier wrong try."),
+            rule(`${c.freeze_min} min`, "Freeze", `The public board freezes ${c.freeze_min} minutes before the end.`))),
+        h("div", { class: "board glass" }, h("div", { class: "between" }, h("h3", {}, "Standings"), fresh.el), box))));
   return stand;
 }
 
 function footScene() {
   return h("footer", { class: "scene foot", id: "end" },
-    h("div", { class: "stage" }, h("p", { class: "foot-mark", "aria-hidden": "true", translate: "no" }, h("span", { class: "out" }, "verdict:"), h("span", { class: "fill" }, "verdict:")),
-      h("p", { class: "fine" }, `${state.contest.name}. Fonts: Bricolage Grotesque, Schibsted Grotesk and IBM Plex Mono (SIL OFL).`)));
+    h("div", { class: "foot-in" }, wordmark("foot-wm"), h("p", { class: "fine" }, `${state.contest.name}. Fonts: Bricolage Grotesque, Schibsted Grotesk and IBM Plex Mono (SIL OFL).`), h("a", { class: "link", href: "#top" }, "Back to top ↑")));
 }
 
 // ------------------------------------------------------------------------------------------------ the engine
@@ -238,7 +205,7 @@ function engine(film, scenes) {
   const setMode = () => { film.classList.toggle("static", mq.matches); req(); };
   addEventListener("scroll", req, { passive: true }); addEventListener("resize", req); mq.addEventListener("change", setMode);
   const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.12 });
-  film.querySelectorAll(".scene :is(.line,.hero-sub,.hero-cta,.bps,.fcols,.ctrs,.rows,h1,.mid,.src,.tiny,.foot-row)").forEach((el) => io.observe(el));
+  film.querySelectorAll(".scene:not(.hero) :is(.line,.bps,.rows,.mid,.src,.tiny,.rule-list,.board,.lead-sm)").forEach((el) => io.observe(el));
   film.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {      // an eased jump to a scene; native scrolling is untouched
     const id = a.getAttribute("href").slice(1), t = id && film.querySelector("#" + CSS.escape(id)); if (!t) return;
     e.preventDefault(); const top = t.getBoundingClientRect().top + scrollY;
@@ -251,19 +218,17 @@ function engine(film, scenes) {
 async function viewHome(main) {
   document.title = "verdict: solve a problem, climb the standings";
   let run = null; try { const r = await fetch("/demo-run.json", { credentials: "same-origin" }); if (r.ok) run = await r.json(); } catch (_) { /* no recording: the scene is simply left out */ }
-  const chip = contestChip(), heroHost = h("div", { class: "crystal", "aria-hidden": "true" }), wordHost = h("span", { class: "crystal-inline" }), judgeHost = h("div", { class: "crystal crystal-judge", "aria-hidden": "true" });
-  const hero = makeCrystal(heroHost, { state: "build" }), word = makeCrystal(wordHost, { state: "build", always: true }), jc = makeCrystal(judgeHost, { state: "build" });
+  const chip = contestChip(), heroHost = h("div", { class: "crystal", "aria-hidden": "true" }), judgeHost = h("div", { class: "crystal crystal-judge", "aria-hidden": "true" });
+  const hero = makeCrystal(heroHost, { state: "build" }), jc = makeCrystal(judgeHost, { state: "build" });
   const edge = h("div", { class: "edge-glow", "aria-hidden": "true" });
   const flash = () => { if (reducedMotion()) return; edge.classList.remove("go"); void edge.offsetWidth; edge.classList.add("go"); };
   const scn = run ? judgeScene(run, jc, flash) : null, stand = standingsScene(), life = lifeScene();
-  const rail = h("nav", { class: "rail", "aria-label": "Scenes" }, ...[["top", "Top"], ["submit", "Submit"], ["judge", "Judged"], ["life", "Life of a submission"], ["safe", "Retries"], ["claims", "Numbers"], ["tests", "Hidden tests"], ["fair", "Scoring"], ["standings", "Standings"]].map(([id, t]) => h("a", { href: "#" + id, title: t, "aria-label": t })), h("span", { class: "railbar", "aria-hidden": "true" }, h("i", { class: "bar-fill" })));
+  const rail = h("nav", { class: "rail", "aria-label": "Sections" }, ...[["top", "Top"], ["judge", "Judged"], ["life", "How it works"], ["claims", "Numbers"], ["standings", "Scoring and standings"]].map(([id, t]) => h("a", { href: "#" + id, title: t, "aria-label": t })), h("span", { class: "railbar", "aria-hidden": "true" }, h("i", { class: "bar-fill" })));
   const film = h("div", { class: "film", "data-glow": "a" }, h("div", { class: "glow", "aria-hidden": "true" }), h("div", { class: "grain", "aria-hidden": "true" }), edge, rail,
-    heroScene(chip, heroHost), submitScene(wordHost), run ? judgeSection(run, scn, judgeHost) : "", life, safeScene(), claimsScene(), macroScene(), fairScene(), stand.el, footScene());
+    heroScene(chip, heroHost), run ? judgeSection(run, scn, judgeHost) : "", life, claimsScene(), stand.el, footScene());
   main.append(film); const i = intro(); if (i) film.append(i);
 
-  const counts = [[13, "c-dup"], [12, "c-lost"], [232, "c-sub"]];      // from docs/REHEARSAL.md
   const scenes = {
-    submit: (p, st) => { const k = st ? 1 : p; film.querySelectorAll("#submit .e").forEach((e, ix) => e.style.setProperty("--k", String((1 - seg(k, 0, 0.6)) * (3 - ix)))); film.querySelector("#submit .front").style.setProperty("--x", String((1 - seg(k, 0, 0.55)) * 60)); },
     judge: (p, st) => { if (scn) scn.render(st ? 1 : p); },
     life: (p, st) => {
       const track = film.querySelector("#life .track"), g = film.querySelector("#life .gallery"), cards = [...track.querySelectorAll(".card")], box = track.querySelector(".selbox");
@@ -272,12 +237,14 @@ async function viewHome(main) {
       cards.forEach((el, ix) => el.classList.toggle("on", ix === idx));
       box.style.setProperty("--l", `${c.offsetLeft - 8}px`); box.style.setProperty("--t", `${c.offsetTop - 8}px`); box.style.setProperty("--w", `${c.offsetWidth + 16}px`); box.style.setProperty("--h", `${c.offsetHeight + 16}px`);
     },
-    safe: (p, st) => { const k = st ? 1 : seg(p, 0.1, 0.8); counts.forEach(([n, id]) => { film.querySelector("#" + id).textContent = String(Math.round(n * k)); }); film.querySelector("#safe").style.setProperty("--wake", String(st ? 1 : seg(p, 0.15, 0.7))); },
   };
+  const heroEl = film.querySelector(".hero"), light = film.querySelector(".hero-light");
+  if (heroEl && light && matchMedia("(pointer: fine)").matches && !reducedMotion()) {                 // a soft light follows the pointer over the photo; one cheap property update per frame
+    let raf = 0, px = 0, py = 0;
+    heroEl.addEventListener("pointermove", (e) => { const r = heroEl.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; if (!raf) raf = requestAnimationFrame(() => { raf = 0; light.style.setProperty("--mx", px + "px"); light.style.setProperty("--my", py + "px"); light.classList.add("on"); }); }, { passive: true });
+    heroEl.addEventListener("pointerleave", () => light.classList.remove("on"));
+  }
   const eng = engine(film, scenes);
-  const macroEl = film.querySelector(".macro-img");
-  const zoom = () => { const r = macroEl.getBoundingClientRect(), k = clamp01(1 - r.bottom / (innerHeight + r.height)); macroEl.style.setProperty("--z", String(1 + 0.15 * (film.classList.contains("static") ? 0 : k))); };
-  addEventListener("scroll", zoom, { passive: true }); zoom();
 
   const loadBoard = async () => {
     const r = await api("GET", "/api/board"); if (!r.ok) { stand.fresh.fail(); return; }
@@ -289,5 +256,5 @@ async function viewHome(main) {
   };
   stand.refresh = loadBoard;
   await loadBoard(); every(3000, loadBoard); every(1000, stand.fresh.paint);
-  state.timers.push({ cancel: () => { eng.stop(); removeEventListener("scroll", zoom); hero.stop(); word.stop(); jc.stop(); } });
+  state.timers.push({ cancel: () => { eng.stop(); hero.stop(); jc.stop(); } });
 }

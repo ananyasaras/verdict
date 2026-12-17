@@ -3,7 +3,7 @@
 // output are attacker-controlled. The page's CSP also forbids inline script.
 const $ = (s) => document.querySelector(s);
 const state = { me: null, contest: null, tab: "problem", timers: [], pending: null, attempt: null, lastSubmission: null, demo: false };
-const HOME_ANCHORS = ["#home", "#top", "#submit", "#judge", "#life", "#safe", "#claims", "#tests", "#fair", "#standings", "#end"], IN_PAGE = HOME_ANCHORS.slice(1);   // in-page anchors of the homepage: the browser scrolls, nothing re-renders
+const HOME_ANCHORS = ["#home", "#top", "#judge", "#life", "#claims", "#standings", "#end"], IN_PAGE = HOME_ANCHORS.slice(1);   // in-page anchors of the homepage: the browser scrolls, nothing re-renders
 const LANG_NAME = { python: "Python 3", cpp: "C++17" };
 const clockS = (epoch) => new Date(epoch * 1000).toISOString().slice(11, 19);
 const short = (id) => String(id).slice(0, 8);
@@ -506,7 +506,7 @@ async function boot() {
   state.me = me.ok ? me.data : null;
   await devPanel();
   const hash = location.hash;                                        // #home, #how, #demo: the public homepage. #contest: sign in / the contest. #leaderboard: the public board.
-  if (HOME_ANCHORS.includes(hash) || (!state.me && hash !== "#contest" && hash !== "#leaderboard" && hash !== "#register")) { await go("home"); if (hash !== "#home" && HOME_ANCHORS.includes(hash)) document.getElementById(hash.slice(1)).scrollIntoView(); return; }
+  if (HOME_ANCHORS.includes(hash) || (!state.me && hash !== "#contest" && hash !== "#leaderboard" && hash !== "#register")) { await go("home"); if (hash !== "#home" && HOME_ANCHORS.includes(hash)) (document.getElementById(hash.slice(1)) || document.body).scrollIntoView(); return; }
   if (hash === "#leaderboard") return go("board");
   if (!state.me) return go("login", hash === "#register" ? "register" : "");
   go(state.me.role === "organizer" ? "admin" : state.me.entered ? "problem" : "enter");

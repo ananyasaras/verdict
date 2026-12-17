@@ -272,3 +272,14 @@ table.board td:not(:nth-child(2)), table.board th:not(:nth-child(2)) { width:1%;
   table.hist .c-a { grid-area:a; font-weight:600; } table.hist .c-v { grid-area:v; text-align:right; } table.hist .c-s { grid-area:s; color:var(--muted); text-align:left; }
   table.hist .c-t { grid-area:t; text-align:right; color:var(--muted); } table.hist .c-l { grid-area:l; color:var(--muted); } table.hist .c-x { grid-area:x; }
 }
+
+/* redesign pass: one radius for controls and badges, a visible edge on every verdict badge, calmer tables, a useful empty result pane */
+:root { --r-ctl:6px; --shadow-1:0 1px 0 rgba(255,255,255,.05) inset, 0 8px 24px rgba(0,0,0,.28); }
+.badge { border-radius:var(--r-ctl); padding:2px 9px 2px 7px; border:1px solid transparent; letter-spacing:.02em; }
+.badge.AC { border-color:rgba(95,211,196,.35); } .badge.WA { border-color:rgba(255,122,89,.38); } .badge.IE,.badge.TLE,.badge.MLE { border-color:rgba(246,193,91,.38); } .badge.RE,.badge.CE { border-color:rgba(154,166,188,.38); }
+th { letter-spacing:.01em; padding-top:var(--s4); padding-bottom:var(--s3); } tbody tr:hover td { background:rgba(255,255,255,.025); }
+.sheet-dark, .pane { box-shadow:var(--shadow-1); }
+.tag { border-radius:var(--r-ctl); }
+.result .empty { color:var(--muted); line-height:1.6; }
+.result .empty::after { content:"The verdict arrives here with its time, memory and a short timeline. You are never shown which hidden test failed."; display:block; margin-top:var(--s4); padding-top:var(--s4); border-top:1px solid var(--hair); font-size:.88rem; color:var(--muted); }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
