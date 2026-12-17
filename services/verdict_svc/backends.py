@@ -91,3 +91,48 @@ class LambdaJudge:
         if not isinstance(verdict, dict) or verdict.get("tainted") or "verdict" not in verdict:
             raise JudgeInvocationError("judge result missing or tainted")
         return verdict
+
+
+class VercelSandboxJudge:
+    """Judges inside a fresh Vercel Sandbox (Firecracker microVM) made from a prepared snapshot that holds the unchanged `verdict_judge`
+    package, Python and g++. One sandbox per submission: no network (deny-all), not persistent (so no disk snapshot is kept: Hobby has a lifetime
+    snapshot-storage cap), always deleted afterwards. Same contract as LambdaJudge: returns a verdict dict, raises JudgeInvocationError when the
+    INFRASTRUCTURE failed (creation refused or over quota, timeout, tainted environment, unreadable answer). Never retries by itself: a blind retry
+    could judge twice, so the worker's lease/redelivery handles it.
+
+    The request (source + hidden tests) is written to a 0600 file owned by the sandbox's admin user; the judge runs as a different unprivileged
+    user, so the contestant's program (which runs under rlimits inside the judge) cannot read the tests.
+    `create` is injectable so tests can stand in for the service; it must return a context manager whose value has `run_command`."""
+
+    def __init__(self, snapshot_id: str, create=None, timeout_s: int = 120, vcpus: int = 1):
+        self.snapshot_id, self.timeout_s, self.vcpus = snapshot_id, timeout_s, vcpus
+        self._create = create
+
+    def _make(self):
+        if self._create is not None:
+            return self._create()
+        from vercel.sandbox import NetworkPolicy, SandboxResources, SnapshotSource
+        from vercel.sandbox.sync import create_sandbox
+        return create_sandbox(source=SnapshotSource(snapshot_id=self.snapshot_id), execution_time_limit=self.timeout_s,
+                              resources=SandboxResources(vcpus=self.vcpus), network_policy=NetworkPolicy.deny_all(), persistent=False)
+
+    def judge(self, event: dict) -> dict:
+        import json
+        from . import wire
+        payload = wire.serialize_request(event)
+        try:
+            with self._make() as sb:
+                sb.run_command("sh", ["-c", "umask 077 && cat > /tmp/sub.json"], input=payload, check=True)
+                r = sb.run_command("sh", ["-c", "cd /opt/verdict && sudo -u judge env PYTHONPATH=/opt/verdict python3 -m verdict_judge.worker < /tmp/sub.json"],
+                                   capture_output=True, kill_after=self.timeout_s)
+                out, code = (r.stdout or b"").decode("utf-8", "replace"), r.returncode
+        except Exception as e:                                       # creation refused / quota / network / timeout: never a verdict
+            raise JudgeInvocationError(f"sandbox failed: {type(e).__name__}: {e}")
+        lines = [ln for ln in (out or "").splitlines() if ln.strip()]
+        try:
+            verdict = json.loads(lines[-1])
+        except (IndexError, ValueError):
+            raise JudgeInvocationError(f"judge produced no verdict (exit {code})")
+        if code == 86 or not isinstance(verdict, dict) or verdict.get("tainted") or "verdict" not in verdict:
+            raise JudgeInvocationError("judge result missing or tainted")
+        return verdict
