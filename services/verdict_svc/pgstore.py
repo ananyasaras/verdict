@@ -417,3 +417,11 @@ class PgStore:
             cur.execute("UPDATE submissions SET n = n + 1, requeued_at = %s WHERE id = %s AND status <> 'DONE' AND n = %s", (int(now), marker["id"], marker["n"]))
             return cur.rowcount == 1
         return self._run(f)
+
+    def requeue_count(self, sid: str) -> int:
+        """How many times the sweeper has re-sent this submission (a cap on it turns 'never judgeable' into a final IE)."""
+        def f(cur):
+            cur.execute("SELECT n FROM submissions WHERE id = %s", (sid,))
+            r = cur.fetchone()
+            return r["n"] if r else 0
+        return self._run(f, tx=False)
