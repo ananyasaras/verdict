@@ -26,7 +26,7 @@ MAX_BODY = 512 * 1024                 # 64 KB of source can JSON-escape to ~6x; 
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
           "/style.css": ("style.css", "text/css; charset=utf-8"), "/favicon.svg": ("favicon.svg", "image/svg+xml"),
-          "/home.js": ("home.js", "text/javascript; charset=utf-8"), "/crystal.js": ("crystal.js", "text/javascript; charset=utf-8"), "/home.css": ("home.css", "text/css; charset=utf-8"),
+          "/home.js": ("home.js", "text/javascript; charset=utf-8"), "/prox.js": ("prox.js", "text/javascript; charset=utf-8"), "/crystal.js": ("crystal.js", "text/javascript; charset=utf-8"), "/home.css": ("home.css", "text/css; charset=utf-8"),
           "/demo-run.json": ("demo-run.json", "application/json"),
           "/fonts/geist-sans-300.woff2": ("fonts/geist-sans-300.woff2", "font/woff2"),
           "/fonts/geist-sans-400.woff2": ("fonts/geist-sans-400.woff2", "font/woff2"),
