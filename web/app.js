@@ -3,7 +3,7 @@
 // output are attacker-controlled. The page's CSP also forbids inline script.
 const $ = (s) => document.querySelector(s);
 const state = { me: null, contest: null, tab: "problem", timers: [], pending: null, attempt: null, lastSubmission: null, demo: false };
-const HOME_ANCHORS = ["#home", "#top", "#submit", "#judge", "#life", "#safe", "#claims", "#tests", "#fair", "#standings", "#end"], IN_PAGE = HOME_ANCHORS.slice(1);   // in-page anchors of the homepage: the browser scrolls, nothing re-renders
+const HOME_ANCHORS = ["#home", "#top", "#judge", "#how", "#life", "#scoring", "#standings"], IN_PAGE = HOME_ANCHORS.slice(1);   // in-page anchors of the homepage: the browser scrolls, nothing re-renders
 const LANG_NAME = { python: "Python 3", cpp: "C++17" };
 const clockS = (epoch) => new Date(epoch * 1000).toISOString().slice(11, 19);
 const short = (id) => String(id).slice(0, 8);
@@ -68,7 +68,8 @@ async function go(tab, arg) {
   clearTimers(); state.tab = tab; renderShell(); document.body.classList.toggle("home", tab === "home"); document.body.dataset.tab = tab;
   const main = $("#main"); main.replaceChildren(); main.classList.remove("workspace");
   const done = ({ home: viewHome, login: viewLogin, enter: viewEnter, problem: viewProblem, mine: viewMine, code: viewCode, board: viewBoard, admin: viewAdmin }[tab] || viewBoard)(main, arg);
-  if (tab !== "home" && tab !== "login" && tab !== "enter") Promise.resolve(done).then(() => { if (document.activeElement === document.body) main.focus({ preventScroll: true }); });   // a new view starts at its top for keyboard and screen-reader users; login and enter place focus on their own field/button
+  const H1 = { problem: "Problem and editor", mine: "My submissions", code: "Submitted code", board: "Leaderboard", admin: "Organizer" };
+  if (tab !== "home" && tab !== "login" && tab !== "enter") Promise.resolve(done).then(() => { if (!main.querySelector("h1") && H1[tab]) main.prepend(h("h1", { class: "sr" }, `${state.contest ? state.contest.name + ": " : ""}${H1[tab]}`)); if (document.activeElement === document.body) main.focus({ preventScroll: true }); });   // a new view starts at its top for keyboard and screen-reader users; login and enter place focus on their own field/button
   return done;
 }
 
@@ -98,9 +99,9 @@ function authForm(kind, onDone) {
     if (target) { target.setAttribute("aria-invalid", "true"); target.setAttribute("aria-describedby", errBox.id); target.after(errBox); target.focus(); } else btn.closest(".row").before(errBox);
   };
   const form = h("form", { class: "panel", "data-testid": `${kind}-form`, novalidate: true, oninput: () => { if (errBox.firstChild) clearError(); }, onsubmit: async (e) => {
-    e.preventDefault(); clearError(); btn.disabled = true;
+    e.preventDefault(); clearError(); btn.disabled = true; btn.setAttribute("aria-busy", "true");
     const r = await api("POST", isReg ? "/api/register" : "/api/login", { username: user.value, password: pass.value, ...(invite ? { invite: invite.value } : {}) });
-    btn.disabled = false;
+    btn.disabled = false; btn.removeAttribute("aria-busy");
     if (!r.ok) { showError((r.data && r.data.message) || "Could not do that. Try again.", r.data && r.data.error); return; }
     try { localStorage.setItem("verdict-last-user", user.value.trim().toLowerCase()); } catch (_) { /* private mode */ }
     pass.value = ""; if (invite) invite.value = ""; state.pending = null; state.attempt = null; state.attemptNo = 0; state.lastSubmission = null;
@@ -254,11 +255,11 @@ async function viewProblem(main) {
   update(); resume(); tickCool();
 
   async function submit() {
-    btn.disabled = true; srv.replaceChildren();
+    btn.disabled = true; btn.setAttribute("aria-busy", "true"); srv.replaceChildren();
     const snap = { lang: lang.value, source: src.value };
     // A retry of the SAME code reuses the id, so a lost confirmation is recovered (the server returns the same submission). Edited code is a NEW attempt.
     if (!state.pending || state.pending.lang !== snap.lang || state.pending.source !== snap.source) state.pending = { id: crypto.randomUUID(), ...snap };
-    const r = await api("POST", "/api/submissions", { label, lang: snap.lang, source: snap.source, client_id: state.pending.id });
+    const r = await api("POST", "/api/submissions", { label, lang: snap.lang, source: snap.source, client_id: state.pending.id }); btn.removeAttribute("aria-busy");
     if (!r.ok) {
       if (r.data && r.data.error === "too_soon" && r.data.retry_after_s) startCooldown(r.data.retry_after_s);
       srv.replaceChildren(h("div", { class: "msg error", "data-testid": "form-error" }, (r.data && r.data.message) || "Could not submit. Try again."));

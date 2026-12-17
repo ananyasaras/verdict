@@ -1,0 +1,26 @@
+@font-face { font-family:"Instrument Serif"; font-weight:400; font-style:normal; font-display:swap; src:url("/fonts/instrument-serif-400-normal.woff2") format("woff2"); }
+@font-face { font-family:"Geist"; font-weight:400; font-style:normal; font-display:swap; src:url("/fonts/geist-400-normal.woff2") format("woff2"); }
+@font-face { font-family:"Geist"; font-weight:500; font-style:normal; font-display:swap; src:url("/fonts/geist-500-normal.woff2") format("woff2"); }
+@font-face { font-family:"Geist"; font-weight:600; font-style:normal; font-display:swap; src:url("/fonts/geist-600-normal.woff2") format("woff2"); }
+@font-face { font-family:"Geist Mono"; font-weight:400; font-style:normal; font-display:swap; src:url("/fonts/geist-mono-400-normal.woff2") format("woff2"); }
+/* Type: Instrument Serif (display, SIL OFL), Geist (interface) and Geist Mono (code and numbers), all self-hosted, latin subset. Licences: fonts/licenses/.
+   verdict: design tokens, the ONE place colours, type, radii and spacing are defined. Every page links this file first.
+   Ink surfaces, one violet accent, hairlines. Verdict colours (accepted / wrong / limit / compile) are semantic only and always come with an icon and the letters.
+   Fonts: Clash Display (display), Satoshi (UI), JetBrains Mono (code, timers, numbers); all self-hosted. No inline styles: the page CSP forbids them. */
+:root {
+  --ink-950:#07060c; --ink-900:#0e0c16; --ink-800:#171422; --ink-700:#221e30; --paper:#ede9f5;
+  --text:#f3f1f8; --muted:#a9a3bc; --faint:#6f6a82;
+  --violet-300:#b9a6ff; --violet-500:#7c5cff; --violet-600:#6a48f0; --violet-700:#4b2fc9; --violet-900:#2a1a66; --teal-glow:#0b3b3a;
+  --accepted:#3ddc97; --wrong:#ff5c7a; --limit:#ffb547; --compile:#9aa6bc;
+  --hair:rgba(255,255,255,.08); --hair-2:rgba(255,255,255,.18);
+  /* roles used by the app pages */
+  --canvas:var(--ink-950); --bg:var(--ink-900); --page:var(--ink-900); --panel:var(--ink-800); --raised:var(--ink-700); --line:var(--hair); --line-strong:var(--hair-2);
+  --fg:var(--text); --on-dark:var(--text); --muted-dark:var(--muted);
+  --accent:var(--violet-600); --accent-hover:#7656f5; --accent-text:var(--violet-300); --accent-soft:rgba(124,92,255,.16); --focus:var(--violet-500); --white:var(--ink-700); --dark:var(--ink-950); --dark-2:var(--ink-800); --dark-3:var(--ink-900); --dark-line:var(--hair); --dark-line-2:var(--hair-2);
+  --ok:var(--accepted); --ok-bg:rgba(61,220,151,.13); --bad:var(--wrong); --bad-bg:rgba(255,92,122,.14); --warn:var(--limit); --warn-bg:rgba(255,181,71,.14); --rose:var(--compile); --rose-bg:rgba(154,166,188,.15); --pend:var(--violet-300); --pend-bg:rgba(185,166,255,.13);
+  --info:var(--pend); --info-bg:var(--pend-bg);
+  --mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace; --sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --display:"Instrument Serif",Georgia,serif;
+  --r-sheet:8px; --r-card:8px; --r-pill:6px; --r-btn:6px; --btn-h:40px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --sheet:var(--ink-900); --shadow-sheet:none; --ease:cubic-bezier(.16,1,.3,1);
+}
+html { --display-w:400; --display-track:-.012em; --h1-size:clamp(2.8rem,5vw,4.8rem); --h1-lh:1; }
