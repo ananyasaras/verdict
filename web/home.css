@@ -230,3 +230,5 @@ h1, h2, h3, button:not(.linklike):not(.note), a.hbtn { font-family:"Bricolage VF
   .film:not(.static) .hero h1 .hl > span { animation:rise .95s var(--ease) .15s both, shimmer 3.2s linear infinite; }
   .film:not(.static) .hero h1 .hl:nth-child(2) > span { animation:rise .95s var(--ease) .3s both, shimmer 3.2s linear infinite; }
 }
+/* a button label never wraps while its letters swell: the button keeps its size and the label spills evenly into the side padding */
+button .pxc, a.hbtn .pxc { white-space:nowrap; }
