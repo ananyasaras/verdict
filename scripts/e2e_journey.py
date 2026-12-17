@@ -41,11 +41,11 @@ try:
         pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "401" not in m.text else None)
         shot = lambda n: pg.screenshot(path=f"{OUT}/{n}.png")
         t0[0] = time.time()
-        pg.goto(URL + "/"); pg.wait_for_selector(".scene"); mark("homepage"); pg.wait_for_timeout(3000); shot("00-home-hero")
-        pg.evaluate("document.querySelector('.scene').scrollIntoView({block: 'center', behavior: 'smooth'})")      # the replay starts when the scene is on screen
-        pg.wait_for_selector('.scene[data-step="2"]'); pg.wait_for_timeout(300); shot("01-home-wa")
-        pg.wait_for_selector('.scene[data-step="6"]'); pg.wait_for_timeout(2600); shot("02-home-accepted"); mark("replay finished")
-        pg.evaluate("scrollTo({top: 0, behavior: 'smooth'})"); pg.wait_for_timeout(1200); pg.click(".hnav a.hbtn"); pg.wait_for_selector("[data-testid=login-form]"); pg.wait_for_timeout(1200); shot("03-sign-in"); mark("sign-in screen")
+        pg.goto(URL + "/"); pg.wait_for_selector(".film"); mark("homepage"); pg.wait_for_timeout(2600); shot("00-home-hero")
+        for q, nm in ((0.4, "01-home-wa"), (0.92, "02-home-accepted")):      # the film is scrubbed by scroll: sample the recorded run at two points
+            pg.evaluate("q => { const s = document.getElementById('judge'); scrollTo(0, s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * q); }", q); pg.wait_for_timeout(1300); shot(nm)
+        mark("replay finished")
+        pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(900); pg.click(".hnav a.hbtn"); pg.wait_for_selector("[data-testid=login-form]"); pg.wait_for_timeout(1000); shot("03-sign-in")
         pg.click("[data-auth=register]"); pg.wait_for_selector("#reg-user")
         pg.type("#reg-user", "ada_demo", delay=70); pg.type("#reg-pass", PW, delay=40); shot("04-create-account"); pg.wait_for_timeout(400)
         pg.click("#reg-submit"); pg.wait_for_selector("#enter"); pg.wait_for_timeout(700); shot("05-enter-contest"); mark("account created")
@@ -72,7 +72,7 @@ try:
         # phone
         m = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True); mp = m.new_page()
         mshot = lambda n: mp.screenshot(path=f"{OUT}/{n}.png")
-        mp.goto(URL + "/"); mp.wait_for_selector(".scene"); mshot("m0-home-hero"); mp.evaluate("document.querySelector('.scene').scrollIntoView({block: 'center'})"); mp.wait_for_selector('.scene[data-step="6"]'); mp.wait_for_timeout(1000); mshot("m1-home")
+        mp.goto(URL + "/"); mp.wait_for_selector(".film"); mp.wait_for_timeout(1800); mshot("m0-home-hero"); mp.evaluate("scrollTo(0, innerHeight * 3)"); mp.wait_for_timeout(800); mshot("m1-home")
         mp.goto(URL + "/#contest"); mp.wait_for_selector("#login-user"); mshot("m2-sign-in")
         mp.fill("#login-user", "ada_demo"); mp.fill("#login-pass", PW); mp.click("#login-submit"); mp.wait_for_selector("[data-testid=statement]"); mshot("m3-workspace-problem")
         mp.click(".tabs-m button[data-view=code]"); mp.wait_for_timeout(300); mshot("m4-workspace-code")

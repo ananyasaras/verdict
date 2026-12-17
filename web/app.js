@@ -3,7 +3,7 @@
 // output are attacker-controlled. The page's CSP also forbids inline script.
 const $ = (s) => document.querySelector(s);
 const state = { me: null, contest: null, tab: "problem", timers: [], pending: null, attempt: null, lastSubmission: null, demo: false };
-const HOME_ANCHORS = ["#home", "#run-sheet", "#how", "#trust", "#demo", "#practice", "#run"], IN_PAGE = ["#run-sheet", "#how", "#trust", "#demo", "#practice", "#run"];   // in-page anchors of the homepage: the browser scrolls, nothing re-renders
+const HOME_ANCHORS = ["#home", "#top", "#submit", "#judge", "#life", "#safe", "#claims", "#tests", "#fair", "#standings", "#end"], IN_PAGE = HOME_ANCHORS.slice(1);   // in-page anchors of the homepage: the browser scrolls, nothing re-renders
 const LANG_NAME = { python: "Python 3", cpp: "C++17" };
 const clockS = (epoch) => new Date(epoch * 1000).toISOString().slice(11, 19);
 const short = (id) => String(id).slice(0, 8);
