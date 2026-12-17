@@ -10,7 +10,7 @@
    Fonts: Bricolage Grotesque (display), Schibsted Grotesk (UI), IBM Plex Mono (code, timers, numbers); all self-hosted. No inline styles: the page CSP forbids them. */
 :root {
   --ink-950:#07060c; --ink-900:#0e0c16; --ink-800:#171422; --ink-700:#221e30; --paper:#ede9f5;
-  --text:#f3f1f8; --muted:#a9a3bc; --faint:#6f6a82;
+  --text:#f3f1f8; --muted:#a9a3bc; --faint:#8f89a6;
   --violet-300:#b9a6ff; --violet-500:#7c5cff; --violet-600:#6a48f0; --violet-700:#4b2fc9; --violet-900:#2a1a66; --teal-glow:#0b3b3a;
   --accepted:#5fd3c4; --wrong:#ff7a59; --limit:#f6c15b; --compile:#9aa6bc; --queued:#8cc4ff;
   --hair:rgba(255,255,255,.08); --hair-2:rgba(255,255,255,.18);
@@ -283,3 +283,19 @@ th { letter-spacing:.01em; padding-top:var(--s4); padding-bottom:var(--s3); } tb
 .result .empty { color:var(--muted); line-height:1.6; }
 .result .empty::after { content:"The verdict arrives here with its time, memory and a short timeline. You are never shown which hidden test failed."; display:block; margin-top:var(--s4); padding-top:var(--s4); border-top:1px solid var(--hair); font-size:.88rem; color:var(--muted); }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+.entry.glass .hint, .entry.glass .lead { color:#d6d1e4; }
+
+/* target size: 24px minimum everywhere (WCAG 2.5.8), 44px on touch screens */
+.home-link, .hbrand { display:inline-flex; align-items:center; min-height:44px; }
+button.linklike, a.link { min-height:24px; display:inline-flex; align-items:center; }
+button.note { min-width:24px; min-height:24px; }
+.skip { min-height:44px; display:inline-flex; align-items:center; }
+@media (pointer:coarse), (max-width:900px) {
+  button.linklike, a.link { min-height:44px; padding-inline:8px; }
+  button.note { min-width:44px; min-height:44px; }
+  .fresh .ring { width:44px; min-height:44px; height:44px; }
+  button.reveal { min-height:44px; }
+}
+select { border-radius:var(--r-ctl); min-height:40px; }
+@media (pointer:coarse), (max-width:900px) { select { min-height:44px; } }
+.seg { border-radius:8px; } .seg button { border-radius:var(--r-ctl); }

@@ -20,7 +20,7 @@ body.home { background:var(--ink-950); }
 .bgp { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; } .bgp { isolation:isolate; } .bgp img { filter:contrast(1.05) url(#duotone); display:block; width:100%; height:100%; object-fit:cover; }
 .bgp::after { content:""; position:absolute; inset:0; z-index:2; background:rgba(7,6,12,.8); }
 .bgp.clouds::after { background:linear-gradient(rgba(7,6,12,.78), rgba(7,6,12,.9)); } .bgp.summit::after { background:linear-gradient(90deg, rgba(7,6,12,.9), rgba(7,6,12,.82)); }
-.stage > :not(.bgp) { z-index:1; }
+.stage > :not(.bgp):not(.hnav) { z-index:1; }
 
 /* captions, scene numbers, progress rail */
 .eyebrow { margin:0; font:500 .72rem/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
@@ -36,7 +36,7 @@ body.home { background:var(--ink-950); }
 .film:not(.static) :is(.line,.bps,.rows,.mid,.src,.tiny,.rule-list,.board,.lead-sm).in { opacity:1; transform:none; }
 
 /* nav */
-.hnav { position:fixed; z-index:50; top:0; left:0; right:0; height:64px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:var(--s5); padding:0 var(--pad); background:rgba(7,6,12,.86); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--hair); }
+.hnav { position:fixed; z-index:50; top:0; left:0; right:0; height:64px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:var(--s5); padding:0 var(--pad); background:rgba(7,6,12,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--hair); }
 .film { scroll-padding-top:72px; } .scene { scroll-margin-top:72px; }
 .hnav > nav:not(.menu) { display:flex; align-items:center; gap:var(--s5); font-size:.95rem; }
 .hbrand { justify-self:start; color:var(--text); text-decoration:none; font:500 1.5rem/1 var(--display); letter-spacing:-.01em; }
@@ -54,8 +54,8 @@ a.hbtn.ghost { background:transparent; color:var(--text); border-color:var(--hai
 .hero-photo { position:absolute; inset:0; z-index:0; display:block; isolation:isolate; } .hero-photo img { filter:contrast(1.1) brightness(1.1) url(#duotone); display:block; width:100%; height:100%; object-fit:cover; object-position:62% 40%; }
 .hero-photo::after { content:""; position:absolute; inset:0; z-index:2; background:linear-gradient(90deg, rgba(7,6,12,.94) 0%, rgba(7,6,12,.84) 34%, rgba(7,6,12,.5) 66%, rgba(7,6,12,.3) 100%), linear-gradient(0deg, rgba(7,6,12,.9) 0%, rgba(7,6,12,0) 38%); }
 .hero-light { position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0; transition:opacity .5s; mix-blend-mode:screen; background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%), rgba(185,166,255,.22), rgba(124,92,255,.08) 45%, transparent 72%); } .hero-light.on { opacity:1; }
-.hero .stage { z-index:1; justify-content:center; align-items:flex-start; gap:var(--s5); padding-top:clamp(110px,18vh,170px); padding-bottom:clamp(120px,22vh,220px); }
-.hero .stage > * { z-index:1; }
+.hero .stage { justify-content:center; align-items:flex-start; gap:var(--s5); padding-top:clamp(110px,18vh,170px); padding-bottom:clamp(120px,22vh,220px); }
+.hero .stage > :not(.hnav):not(.crystal) { z-index:1; }
 .hero-chip { margin:0; } .hero-chip .chip { font-size:.92rem; }
 .hero h1 { margin:0; font:500 clamp(2.8rem,6.2vw,6rem)/1 var(--display); letter-spacing:-.03em; max-width:none; }
 .hero h1 .hl { display:block; overflow:hidden; padding-bottom:.12em; margin-bottom:-.12em; } .hero h1 .hl > span { display:block; }
@@ -185,3 +185,14 @@ pre.code { margin:0; padding:var(--s5) var(--s5) var(--s4); font-family:var(--mo
 @media (max-width:767px) { .bigmark { position:static; margin:var(--s3) 0 -.05em; font-size:27vw; } .hero .stage { padding-bottom:0; } .hero { overflow:hidden; } }
 .recbadge { color:var(--violet-300); font-weight:600; }
 @media (max-width:900px) { .hnav > nav:not(.menu) { display:none; } .menu-btn { display:inline-flex; } .hnav { grid-template-columns:1fr auto; } }
+
+/* contrast pass: text over photos and glass sits on a darker plate, secondary text never below AA */
+.board { background:linear-gradient(160deg,rgba(14,12,22,.82),rgba(14,12,22,.7)); }
+.rows .muted, .lead-sm, .rule-list p { color:#cfcade; }
+.bp h3 { color:#cfcade; }
+.hero-chip .chip { color:#cfcade; }
+.rail a { width:24px; height:24px; } .rail a::before { inset:9px; } .rail a[aria-current]::before { inset:6px; } .rail .railbar { top:12px; bottom:12px; }
+/* hierarchy: the headline and section titles are the heaviest thing on the screen (Bricolage 700, same file already loaded) */
+.hero h1 { font-weight:700; letter-spacing:-.035em; } h2.mid { font-weight:700; letter-spacing:-.03em; }
+/* before the first view is chosen, reserve nothing: the app header and the sheet around <main> appear together with the content, so the page does not jump */
+body.boot header#top { display:none; } body.boot main { max-width:none; width:100%; margin:0; padding:0; background:none; border:0; border-radius:0; }
