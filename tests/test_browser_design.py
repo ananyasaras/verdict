@@ -88,7 +88,7 @@ def test_invite_only_signup_shows_the_code_field_and_sign_in_needs_no_code(emula
             b = launch(p)
             ctx = b.new_context(); page = ctx.new_page(); page.goto(s.url + "#contest")
             page.wait_for_selector("[data-testid=login-form]")
-            page.click("[data-auth=register]")                                                          # one task per screen: the sign-up tab shows the sign-up form
+            page.click("[data-auth=register]"); page.wait_for_selector("#reg-invite")                                                          # one task per screen: the sign-up tab shows the sign-up form
             assert page.is_visible("#reg-invite") and not page.query_selector("#login-invite") and not page.is_visible("#login-submit")   # only the sign-up form asks
             page.fill("#reg-user", "guest_one"); page.fill("#reg-pass", "a long passphrase 42"); page.fill("#reg-invite", "wrong-code"); page.click("#reg-submit")
             wait_until(lambda: "invite code" in (text_of(page, "[data-testid=register-error]") or ""), 10, "refusal message")

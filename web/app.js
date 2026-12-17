@@ -47,6 +47,19 @@ const every = (ms, fn) => { state.timers.push(setInterval(fn, ms)); };
 const kb = (n) => (n / 1024).toFixed(1);
 const clock = (epoch) => { const d = new Date(epoch * 1000); return d.toISOString().slice(11, 16); };
 
+// "Updated N s ago", with a ring that drains over the refresh interval. Clicking the ring refreshes now. Used by the homepage standings and the leaderboard page.
+function freshness({ testid, interval, refresh, title }) {
+  let lastOk = 0, failing = false;
+  const tpl = document.createElement("template"); tpl.innerHTML = '<svg viewBox="0 0 22 22" aria-hidden="true" focusable="false"><circle class="trk" cx="11" cy="11" r="9"/><circle class="drain" cx="11" cy="11" r="9" pathLength="100"/></svg>';
+  const ring = h("button", { type: "button", class: "ring", "aria-label": "Refresh now", title: "Refresh now", onclick: () => refresh() }, tpl.content.firstChild);
+  const text = h("span", { "data-testid": testid, role: "status" }, "Loading…"); if (title) text.title = title;
+  const el = h("span", { class: "fresh" }, ring, text);
+  el.style.setProperty("--dur", `${interval}ms`);
+  const restart = () => { ring.classList.remove("run"); void ring.offsetWidth; ring.classList.add("run"); };
+  const paint = () => { if (!lastOk) return; const n = Math.round((Date.now() - lastOk) / 1000), ago = n < 2 ? "just now" : `${n} s ago`; el.classList.toggle("bad", failing); text.textContent = failing ? `Reconnecting… board from ${ago}` : `Updated ${ago}`; };
+  return { el, paint, ok() { failing = false; lastOk = Date.now(); restart(); paint(); }, fail() { failing = true; if (!lastOk) text.textContent = "Standings unavailable"; restart(); paint(); } };
+}
+
 // ---------------------------------------------------------------------------------------------------- shell
 function renderShell() {
   const nav = $("#nav"); nav.replaceChildren();
@@ -86,6 +99,8 @@ function authForm(kind, onDone) {
   const isReg = kind === "register";
   const user = h("input", { type: "text", id: `${isReg ? "reg" : "login"}-user`, name: "username", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, maxlength: 20 });
   const pass = h("input", { type: "password", id: `${isReg ? "reg" : "login"}-pass`, name: "password", autocomplete: isReg ? "new-password" : "current-password", required: true, maxlength: 128 });
+  const reveal = h("button", { type: "button", class: "reveal", "aria-controls": pass.id, "aria-pressed": "false", onclick: () => { const show = pass.type === "password"; pass.type = show ? "text" : "password"; reveal.textContent = show ? "Hide" : "Show"; reveal.setAttribute("aria-pressed", String(show)); } }, "Show");
+  const passBox = h("div", { class: "pw" }, pass, reveal);
   const invite = isReg && state.contest.invite_required ? h("input", { type: "text", id: "reg-invite", name: "invite", autocomplete: "off", autocapitalize: "none", spellcheck: "false", required: true, maxlength: 200 }) : null;
   const errBox = h("div", { role: "alert", class: "field-err", "data-testid": `${kind}-error` });
   const btn = h("button", { type: "submit", class: "primary", id: `${isReg ? "reg" : "login"}-submit` }, isReg ? "Create account" : "Sign in");
@@ -93,53 +108,46 @@ function authForm(kind, onDone) {
   const fields = [user, pass, ...(invite ? [invite] : [])];
   const clearError = () => { errBox.replaceChildren(); fields.forEach((f) => { f.removeAttribute("aria-invalid"); f.removeAttribute("aria-describedby"); }); };
   const showError = (message, code) => {
-    const target = /invite/i.test(message) && invite ? invite : /^choose a username|username is taken/i.test(message) ? user : code === "username_taken" ? user : /password/i.test(message) || code === "bad_credentials" || code === "locked" ? pass : null;
+    const target = /invite/i.test(message) && invite ? invite : /^choose a username|^enter your username|username is taken/i.test(message) ? user : code === "username_taken" ? user : /password/i.test(message) || code === "bad_credentials" || code === "locked" ? pass : null;
     errBox.id = `${kind}-err`; errBox.replaceChildren(h("div", { class: "msg error" }, message));
-    if (target) { target.setAttribute("aria-invalid", "true"); target.setAttribute("aria-describedby", errBox.id); target.after(errBox); target.focus(); } else btn.closest(".row").before(errBox);
+    if (target) { target.setAttribute("aria-invalid", "true"); target.setAttribute("aria-describedby", errBox.id); (target.closest(".pw") || target).after(errBox); target.focus(); } else btn.closest(".row").before(errBox);
   };
   const form = h("form", { class: "panel", "data-testid": `${kind}-form`, novalidate: true, oninput: () => { if (errBox.firstChild) clearError(); }, onsubmit: async (e) => {
-    e.preventDefault(); clearError(); btn.disabled = true;
+    e.preventDefault(); clearError();
+    if (!user.value.trim()) return showError("Enter your username.");
+    if (!pass.value) return showError("Enter your password.");
+    btn.disabled = true; btn.setAttribute("aria-busy", "true");
     const r = await api("POST", isReg ? "/api/register" : "/api/login", { username: user.value, password: pass.value, ...(invite ? { invite: invite.value } : {}) });
-    btn.disabled = false;
+    btn.disabled = false; btn.removeAttribute("aria-busy");
     if (!r.ok) { showError((r.data && r.data.message) || "Could not do that. Try again.", r.data && r.data.error); return; }
     try { localStorage.setItem("verdict-last-user", user.value.trim().toLowerCase()); } catch (_) { /* private mode */ }
-    pass.value = ""; if (invite) invite.value = ""; state.pending = null; state.attempt = null; state.attemptNo = 0; state.lastSubmission = null;
+    pass.type = "password"; pass.value = ""; if (invite) invite.value = ""; state.pending = null; state.attempt = null; state.attemptNo = 0; state.lastSubmission = null;
     onDone();
   } },
     h("h2", {}, isReg ? "Create account" : "Sign in"),
     h("label", { for: user.id }, "Username"), user,
     isReg ? h("div", { class: "hint" }, "3 to 20 characters: lowercase letters, digits, underscore.") : "",
-    h("label", { for: pass.id }, "Password"), pass,
+    h("label", { for: pass.id }, "Password"), passBox,
     isReg ? h("div", { class: "hint" }, "At least 8 characters. Use something you do not use anywhere else.") : "",
     invite ? [h("label", { for: "reg-invite" }, "Invite code"), invite, h("div", { class: "hint" }, "This contest is invite-only. The organizer gives you the code.")] : "",
     errBox, h("div", { class: "row" }, btn));
   return form;
 }
 
-async function viewLogin(main, which) {
-  const wrap = h("div", { class: "entry" });
-  const login = authForm("login", boot), reg = authForm("register", boot);
+async function viewLogin(main, which) {                       // two pages with one layout: #contest signs in, #register creates an account; each links to the other
+  const kind = which === "register" ? "register" : "login", isReg = kind === "register";
+  const form = authForm(kind, () => { history.replaceState(null, "", "#contest"); return boot(); });
   let last = ""; try { last = localStorage.getItem("verdict-last-user") || ""; } catch (_) { /* none */ }
-  login.querySelector("input[name=username]").value = last;                // a returning contestant only types the password
-  const forms = { login, register: reg }, names = { login: "Sign in", register: "Create account" };
-  const tabBtns = {};
-  const show = (k, focus) => {
-    for (const id of Object.keys(forms)) { forms[id].hidden = id !== k; tabBtns[id].setAttribute("aria-selected", String(id === k)); tabBtns[id].tabIndex = id === k ? 0 : -1; }
-    if (focus) (k === "login" && last ? login.querySelector("input[type=password]") : forms[k].querySelector("input")).focus();
-  };
-  const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Sign in or create an account" },
-    Object.keys(forms).map((k) => (tabBtns[k] = h("button", { role: "tab", type: "button", id: `tab-${k}`, "data-auth": k, "aria-controls": `form-${k}`, onclick: () => show(k, true),
-      onkeydown: (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const o = k === "login" ? "register" : "login"; show(o, false); tabBtns[o].focus(); e.preventDefault(); } } }, names[k]))));
-  for (const k of Object.keys(forms)) {
-    forms[k].id = `form-${k}`; forms[k].setAttribute("role", "tabpanel"); forms[k].setAttribute("aria-labelledby", `tab-${k}`);
-    forms[k].querySelector("h2").className = "sr";                           // the tab already names the task
-    forms[k].append(h("p", { class: "switch" }, k === "login" ? "New here? " : "Already have an account? ",
-      h("button", { class: "linklike", type: "button", onclick: () => show(k === "login" ? "register" : "login", true) }, k === "login" ? "Create an account" : "Sign in")));
-  }
-  wrap.append(h("h1", {}, "Open the contest"),
-              h("p", { class: "lead" }, `${state.contest.name}. Sign in to pick up where you left off, or create an account to take part. The leaderboard is public.`), tabs, login, reg);
+  if (!isReg) form.querySelector("input[name=username]").value = last;          // a returning contestant only types the password
+  form.querySelector("h2").className = "sr";
+  form.append(h("p", { class: "switch" }, isReg ? "Already have an account? " : "Don't have an account? ", h("a", { class: "link", href: isReg ? "#contest" : "#register", "data-auth": isReg ? "login" : "register" }, isReg ? "Sign in" : "Create one")));
+  document.title = isReg ? "Create account · verdict" : "Sign in · verdict";
+  const entry = h("div", { class: "entry" }, h("h1", {}, isReg ? "Create your account" : "Open the contest"),
+    h("p", { class: "lead" }, isReg ? `${state.contest.name}. One account for the contest; the leaderboard stays public.` : `${state.contest.name}. Sign in to pick up where you left off. The leaderboard is public.`), form);
+  const pic = h("picture", {}, h("source", { srcset: "/img/peak.webp", type: "image/webp" }), h("img", { src: "/img/peak.jpg", alt: "", width: "1400", height: "933", loading: "lazy", decoding: "async" }));
+  const wrap = h("div", { class: "auth-split" }, entry, h("figure", { class: "auth-photo", "aria-hidden": "false" }, pic, h("figcaption", {}, photoLink("peak"))));
   main.append(wrap);
-  show(which === "register" ? "register" : "login", true);
+  (!isReg && last ? form.querySelector("input[type=password]") : form.querySelector("input")).focus();
   if (!state.contest.demo) return;                                  // identities exist only when the server was started in DEMO/TEST mode
   const r = await api("GET", "/api/dev/identities");
   if (!r.ok) return;
@@ -147,7 +155,7 @@ async function viewLogin(main, which) {
   const box = h("div", { class: "panel mt", "data-testid": "demo-identities" }, h("h2", {}, "Demo identities"),
     h("p", { class: "msg warn" }, "DEMO MODE. No passwords here and nothing is real: pick who you want to be. A normal server does not offer this."));
   for (const i of r.data.identities) box.append(h("button", { class: "ident", "data-user": i.user, onclick: () => demoLogin(i.user) }, `${i.name} · ${i.role}`));
-  wrap.append(box);
+  entry.append(box);
 }
 async function demoLogin(user) {
   const r = await api("POST", "/api/dev/login", { user });
@@ -254,11 +262,12 @@ async function viewProblem(main) {
   update(); resume(); tickCool();
 
   async function submit() {
-    btn.disabled = true; srv.replaceChildren();
+    btn.disabled = true; btn.setAttribute("aria-busy", "true"); srv.replaceChildren();
     const snap = { lang: lang.value, source: src.value };
     // A retry of the SAME code reuses the id, so a lost confirmation is recovered (the server returns the same submission). Edited code is a NEW attempt.
     if (!state.pending || state.pending.lang !== snap.lang || state.pending.source !== snap.source) state.pending = { id: crypto.randomUUID(), ...snap };
     const r = await api("POST", "/api/submissions", { label, lang: snap.lang, source: snap.source, client_id: state.pending.id });
+    btn.removeAttribute("aria-busy");
     if (!r.ok) {
       if (r.data && r.data.error === "too_soon" && r.data.retry_after_s) startCooldown(r.data.retry_after_s);
       srv.replaceChildren(h("div", { class: "msg error", "data-testid": "form-error" }, (r.data && r.data.message) || "Could not submit. Try again."));
@@ -414,16 +423,13 @@ function boardTable(b) {
 }
 
 async function viewBoard(main) {
-  const fresh = h("span", { class: "chip live", "data-testid": "refreshed", role: "status" }, "Loading…");
-  main.append(h("div", { class: "row between flush" }, h("h2", {}, "Leaderboard"), fresh), h("p", { class: "lead-sm" }, "Ranked by problems solved, then by lower penalty (minutes)."));
+  const fresh = freshness({ testid: "refreshed", interval: 2000, refresh: () => load(), title: "Measured by this browser: time since the last successful refresh. The browser asks every 2 s; the server may serve a board a few seconds old." });
+  main.append(h("div", { class: "row between flush" }, h("h2", {}, "Leaderboard"), fresh.el), h("p", { class: "lead-sm" }, "Ranked by problems solved, then by lower penalty (minutes)."));
   const box = h("div", {}); main.append(box);
-  let lastOk = 0, failing = false;
-  const ago = () => { const n = Math.round((Date.now() - lastOk) / 1000); return n < 2 ? "just now" : `${n} s ago`; };
-  const paintFresh = () => { if (!lastOk) return; fresh.className = "chip " + (failing ? "warn" : "live"); fresh.textContent = failing ? `Reconnecting… showing the board from ${ago()}` : `Updated ${ago()}`; fresh.title = "Measured by this browser: time since the last successful refresh. The browser asks every 2 s; the server may serve a board a few seconds old."; };
   const load = async () => {
     const r = await api("GET", "/api/board");
-    if (!r.ok) { failing = true; paintFresh(); return; }           // keep the last good board on screen
-    failing = false; lastOk = Date.now(); paintFresh();
+    if (!r.ok) { fresh.fail(); return; }           // keep the last good board on screen
+    fresh.ok();
     const sig = JSON.stringify([r.data.frozen, r.data.rows]);
     if (sig === box.dataset.sig && box.firstChild) return;
     box.dataset.sig = sig;
@@ -440,7 +446,7 @@ async function viewBoard(main) {
     if (openKey) { const [u, ci] = openKey.split("|"); const tr = box.querySelector(`tr[data-user="${CSS.escape(u)}"]`); const b = tr && tr.cells[+ci] && tr.cells[+ci].querySelector("button.note"); if (b) { b.classList.add("open"); placeTip(b); } }
     if (active) { const [u, ci] = active.split("|"); const tr = box.querySelector(`tr[data-user="${CSS.escape(u)}"]`); const b = tr && tr.cells[+ci] && tr.cells[+ci].querySelector("button.note"); if (b) b.focus(); }
   };
-  await load(); every(2000, load); every(1000, paintFresh);
+  await load(); every(2000, load); every(1000, fresh.paint);
 }
 
 async function viewAdmin(main) {
@@ -498,9 +504,10 @@ async function boot() {
   state.me = me.ok ? me.data : null;
   await devPanel();
   const hash = location.hash;                                        // #home, #how, #demo: the public homepage. #contest: sign in / the contest. #leaderboard: the public board.
-  if (HOME_ANCHORS.includes(hash) || (!state.me && hash !== "#contest" && hash !== "#leaderboard")) { await go("home"); if (hash !== "#home" && HOME_ANCHORS.includes(hash)) document.getElementById(hash.slice(1)).scrollIntoView(); return; }
+  if (HOME_ANCHORS.includes(hash) || (!state.me && hash !== "#contest" && hash !== "#leaderboard" && hash !== "#register")) { await go("home"); if (hash !== "#home" && HOME_ANCHORS.includes(hash)) document.getElementById(hash.slice(1)).scrollIntoView(); return; }
   if (hash === "#leaderboard") return go("board");
-  go(!state.me ? "login" : state.me.role === "organizer" ? "admin" : state.me.entered ? "problem" : "enter");
+  if (!state.me) return go("login", hash === "#register" ? "register" : "");
+  go(state.me.role === "organizer" ? "admin" : state.me.entered ? "problem" : "enter");
 }
 window.addEventListener("hashchange", () => { if (!IN_PAGE.includes(location.hash)) boot(); });   // #how and #demo are in-page anchors: the browser scrolls, nothing re-renders
 boot();

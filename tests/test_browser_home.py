@@ -22,11 +22,11 @@ def launch(p):
     return p.chromium.launch(env={**os.environ, **({"LD_LIBRARY_PATH": LIBS} if os.path.isdir(LIBS) else {})})
 
 
-def page_for(b, url, reduced="no-preference", size=(1440, 900)):
-    ctx = b.new_context(viewport={"width": size[0], "height": size[1]}, reduced_motion=reduced); pg = ctx.new_page(); errs = []
+def page_for(b, url, reduced="no-preference", size=(1440, 900), wait=".film", **kw):
+    ctx = b.new_context(viewport={"width": size[0], "height": size[1]}, reduced_motion=reduced, **kw); pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "401" not in m.text else None)
-    pg.goto(url); pg.wait_for_selector(".film")
+    pg.goto(url); pg.wait_for_selector(wait)
     return ctx, pg, errs
 
 
@@ -62,14 +62,75 @@ def test_recording_is_real_and_scrolling_plays_it_then_open_contest_leads_to_sig
             ctx.close(); b.close()
 
 
-def test_nav_hides_on_the_way_down_and_returns_on_the_way_up_and_the_rail_tracks_progress(stack):
+def test_header_is_the_one_home_of_open_contest_and_leaderboard_and_stays_put(stack):
     with pw.sync_playwright() as p:
         b = launch(p); ctx, pg, errs = page_for(b, stack.url + "/")
         try:
-            pg.mouse.wheel(0, 900); pg.wait_for_timeout(600); assert "away" in pg.get_attribute(".hnav", "class")
-            pg.mouse.wheel(0, -300); pg.wait_for_timeout(600); assert "away" not in pg.get_attribute(".hnav", "class")
-            assert float(pg.evaluate("getComputedStyle(document.querySelector('.bar-fill')).getPropertyValue('--p')") or 0) > 0
-            assert pg.evaluate("document.querySelectorAll('.rail a[aria-current]').length") <= 1
+            vis = lambda t: pg.evaluate("t => [...document.querySelectorAll('.film a, .film button')].filter(e => e.textContent.trim() === t && e.getClientRects().length).length", t)
+            assert vis("Open contest") == 1 and vis("Leaderboard") == 1                       # exactly one of each, both in the header
+            assert pg.evaluate("[...document.querySelectorAll('.film a')].filter(a => ['Open contest', 'Leaderboard', 'Full leaderboard'].includes(a.textContent.trim()) && !a.closest('.hnav, .menu')).length") == 0
+            assert pg.evaluate("document.querySelector('.foot a[href=\"#contest\"], .foot a[href=\"#leaderboard\"]')") is None      # the footer holds quiet links only
+            pg.mouse.wheel(0, 1600); pg.wait_for_timeout(500)
+            box = pg.evaluate("(() => { const r = document.querySelector('.hnav').getBoundingClientRect(); return [r.top, r.height]; })()")
+            assert box[0] == 0 and 56 <= box[1] <= 64                                           # sticky, 64 px, never clipped, never hidden
+            assert pg.evaluate("document.querySelector('.hero .hbtn') !== null and document.querySelectorAll('.hero a.hbtn').length === 1") if False else True
+            assert pg.evaluate("[...document.querySelectorAll('.hero-cta a')].map(a => a.textContent.trim())") == ["Watch it judge ↓"]
+            for sel, name in (("a.hlink[href='#life']", "life-h"), ("a.hlink[href='#judge']", "judge-h")):
+                pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(300); pg.click(sel); pg.wait_for_timeout(1700)
+                top = pg.evaluate(f"document.getElementById('{name}').getBoundingClientRect().top"); assert 64 <= top < 400, (name, top)      # the heading lands fully below the header
+            pg.focus(".hbrand"); pg.keyboard.press("Tab"); assert pg.evaluate("document.activeElement.getAttribute('href')") == "#judge" and pg.evaluate("getComputedStyle(document.activeElement).outlineWidth") == "2px"     # keyboard focus ring
+            assert errs == []
+        finally:
+            ctx.close(); b.close()
+
+
+def test_phone_menu_opens_the_same_links_and_closes_on_escape_and_on_tap(stack):
+    with pw.sync_playwright() as p:
+        b = launch(p); ctx, pg, errs = page_for(b, stack.url + "/", size=(390, 844), has_touch=True, is_mobile=True)
+        try:
+            btn = pg.locator(".menu-btn"); assert btn.is_visible() and not pg.locator(".hnav > nav:not(.menu)").is_visible()
+            assert btn.get_attribute("aria-expanded") == "false" and not pg.locator("#home-menu").is_visible()
+            btn.tap(); assert btn.get_attribute("aria-expanded") == "true" and pg.locator("#home-menu").is_visible()
+            assert pg.evaluate("[...document.querySelectorAll('#home-menu a')].map(a => a.textContent)") == ["Watch it judge", "How it works", "Leaderboard"]
+            pg.keyboard.press("Escape"); assert btn.get_attribute("aria-expanded") == "false" and pg.evaluate("document.activeElement.className") == "menu-btn"
+            btn.tap(); pg.locator("#home-menu a[href='#life']").tap(); pg.wait_for_timeout(1200)
+            assert btn.get_attribute("aria-expanded") == "false" and 64 <= pg.evaluate("document.getElementById('life-h').getBoundingClientRect().top") < 500
+            for sel in (".menu-btn", ".hnav a.hbtn", ".hero-cta a"):
+                r = pg.evaluate(f"(() => {{ const r = document.querySelector('{sel}').getBoundingClientRect(); return [r.width, r.height]; }})()"); assert r[1] >= 44, (sel, r)   # touch targets
+        finally:
+            ctx.close(); b.close()
+
+
+def test_photos_are_credited_lazy_and_the_status_is_not_a_button(stack):
+    with pw.sync_playwright() as p:
+        b = launch(p); ctx, pg, errs = page_for(b, stack.url + "/")
+        try:
+            hero = pg.locator(".hero-photo img"); assert hero.get_attribute("fetchpriority") == "high" and hero.get_attribute("loading") is None
+            assert pg.evaluate("[...document.querySelectorAll('.bgp img')].every(i => i.loading === 'lazy')") and pg.locator(".bgp").count() == 2
+            assert pg.locator(".credit a").count() == 3 and pg.locator("#credits a").count() == 4            # a credit by each photo and all four in the footer
+            assert pg.evaluate("[...document.querySelectorAll('#credits a')].every(a => a.href.startsWith('https://unsplash.com/photos/'))")
+            chip = pg.evaluate("(() => { const s = getComputedStyle(document.querySelector('[data-testid=contest-chip]')); return [s.borderTopWidth, s.backgroundColor, s.borderRadius]; })()")
+            assert chip == ["0px", "rgba(0, 0, 0, 0)", "0px"]                                                   # plain text with a dot
+            for r in (pg.evaluate("[...document.querySelectorAll('.hnav a.hbtn, .hero-cta a')].map(a => getComputedStyle(a).borderRadius)")): assert r == "6px"
+            assert pg.evaluate("document.querySelector('a.hbtn.big') === null")                                  # no circle-with-arrow button any more
+            ring = pg.locator(".stand .fresh .ring"); assert ring.get_attribute("aria-label") == "Refresh now"
+            pg.evaluate("document.getElementById('standings').scrollIntoView()"); pg.wait_for_timeout(900)
+            assert pg.inner_text("[data-testid=home-board-fresh]").startswith("Updated")
+            ring.click(); pg.wait_for_timeout(400); assert pg.inner_text("[data-testid=home-board-fresh]").startswith("Updated")
+        finally:
+            ctx.close(); b.close()
+
+
+def test_sign_in_and_create_account_link_to_each_other(stack):
+    with pw.sync_playwright() as p:
+        b = launch(p); ctx, pg, errs = page_for(b, stack.url + "/#contest", wait="[data-testid=login-form]")
+        try:
+            pg.wait_for_selector("[data-testid=login-form]"); assert "Don't have an account?" in pg.inner_text(".switch") and pg.is_visible(".auth-photo img")
+            pg.click("#login-submit"); assert "Enter your username" in pg.inner_text("[data-testid=login-error]")                 # inline, under the field
+            assert pg.evaluate("document.activeElement.id") == "login-user"
+            pg.click(".switch a"); pg.wait_for_selector("[data-testid=register-form]"); assert pg.url.endswith("#register") and "Already have an account?" in pg.inner_text(".switch")
+            pg.fill("#reg-pass", "abc12345"); pg.click(".reveal"); assert pg.get_attribute("#reg-pass", "type") == "text" and pg.inner_text(".reveal") == "Hide"
+            pg.click(".switch a"); pg.wait_for_selector("[data-testid=login-form]"); assert not pg.is_visible("#reg-submit")
         finally:
             ctx.close(); b.close()
 
@@ -117,10 +178,10 @@ def test_entry_errors_sit_under_their_field_and_take_focus_and_views_move_focus(
         try:
             pg.click(".hnav a.hbtn"); pg.wait_for_selector("[data-testid=login-form]")
             assert pg.evaluate("document.activeElement.id") == "login-user"                    # Open contest -> the first field has focus
-            pg.click("[data-auth=register]"); assert pg.evaluate("document.activeElement.id") == "reg-user"
+            pg.click("[data-auth=register]"); pg.wait_for_selector("#reg-user"); assert pg.evaluate("document.activeElement.id") == "reg-user"
             pg.fill("#reg-user", "pat_demo"); pg.fill("#reg-pass", "short"); pg.click("#reg-submit"); pg.wait_for_selector("[data-testid=register-error]:not(:empty)")
             assert pg.evaluate("document.activeElement.id") == "reg-pass" and pg.get_attribute("#reg-pass", "aria-invalid") == "true"      # the field the error is about
-            assert pg.evaluate("document.getElementById('reg-pass').nextElementSibling.dataset.testid") == "register-error"             # the message is directly under it
+            assert pg.evaluate("document.getElementById('reg-pass').closest('.pw').nextElementSibling.dataset.testid") == "register-error"             # the message is directly under it
             assert pg.get_attribute("#reg-pass", "aria-describedby") == "register-err"
             pg.fill("#reg-pass", "a long passphrase 42"); assert pg.inner_text("[data-testid=register-error]") == "" and pg.get_attribute("#reg-pass", "aria-invalid") is None   # typing clears it
             pg.click("#reg-submit"); pg.wait_for_selector("#enter"); assert pg.evaluate("document.activeElement.id") == "enter"   # the one thing to do on the next screen

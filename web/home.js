@@ -23,13 +23,18 @@ const wordmark = (cls) => h("span", { class: cls, translate: "no" }, "verdict", 
 const cap = (pos, text) => h("p", { class: `cap ${pos}` }, text);
 const sceneNo = (n, total) => h("p", { class: "no", "aria-hidden": "true" }, `${String(n).padStart(2, "0")}/${String(total).padStart(2, "0")}`);
 
+const NAV_LINKS = [["#judge", "Watch it judge"], ["#life", "How it works"], ["#leaderboard", "Leaderboard"]];
 function homeNav() {
+  const panel = h("nav", { class: "menu", id: "home-menu", "aria-label": "Homepage menu", hidden: true }, NAV_LINKS.map(([href, t]) => h("a", { href }, t)));
+  const btn = h("button", { type: "button", class: "menu-btn", "aria-expanded": "false", "aria-controls": "home-menu", "aria-label": "Menu" }, h("span", { class: "bars", "aria-hidden": "true" }));
+  const set = (open, back) => { btn.setAttribute("aria-expanded", String(open)); panel.hidden = !open; if (!open && back) btn.focus(); };
+  btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true", false));
+  panel.addEventListener("click", (e) => { if (e.target.closest("a")) set(false, false); });                 // tapping a link closes the menu
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true" && btn.isConnected) { set(false, true); } });
   return h("header", { class: "hnav" },
     h("a", { class: "hbrand", href: "#top", "aria-label": "verdict: back to the top" }, wordmark("wm")),
-    h("nav", { "aria-label": "Homepage" },
-      h("a", { class: "hlink", href: "#judge" }, "Watch it judge"), h("a", { class: "hlink", href: "#life" }, "How it works"),
-      h("a", { class: "hlink", href: "#contest" }, "Contest"), h("a", { class: "hlink", href: "#leaderboard" }, "Leaderboard")),
-    h("a", { class: "hbtn", href: "#contest" }, "Open contest"));
+    h("nav", { "aria-label": "Homepage" }, NAV_LINKS.map(([href, t]) => h("a", { class: "hlink", href }, t))),
+    h("div", { class: "hactions" }, h("a", { class: "hbtn", href: "#contest" }, "Open contest"), btn), panel);
 }
 
 // ------------------------------------------------------------------------------------------------ scene 0: the intro (about 1.2 s, once per session, never blocks)
@@ -85,18 +90,34 @@ function judgeScene(run, crystal, flash) {
   return { win, render };
 }
 
+// ------------------------------------------------------------------------------------------------ photos (Unsplash License; credited next to each one and in the footer)
+const PHOTOS = {
+  hero: { who: "Sirisvisual", url: "https://unsplash.com/photos/JVqJU4PyRoA", w: 2400, h: 1600 },
+  clouds: { who: "Aydin Hassan", url: "https://unsplash.com/photos/1eW9dq_3yBk", w: 1600, h: 900 },
+  summit: { who: "Simon Infanger", url: "https://unsplash.com/photos/C8JCb3rYZiQ", w: 2000, h: 811 },
+  peak: { who: "Pascal Debrunner", url: "https://unsplash.com/photos/xsbLx28ewOw", w: 1400, h: 933 },
+};
+const photoLink = (k) => h("a", { href: PHOTOS[k].url, target: "_blank", rel: "noopener noreferrer" }, `Photo: ${PHOTOS[k].who} on Unsplash`);
+const credit = (k, pos) => h("p", { class: `credit ${pos}` }, photoLink(k));
+function photo(k) {              // a full-bleed <picture> (WebP with a JPG fallback); the hero one is the largest paint, so it loads first
+  const P = PHOTOS[k], eager = k === "hero", mob = eager ? [h("source", { media: "(max-width: 700px)", srcset: "/img/hero-m.webp", type: "image/webp" }), h("source", { media: "(max-width: 700px)", srcset: "/img/hero-m.jpg" })] : [];
+  const img = h("img", { src: `/img/${k}.jpg`, alt: "", width: String(P.w), height: String(P.h), decoding: "async" });
+  if (eager) img.setAttribute("fetchpriority", "high"); else img.setAttribute("loading", "lazy");
+  return h("picture", { class: eager ? "hero-photo" : `bgp ${k}`, "aria-hidden": "true" }, ...mob, h("source", { srcset: `/img/${k}.webp`, type: "image/webp" }), img);
+}
+
 // ------------------------------------------------------------------------------------------------ the scenes
 function heroScene(chip, crystalHost) {
   return h("section", { class: "scene hero", id: "top", "aria-label": "Verdict" },
-    h("div", { class: "stage" },
+    photo("hero"), h("div", { class: "stage" },
       homeNav(), crystalHost,
       h("p", { class: "bigmark", "aria-hidden": "true", translate: "no" }, "verdict", h("span", { class: "colon" }, ":")),
       h("h1", {}, "Solve a problem. ", h("br"), "Climb the standings."),
       h("p", { class: "hero-sub" }, "Submit Python or C++, watch a sandboxed judge run it against hidden tests, and see the ICPC-style standings move."),
       h("div", { class: "hero-cta" },
         h("span", { class: "chip" + (chip.live ? " live" : ""), "data-testid": "contest-chip" }, h("i", { "aria-hidden": "true" }), chip.text),
-        h("a", { class: "hbtn big", href: "#contest" }, "Open contest"), h("a", { class: "hbtn ghost big", href: "#leaderboard" }, "Leaderboard")),
-      cap("tl", state.contest.name), cap("br", "ICPC rules · live standings"), h("a", { class: "cue", href: "#submit" }, "Scroll to judge ", h("span", { "aria-hidden": "true" }, "↓"))));
+        h("a", { class: "hbtn ghost", href: "#judge" }, "Watch it judge ", h("span", { "aria-hidden": "true" }, "↓"))),
+      cap("tl", state.contest.name), cap("br", "ICPC rules · live standings"), credit("hero", "bl"), h("a", { class: "cue", href: "#submit" }, "Scroll to judge ", h("span", { "aria-hidden": "true" }, "↓"))));
 }
 
 function submitScene(crystalHost) {
@@ -132,8 +153,8 @@ function lifeScene() {
   const box = h("div", { class: "selbox", "aria-hidden": "true" }, ...["tl", "tr", "bl", "br"].map((c) => h("i", { class: `h ${c}` })));
   const track = h("div", { class: "track" }, cards, box);
   return h("section", { class: "scene pin len-300", id: "life", "data-glow": "a", "aria-labelledby": "life-h" },
-    h("div", { class: "stage" }, sceneNo(4, 9), cap("tl", "How it works"), h("h2", { id: "life-h", class: "mid" }, "Life of a submission."),
-      h("div", { class: "gallery" }, track), cap("br", "Screenshots of this app, from a real run")));
+    h("div", { class: "stage" }, photo("clouds"), sceneNo(4, 9), cap("tl", "How it works"), h("h2", { id: "life-h", class: "mid" }, "Life of a submission."),
+      h("div", { class: "gallery" }, track), cap("br", "Screenshots of this app, from a real run"), credit("clouds", "bl")));
 }
 
 function safeScene() {
@@ -179,33 +200,32 @@ function fairScene() {
 }
 
 function standingsScene() {
-  const box = h("div", { class: "rows", "aria-live": "polite" }, h("p", { class: "muted" }, "Loading the standings…")), when = h("span", { class: "chip live", "data-testid": "home-board-fresh" }, "Loading…");
+  const box = h("div", { class: "rows", "aria-live": "polite" }, h("p", { class: "muted" }, "Loading the standings…")), fresh = freshness({ testid: "home-board-fresh", interval: 3000, refresh: () => stand.refresh && stand.refresh() });
   const ended = Date.now() / 1000 >= state.contest.end;
-  return { box, when, el: h("section", { class: "scene stand", id: "standings", "data-glow": "a", "aria-labelledby": "stand-h" },
-    h("div", { class: "stage flow" }, sceneNo(9, 9), cap("tl", ended ? "Final standings" : "Live standings"),
-      h("div", { class: "between" }, h("h2", { id: "stand-h", class: "mid" }, ended ? "How it ended." : "Where it stands."), when), box,
-      h("p", { class: "line ctas" }, h("a", { class: "hbtn ghost big", href: "#leaderboard" }, "Full leaderboard"), h("a", { class: "hbtn big", href: "#contest" }, "Open contest")))) };
+  const stand = { box, fresh, refresh: null, el: null }; stand.el = h("section", { class: "scene stand", id: "standings", "data-glow": "a", "aria-labelledby": "stand-h" },
+    h("div", { class: "stage flow" }, photo("summit"), sceneNo(9, 9), cap("tl", ended ? "Final standings" : "Live standings"),
+      h("div", { class: "between" }, h("h2", { id: "stand-h", class: "mid" }, ended ? "How it ended." : "Where it stands."), fresh.el), box, credit("summit", "bl")));
+  return stand;
 }
 
 function footScene() {
+  const names = Object.keys(PHOTOS).map((k) => photoLink(k));
   return h("footer", { class: "scene foot", id: "end" },
     h("div", { class: "stage" }, h("p", { class: "foot-mark", "aria-hidden": "true", translate: "no" }, h("span", { class: "out" }, "verdict:"), h("span", { class: "fill" }, "verdict:")),
-      h("div", { class: "foot-row" }, h("a", { class: "hbtn big", href: "#contest" }, "Open contest"),
-        h("nav", { class: "foot-links", "aria-label": "Footer" }, h("a", { href: "#leaderboard" }, "Leaderboard"), h("a", { href: "#life" }, "How it works"), h("a", { href: "#judge" }, "Watch it judge"))),
+      h("p", { class: "fine", id: "credits" }, "Photos, all from Unsplash and used under the Unsplash License: ", names.flatMap((n, i) => (i ? [" · ", n] : [n])), "."),
       h("p", { class: "fine" }, `${state.contest.name}. Fonts: Bricolage Grotesque, Schibsted Grotesk and IBM Plex Mono (SIL OFL).`)));
 }
 
 // ------------------------------------------------------------------------------------------------ the engine
 function engine(film, scenes) {
   const mq = matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)");
-  const rail = film.querySelector(".rail"), dots = [...rail.querySelectorAll("a")], hdr = film.querySelector(".hnav"), prog = rail.querySelector(".bar-fill");
+  const rail = film.querySelector(".rail"), dots = [...rail.querySelectorAll("a")], prog = rail.querySelector(".bar-fill");
   let ticking = false, lastY = scrollY, active = null;
   const pinned = [...film.querySelectorAll(".scene.pin")], all = [...film.querySelectorAll(".scene")];
   function tick() {
     ticking = false;
     const vh = innerHeight, y = scrollY, doc = document.documentElement.scrollHeight - vh, st = film.classList.contains("static");
     prog.style.setProperty("--p", String(doc > 0 ? y / doc : 0));
-    if (y > 120 && y > lastY + 4) hdr.classList.add("away"); else if (y < lastY - 4 || y < 120) hdr.classList.remove("away");      // the nav hides on the way down, returns on the way up
     lastY = y;
     let cur = null;
     for (const s of all) { const r = s.getBoundingClientRect(); if (r.top < vh * 0.5 && r.bottom > vh * 0.5) cur = s; }
@@ -263,17 +283,15 @@ async function viewHome(main) {
   const zoom = () => { const r = macroEl.getBoundingClientRect(), k = clamp01(1 - r.bottom / (innerHeight + r.height)); macroEl.style.setProperty("--z", String(1 + 0.15 * (film.classList.contains("static") ? 0 : k))); };
   addEventListener("scroll", zoom, { passive: true }); zoom();
 
-  let lastOk = 0, failing = false;
-  const paintWhen = () => { if (!lastOk) return; const n = Math.round((Date.now() - lastOk) / 1000); stand.when.textContent = failing ? `Reconnecting… board from ${n} s ago` : `Updated ${n < 2 ? "just now" : n + " s ago"}`; stand.when.className = "chip " + (failing ? "warn" : "live"); };
   const loadBoard = async () => {
-    const r = await api("GET", "/api/board"); if (!r.ok) { failing = true; if (!lastOk) stand.when.textContent = "Standings unavailable"; paintWhen(); return; }
-    failing = false; lastOk = Date.now(); const rows = (r.data.rows || []).slice(0, 5), sig = JSON.stringify(rows);
+    const r = await api("GET", "/api/board"); if (!r.ok) { stand.fresh.fail(); return; }
+    stand.fresh.ok(); const rows = (r.data.rows || []).slice(0, 5), sig = JSON.stringify(rows);
     if (sig !== stand.box.dataset.sig) {
       stand.box.dataset.sig = sig;
       stand.box.replaceChildren(rows.length ? h("ol", { class: "toprows" }, rows.map((x, ix) => { const li = h("li", { class: "toprow" }, h("span", { class: "rk mono" }, String(x.rank)), h("span", { class: "nm" }, x.name || x.user), h("span", { class: "mono" }, `${x.solved} solved`), h("span", { class: "mono" }, `${x.penalty} min`)); li.style.setProperty("--d", `${ix * 70}ms`); return li; })) : h("p", { class: "muted" }, "No submissions yet. Be the first on the board."));
     }
-    paintWhen();
   };
-  await loadBoard(); every(3000, loadBoard); every(1000, paintWhen);
+  stand.refresh = loadBoard;
+  await loadBoard(); every(3000, loadBoard); every(1000, stand.fresh.paint);
   state.timers.push({ cancel: () => { eng.stop(); removeEventListener("scroll", zoom); hero.stop(); word.stop(); jc.stop(); } });
 }
