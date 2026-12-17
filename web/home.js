@@ -36,6 +36,9 @@ function homeNav() {
     h("div", { class: "hactions" }, h("a", { class: "hbtn", href: "#contest" }, "Open contest"), btn), panel);
 }
 
+// the recording is requested as soon as this file runs, so it travels alongside the contest and session reads
+const RUN_PROMISE = fetch("/demo-run.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);      // no recording: the scene is simply left out
+
 // ------------------------------------------------------------------------------------------------ scene 0: the intro (about 1.2 s, once per session, never blocks)
 function intro() {
   let seen = false; try { seen = sessionStorage.getItem("verdict-intro") === "1"; sessionStorage.setItem("verdict-intro", "1"); } catch (_) { /* storage blocked: show it once per load */ }
@@ -217,7 +220,7 @@ function engine(film, scenes) {
 
 async function viewHome(main) {
   document.title = "verdict: solve a problem, climb the standings";
-  let run = null; try { const r = await fetch("/demo-run.json", { credentials: "same-origin" }); if (r.ok) run = await r.json(); } catch (_) { /* no recording: the scene is simply left out */ }
+  const run = await RUN_PROMISE;
   const chip = contestChip(), heroHost = h("div", { class: "crystal", "aria-hidden": "true" }), judgeHost = h("div", { class: "crystal crystal-judge", "aria-hidden": "true" });
   const hero = makeCrystal(heroHost, { state: "build" }), jc = makeCrystal(judgeHost, { state: "build" });
   const edge = h("div", { class: "edge-glow", "aria-hidden": "true" });

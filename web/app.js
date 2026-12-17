@@ -78,7 +78,7 @@ function renderShell() {
 }
 
 async function go(tab, arg) {
-  clearTimers(); state.tab = tab; renderShell(); document.body.classList.toggle("home", tab === "home"); document.body.dataset.tab = tab;
+  clearTimers(); state.tab = tab; renderShell(); document.body.classList.remove("boot"); document.body.classList.toggle("home", tab === "home"); document.body.dataset.tab = tab;
   const main = $("#main"); main.replaceChildren(); main.classList.remove("workspace");
   const done = ({ home: viewHome, login: viewLogin, enter: viewEnter, problem: viewProblem, mine: viewMine, code: viewCode, board: viewBoard, admin: viewAdmin }[tab] || viewBoard)(main, arg);
   if (tab !== "home" && tab !== "login" && tab !== "enter") Promise.resolve(done).then(() => { if (document.activeElement === document.body) main.focus({ preventScroll: true }); });   // a new view starts at its top for keyboard and screen-reader users; login and enter place focus on their own field/button
@@ -499,10 +499,9 @@ async function refreshMe() {
 
 async function boot() {
   clearTimers();
-  const c = await api("GET", "/api/contest");
+  const [c, me] = await Promise.all([api("GET", "/api/contest"), api("GET", "/api/me")]);      // two independent reads: in parallel, not one after the other
   if (!c.ok) { $("#main").replaceChildren(h("p", { class: "msg error" }, "Contest not found.")); return; }
   state.contest = c.data; $("#contest-name").textContent = c.data.name;
-  const me = await api("GET", "/api/me");
   state.me = me.ok ? me.data : null;
   await devPanel();
   const hash = location.hash;                                        // #home, #how, #demo: the public homepage. #contest: sign in / the contest. #leaderboard: the public board.
