@@ -97,8 +97,6 @@ const PHOTOS = {
   summit: { who: "Simon Infanger", url: "https://unsplash.com/photos/C8JCb3rYZiQ", w: 2000, h: 811 },
   peak: { who: "Pascal Debrunner", url: "https://unsplash.com/photos/xsbLx28ewOw", w: 1400, h: 933 },
 };
-const photoLink = (k) => h("a", { href: PHOTOS[k].url, target: "_blank", rel: "noopener noreferrer" }, `Photo: ${PHOTOS[k].who} on Unsplash`);
-const credit = (k, pos) => h("p", { class: `credit ${pos}` }, photoLink(k));
 function photo(k) {              // a full-bleed <picture> (WebP with a JPG fallback); the hero one is the largest paint, so it loads first
   const P = PHOTOS[k], eager = k === "hero", mob = eager ? [h("source", { media: "(max-width: 700px)", srcset: "/img/hero-m.webp", type: "image/webp" }), h("source", { media: "(max-width: 700px)", srcset: "/img/hero-m.jpg" })] : [];
   const img = h("img", { src: `/img/${k}.jpg`, alt: "", width: String(P.w), height: String(P.h), decoding: "async" });
@@ -117,7 +115,7 @@ function heroScene(chip, crystalHost) {
       h("div", { class: "hero-cta" },
         h("span", { class: "chip" + (chip.live ? " live" : ""), "data-testid": "contest-chip" }, h("i", { "aria-hidden": "true" }), chip.text),
         h("a", { class: "hbtn ghost", href: "#judge" }, "Watch it judge ", h("span", { "aria-hidden": "true" }, "↓"))),
-      cap("tl", state.contest.name), cap("br", "ICPC rules · live standings"), credit("hero", "bl"), h("a", { class: "cue", href: "#submit" }, "Scroll to judge ", h("span", { "aria-hidden": "true" }, "↓"))));
+      cap("tl", state.contest.name), cap("br", "ICPC rules · live standings"), h("a", { class: "cue", href: "#submit" }, "Scroll to judge ", h("span", { "aria-hidden": "true" }, "↓"))));
 }
 
 function submitScene(crystalHost) {
@@ -154,7 +152,7 @@ function lifeScene() {
   const track = h("div", { class: "track" }, cards, box);
   return h("section", { class: "scene pin len-300", id: "life", "data-glow": "a", "aria-labelledby": "life-h" },
     h("div", { class: "stage" }, photo("clouds"), sceneNo(4, 9), cap("tl", "How it works"), h("h2", { id: "life-h", class: "mid" }, "Life of a submission."),
-      h("div", { class: "gallery" }, track), cap("br", "Screenshots of this app, from a real run"), credit("clouds", "bl")));
+      h("div", { class: "gallery" }, track), cap("br", "Screenshots of this app, from a real run")));
 }
 
 function safeScene() {
@@ -204,15 +202,13 @@ function standingsScene() {
   const ended = Date.now() / 1000 >= state.contest.end;
   const stand = { box, fresh, refresh: null, el: null }; stand.el = h("section", { class: "scene stand", id: "standings", "data-glow": "a", "aria-labelledby": "stand-h" },
     h("div", { class: "stage flow" }, photo("summit"), sceneNo(9, 9), cap("tl", ended ? "Final standings" : "Live standings"),
-      h("div", { class: "between" }, h("h2", { id: "stand-h", class: "mid" }, ended ? "How it ended." : "Where it stands."), fresh.el), box, credit("summit", "bl")));
+      h("div", { class: "between" }, h("h2", { id: "stand-h", class: "mid" }, ended ? "How it ended." : "Where it stands."), fresh.el), box));
   return stand;
 }
 
 function footScene() {
-  const names = Object.keys(PHOTOS).map((k) => photoLink(k));
   return h("footer", { class: "scene foot", id: "end" },
     h("div", { class: "stage" }, h("p", { class: "foot-mark", "aria-hidden": "true", translate: "no" }, h("span", { class: "out" }, "verdict:"), h("span", { class: "fill" }, "verdict:")),
-      h("p", { class: "fine", id: "credits" }, "Photos, all from Unsplash and used under the Unsplash License: ", names.flatMap((n, i) => (i ? [" · ", n] : [n])), "."),
       h("p", { class: "fine" }, `${state.contest.name}. Fonts: Bricolage Grotesque, Schibsted Grotesk and IBM Plex Mono (SIL OFL).`)));
 }
 

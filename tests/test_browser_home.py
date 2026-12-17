@@ -101,14 +101,13 @@ def test_phone_menu_opens_the_same_links_and_closes_on_escape_and_on_tap(stack):
             ctx.close(); b.close()
 
 
-def test_photos_are_credited_lazy_and_the_status_is_not_a_button(stack):
+def test_photos_are_lazy_and_the_status_is_not_a_button(stack):
     with pw.sync_playwright() as p:
         b = launch(p); ctx, pg, errs = page_for(b, stack.url + "/")
         try:
             hero = pg.locator(".hero-photo img"); assert hero.get_attribute("fetchpriority") == "high" and hero.get_attribute("loading") is None
             assert pg.evaluate("[...document.querySelectorAll('.bgp img')].every(i => i.loading === 'lazy')") and pg.locator(".bgp").count() == 2
-            assert pg.locator(".credit a").count() == 3 and pg.locator("#credits a").count() == 4            # a credit by each photo and all four in the footer
-            assert pg.evaluate("[...document.querySelectorAll('#credits a')].every(a => a.href.startsWith('https://unsplash.com/photos/'))")
+            assert pg.locator(".credit").count() == 0 and pg.locator("a[href*='unsplash']").count() == 0       # no photo credits on the page
             chip = pg.evaluate("(() => { const s = getComputedStyle(document.querySelector('[data-testid=contest-chip]')); return [s.borderTopWidth, s.backgroundColor, s.borderRadius]; })()")
             assert chip == ["0px", "rgba(0, 0, 0, 0)", "0px"]                                                   # plain text with a dot
             for r in (pg.evaluate("[...document.querySelectorAll('.hnav a.hbtn, .hero-cta a')].map(a => getComputedStyle(a).borderRadius)")): assert r == "6px"
@@ -125,7 +124,7 @@ def test_sign_in_and_create_account_link_to_each_other(stack):
     with pw.sync_playwright() as p:
         b = launch(p); ctx, pg, errs = page_for(b, stack.url + "/#contest", wait="[data-testid=login-form]")
         try:
-            pg.wait_for_selector("[data-testid=login-form]"); assert "Don't have an account?" in pg.inner_text(".switch") and pg.is_visible(".auth-photo img")
+            pg.wait_for_selector("[data-testid=login-form]"); assert "Don't have an account?" in pg.inner_text(".switch") and pg.is_visible(".auth-photo img") and "Hidden tests" in pg.inner_text(".auth-facts") and pg.locator("a[href*='unsplash']").count() == 0
             pg.click("#login-submit"); assert "Enter your username" in pg.inner_text("[data-testid=login-error]")                 # inline, under the field
             assert pg.evaluate("document.activeElement.id") == "login-user"
             pg.click(".switch a"); pg.wait_for_selector("[data-testid=register-form]"); assert pg.url.endswith("#register") and "Already have an account?" in pg.inner_text(".switch")

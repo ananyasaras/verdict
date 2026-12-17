@@ -25,6 +25,7 @@ Design, layout, fonts, copy, sections, polyhedron and animations are unchanged. 
 ## Not done, and why
 - **Name, handle and email fields.** The backend takes a username, a password and an optional invite code only. Adding fields the server cannot store would be fake, so the forms keep username and password. Say if you want the API extended.
 - **"Go to the page the person was trying to reach".** The only gated destination is the contest (the leaderboard is public), so signing in goes to the contest, as before.
+- **Photo credits removed on request** (the Unsplash License does not require them); the attributions stay in `docs/redesign/CREDITS.md`.
 - **GitHub link in the footer.** This repo has no remote, so there is nothing to link; the footer holds the photo credits and the font note.
 - **Run button.** The workspace has one Submit button; there is no separate Run.
 - **Lint and build.** There is no linter and no build step. A JavaScript syntax check (`node --check`, Playwright's bundled node) passes on `app.js` and `home.js`.

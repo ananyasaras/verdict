@@ -145,7 +145,10 @@ async function viewLogin(main, which) {                       // two pages with 
   const entry = h("div", { class: "entry" }, h("h1", {}, isReg ? "Create your account" : "Open the contest"),
     h("p", { class: "lead" }, isReg ? `${state.contest.name}. One account for the contest; the leaderboard stays public.` : `${state.contest.name}. Sign in to pick up where you left off. The leaderboard is public.`), form);
   const pic = h("picture", {}, h("source", { srcset: "/img/peak.webp", type: "image/webp" }), h("img", { src: "/img/peak.jpg", alt: "", width: "1400", height: "933", loading: "lazy", decoding: "async" }));
-  const wrap = h("div", { class: "auth-split" }, entry, h("figure", { class: "auth-photo", "aria-hidden": "false" }, pic, h("figcaption", {}, photoLink("peak"))));
+  const fact = (t, d) => h("li", {}, h("b", {}, t), h("span", {}, d));
+  const aside = h("aside", { class: "auth-photo", "aria-label": "About the contest" }, pic, h("div", { class: "auth-copy" }, h("p", { class: "auth-big" }, "Solve a problem. Climb the standings."),
+    h("ul", { class: "auth-facts" }, fact("Python 3 or C++17", "Pick a language for each submission."), fact("Hidden tests", "You see the verdict, the time and the memory. The test cases stay on the judge."), fact("ICPC scoring", "Most problems solved ranks first; a lower penalty breaks ties. The leaderboard is public."))));
+  const wrap = h("div", { class: "auth-split" }, entry, aside);
   main.append(wrap);
   (!isReg && last ? form.querySelector("input[type=password]") : form.querySelector("input")).focus();
   if (!state.contest.demo) return;                                  // identities exist only when the server was started in DEMO/TEST mode
