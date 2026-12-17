@@ -1,0 +1,17 @@
+import { Sandbox } from "@vercel/sandbox";
+import { readFileSync, writeFileSync } from "node:fs";
+const J = "/home/ananya/verdict/judge/verdict_judge/";
+const sh = async (sb, cmd, o = {}) => { const t = Date.now(); const r = await sb.runCommand({ cmd: "bash", args: ["-lc", cmd], ...o }); const out = (await r.stdout()).trim().slice(-400), err = (await r.stderr()).trim().slice(-300); console.log(`$ ${cmd.slice(0, 90)}  -> exit ${r.exitCode} in ${Date.now() - t} ms${out ? "\n" + out : ""}${r.exitCode ? "\nSTDERR " + err : ""}`); return r; };
+const sb = await Sandbox.create({ timeout: 15 * 60 * 1000, resources: { vcpus: 2 } });
+console.log("sandbox", sb.name);
+await sh(sb, "sudo -n true && echo passwordless-sudo");
+await sh(sb, "sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends g++-14 >/dev/null && sudo ln -sf /usr/bin/g++-14 /usr/local/bin/g++ && g++ --version | head -1");
+await sh(sb, "sudo useradd -u 10001 -M -s /usr/sbin/nologin judge && id judge");
+await sh(sb, "sudo mkdir -p /opt/verdict/verdict_judge");
+const files = ["__init__.py", "compare.py", "judge.py", "sandbox.py", "worker.py"].map((n) => ({ path: "/tmp/vj_" + n, content: Buffer.from(readFileSync(J + n)) }));
+await sb.writeFiles(files);
+await sh(sb, "for n in __init__.py compare.py judge.py sandbox.py worker.py; do sudo install -m 644 -o root -g root /tmp/vj_$n /opt/verdict/verdict_judge/$n; rm /tmp/vj_$n; done; sudo chmod -R go-w /opt/verdict; ls -l /opt/verdict/verdict_judge | head -8");
+await sh(sb, "cd /opt/verdict && sudo -u judge env PYTHONPATH=/opt/verdict python3 -c 'import verdict_judge.judge; print(\"judge imports ok\")'");
+const t = Date.now(); const snap = await sb.snapshot({ expiration: 0 });
+console.log("snapshot", snap.snapshotId, "in", Date.now() - t, "ms", JSON.stringify({ size: snap.sizeBytes, status: snap.status, expires: snap.expiresAt }));
+writeFileSync("snapshot.json", JSON.stringify({ id: snap.snapshotId }));
