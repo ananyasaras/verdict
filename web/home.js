@@ -109,7 +109,7 @@ function photo(k) {              // a full-bleed <picture> (WebP with a JPG fall
 // ------------------------------------------------------------------------------------------------ the scenes
 function heroScene(chip, crystalHost) {
   return h("section", { class: "scene hero", id: "top", "aria-label": "Verdict" },
-    photo("hero"), h("div", { class: "hero-light", "aria-hidden": "true" }),
+    photo("hero"),
     h("div", { class: "stage" },
       homeNav(), crystalHost,
       h("p", { class: "hero-chip" }, h("span", { class: "chip" + (chip.live ? " live" : ""), "data-testid": "contest-chip" }, h("i", { "aria-hidden": "true" }), chip.text)),
@@ -241,12 +241,6 @@ async function viewHome(main) {
       box.style.setProperty("--l", `${c.offsetLeft - 8}px`); box.style.setProperty("--t", `${c.offsetTop - 8}px`); box.style.setProperty("--w", `${c.offsetWidth + 16}px`); box.style.setProperty("--h", `${c.offsetHeight + 16}px`);
     },
   };
-  const heroEl = film.querySelector(".hero"), light = film.querySelector(".hero-light");
-  if (heroEl && light && matchMedia("(pointer: fine)").matches && !reducedMotion()) {                 // a soft light follows the pointer over the photo; one cheap property update per frame
-    let raf = 0, px = 0, py = 0;
-    heroEl.addEventListener("pointermove", (e) => { const r = heroEl.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; if (!raf) raf = requestAnimationFrame(() => { raf = 0; light.style.setProperty("--mx", px + "px"); light.style.setProperty("--my", py + "px"); light.classList.add("on"); }); }, { passive: true });
-    heroEl.addEventListener("pointerleave", () => light.classList.remove("on"));
-  }
   const eng = engine(film, scenes);
 
   const loadBoard = async () => {

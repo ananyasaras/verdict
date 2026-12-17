@@ -53,7 +53,6 @@ a.hbtn.ghost { background:transparent; color:var(--text); border-color:var(--hai
 .hero { overflow:hidden; background:var(--ink-950); }
 .hero-photo { position:absolute; inset:0; z-index:0; display:block; isolation:isolate; } .hero-photo img { filter:contrast(1.1) brightness(1.1) url(#duotone); display:block; width:100%; height:100%; object-fit:cover; object-position:62% 40%; }
 .hero-photo::after { content:""; position:absolute; inset:0; z-index:2; background:linear-gradient(90deg, rgba(7,6,12,.94) 0%, rgba(7,6,12,.84) 34%, rgba(7,6,12,.5) 66%, rgba(7,6,12,.3) 100%), linear-gradient(0deg, rgba(7,6,12,.9) 0%, rgba(7,6,12,0) 38%); }
-.hero-light { position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0; transition:opacity .5s; mix-blend-mode:screen; background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%), rgba(185,166,255,.22), rgba(124,92,255,.08) 45%, transparent 72%); } .hero-light.on { opacity:1; }
 .hero .stage { justify-content:center; align-items:flex-start; gap:var(--s5); padding-top:clamp(110px,18vh,170px); padding-bottom:clamp(120px,22vh,220px); }
 .hero .stage > :not(.hnav):not(.crystal) { z-index:1; }
 .hero-chip { margin:0; } .hero-chip .chip { font-size:.92rem; }
