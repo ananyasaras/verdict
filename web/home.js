@@ -192,7 +192,7 @@ function footScene() {
     h("div", { class: "stage" }, h("p", { class: "foot-mark", "aria-hidden": "true", translate: "no" }, h("span", { class: "out" }, "verdict:"), h("span", { class: "fill" }, "verdict:")),
       h("div", { class: "foot-row" }, h("a", { class: "hbtn big", href: "#contest" }, "Open contest"),
         h("nav", { class: "foot-links", "aria-label": "Footer" }, h("a", { href: "#leaderboard" }, "Leaderboard"), h("a", { href: "#life" }, "How it works"), h("a", { href: "#judge" }, "Watch it judge"))),
-      h("p", { class: "fine" }, `${state.contest.name}. Fonts: Bricolage Grotesque, Inter Tight and IBM Plex Mono (SIL OFL).`)));
+      h("p", { class: "fine" }, `${state.contest.name}. Fonts: Bricolage Grotesque, Schibsted Grotesk and IBM Plex Mono (SIL OFL).`)));
 }
 
 // ------------------------------------------------------------------------------------------------ the engine

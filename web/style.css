@@ -1,13 +1,13 @@
 @font-face { font-family:"Bricolage Grotesque"; font-weight:700; font-style:normal; font-display:swap; src:url("/fonts/bricolage-grotesque-700.woff2") format("woff2"); }
 @font-face { font-family:"Bricolage Grotesque"; font-weight:500; font-style:normal; font-display:swap; src:url("/fonts/bricolage-grotesque-500.woff2") format("woff2"); }
-@font-face { font-family:"Inter Tight"; font-weight:400; font-style:normal; font-display:swap; src:url("/fonts/inter-tight-400.woff2") format("woff2"); }
-@font-face { font-family:"Inter Tight"; font-weight:500; font-style:normal; font-display:swap; src:url("/fonts/inter-tight-500.woff2") format("woff2"); }
-@font-face { font-family:"Inter Tight"; font-weight:700; font-style:normal; font-display:swap; src:url("/fonts/inter-tight-700.woff2") format("woff2"); }
+@font-face { font-family:"Schibsted Grotesk"; font-weight:400; font-style:normal; font-display:swap; src:url("/fonts/schibsted-grotesk-400.woff2") format("woff2"); }
+@font-face { font-family:"Schibsted Grotesk"; font-weight:500; font-style:normal; font-display:swap; src:url("/fonts/schibsted-grotesk-500.woff2") format("woff2"); }
+@font-face { font-family:"Schibsted Grotesk"; font-weight:700; font-style:normal; font-display:swap; src:url("/fonts/schibsted-grotesk-700.woff2") format("woff2"); }
 @font-face { font-family:"IBM Plex Mono"; font-weight:400; font-style:normal; font-display:swap; src:url("/fonts/ibm-plex-mono-400.woff2") format("woff2"); }
 @font-face { font-family:"IBM Plex Mono"; font-weight:600; font-style:normal; font-display:swap; src:url("/fonts/ibm-plex-mono-600.woff2") format("woff2"); }
 /* verdict: ultraviolet ink. ONE token block for the whole site (the landing scenes in home.css use the same names).
    Ink surfaces, one violet accent, hairlines. Verdict colours (accepted / wrong / limit / compile) are semantic only and always come with an icon and the letters.
-   Fonts: Bricolage Grotesque (display), Inter Tight (UI), IBM Plex Mono (code, timers, numbers); all self-hosted. No inline styles: the page CSP forbids them. */
+   Fonts: Bricolage Grotesque (display), Schibsted Grotesk (UI), IBM Plex Mono (code, timers, numbers); all self-hosted. No inline styles: the page CSP forbids them. */
 :root {
   --ink-950:#07060c; --ink-900:#0e0c16; --ink-800:#171422; --ink-700:#221e30; --paper:#ede9f5;
   --text:#f3f1f8; --muted:#a9a3bc; --faint:#6f6a82;
@@ -20,7 +20,7 @@
   --accent:var(--violet-600); --accent-hover:#7656f5; --accent-text:var(--violet-300); --accent-soft:rgba(124,92,255,.16); --focus:var(--violet-500); --white:var(--ink-700); --dark:var(--ink-950); --dark-2:var(--ink-800); --dark-3:var(--ink-900); --dark-line:var(--hair); --dark-line-2:var(--hair-2);
   --ok:var(--accepted); --ok-bg:rgba(61,220,151,.13); --bad:var(--wrong); --bad-bg:rgba(255,92,122,.14); --warn:var(--limit); --warn-bg:rgba(255,181,71,.14); --rose:var(--compile); --rose-bg:rgba(154,166,188,.15); --pend:var(--violet-300); --pend-bg:rgba(185,166,255,.13);
   --info:var(--pend); --info-bg:var(--pend-bg);
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace; --sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --display:"Bricolage Grotesque","Inter Tight",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace; --sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --display:"Bricolage Grotesque","Schibsted Grotesk",system-ui,sans-serif;
   --r-sheet:8px; --r-card:8px; --r-pill:999px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
   --sheet:var(--ink-900); --shadow-sheet:none; --ease:cubic-bezier(.16,1,.3,1);
 }
