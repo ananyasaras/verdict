@@ -21,3 +21,5 @@ dist/
 build/
 .venv/
 notes/
+deploy/
+.vercel/
