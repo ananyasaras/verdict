@@ -17,8 +17,8 @@ body.home { background:var(--ink-950); }
 .pin > .stage { position:sticky; top:0; height:100vh; overflow:hidden; }
 
 /* background photos (lazy, absolutely placed so they never move the layout) under a dark overlay */
-.bgp { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; } .bgp img { display:block; width:100%; height:100%; object-fit:cover; }
-.bgp::after { content:""; position:absolute; inset:0; background:rgba(7,6,12,.8); }
+.bgp { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; } .bgp { isolation:isolate; } .bgp img { filter:contrast(1.05) url(#duotone); display:block; width:100%; height:100%; object-fit:cover; }
+.bgp::after { content:""; position:absolute; inset:0; z-index:2; background:rgba(7,6,12,.8); }
 .bgp.clouds::after { background:linear-gradient(rgba(7,6,12,.78), rgba(7,6,12,.9)); } .bgp.summit::after { background:linear-gradient(90deg, rgba(7,6,12,.9), rgba(7,6,12,.82)); }
 .stage > :not(.bgp) { z-index:1; }
 
@@ -55,8 +55,8 @@ a.hbtn.ghost { background:transparent; color:var(--text); border-color:var(--hai
 
 /* 1. hero */
 .hero { overflow:hidden; background:var(--ink-950); }
-.hero-photo { position:absolute; inset:0; z-index:0; display:block; } .hero-photo img { display:block; width:100%; height:100%; object-fit:cover; object-position:62% 40%; }
-.hero-photo::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(7,6,12,.94) 0%, rgba(7,6,12,.84) 34%, rgba(7,6,12,.5) 66%, rgba(7,6,12,.3) 100%), linear-gradient(0deg, rgba(7,6,12,.9) 0%, rgba(7,6,12,0) 38%); }
+.hero-photo { position:absolute; inset:0; z-index:0; display:block; isolation:isolate; } .hero-photo img { filter:contrast(1.1) brightness(1.1) url(#duotone); display:block; width:100%; height:100%; object-fit:cover; object-position:62% 40%; }
+.hero-photo::after { z-index:2; content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(7,6,12,.94) 0%, rgba(7,6,12,.84) 34%, rgba(7,6,12,.5) 66%, rgba(7,6,12,.3) 100%), linear-gradient(0deg, rgba(7,6,12,.9) 0%, rgba(7,6,12,0) 38%); }
 .hero .stage { z-index:1; justify-content:center; padding-top:clamp(110px,18vh,170px); }
 .bigmark { margin:0; font:500 clamp(4rem,14vw,13rem)/.88 var(--display); letter-spacing:-.04em; color:var(--text); user-select:none; }
 .bigmark .colon { color:var(--violet-300); }
