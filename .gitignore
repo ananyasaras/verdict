@@ -23,3 +23,13 @@ build/
 notes/
 deploy/
 .vercel/
+
+# generated evidence and local tool state
+captures/
+docs/redesign/
+docs/redesign-21st/
+docs/time-of-day/
+docs/fixes/
+.impeccable/
+docs/screenshots/*
+!docs/screenshots/final-*
