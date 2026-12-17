@@ -17,7 +17,7 @@ An online judge for a college coding club. Contestants submit Python or C++, the
 ## How it works
 
 ```
-browser ──► HTTP API (services/verdict_svc) ──► store (DynamoDB or PostgreSQL)
+browser ──► HTTP API (services/verdict_svc) ──► store (DynamoDB)
                          │
                          ├─► queue (SQS / in-process) ──► judge worker
                          │                                  └─ compile + run each test in a sandbox
