@@ -13,7 +13,7 @@ Design, layout, fonts, copy, sections, polyhedron and animations are unchanged. 
 ## Measured
 | Check | Result |
 |---|---|
-| Full default suite | see the line at the bottom of this file |
+| Full default suite | 313 passed, 1 skipped, exit 0 (11 min) |
 | Homepage browser tests (8) | pass: single Open contest and Leaderboard in the header, header sticky at 0 px and 64 px high, anchors land with the heading below the header (`#life`, `#judge`), phone menu (aria-expanded, Escape, tap closes, 44 px targets), photo priorities and credits, quiet chip, ring and Refresh now, the two auth pages link to each other |
 | Real journey (Docker judge): sign in, submit, WA then AC, history, leaderboard | passed, 43 s, no console errors, no sideways scroll at 390 px |
 | Lighthouse 13.9.0, mobile, homepage, local server | Performance 94, Accessibility 100, Best Practices 96, SEO 100. FCP 1.8 s, LCP 2.6 s, CLS 0.086, TBT 30 ms, Speed Index 2.4 s. Summary: `lighthouse-home-mobile.json` |
