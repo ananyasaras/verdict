@@ -16,6 +16,8 @@ def submission_view(meta: dict, include_internal: bool = False) -> dict:
         v["verdict"] = meta["verdict"]
         v["time_ms"] = meta.get("time_ms", 0)
         v["mem_kb"] = meta.get("mem_kb", 0)
+        if meta.get("judged_at") is not None:
+            v["judged_at"] = meta["judged_at"]           # the stored completion time: the contestant's timeline shows it, never an estimate
         if meta["verdict"] in VISIBLE_DETAIL_FOR and meta.get("detail"):
             v["detail"] = meta["detail"][:MAX_DETAIL]
     if include_internal:

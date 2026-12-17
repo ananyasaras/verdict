@@ -61,3 +61,12 @@ Direction: **a judge's console.** Verdict is a tool people use under a clock, so
 - **Could not open**: Motion Primitives (HTTP 403) and Uiverse (HTTP 403); Kage, Jiro, VibePrompt, AppShot Gallery, mapcn, Liquid Glass, Kitbitz, 3dicons, Kinetics and MicroKit UI (I had no verified URL and did not guess one).
 - **Out of scope by role**: mapcn (maps), Kitbitz (illustration) and 3dicons (3D icons) add nothing to a code-and-verdict product; Liquid Glass is a translucency effect that lowers text contrast, which is the wrong trade on a code editor; none is used.
 - Magic UI, Aceternity UI, 21st.dev and shadcn/ui components are React/Tailwind; I took their decisions, not their code, because this app has no framework or build step.
+
+## Direction 3: "verdict:" sheets (2026-12-17)
+Source: the user's design brief, used for style only (not its stack, brand, hosting or judge).
+- Grey canvas (#e9e9eb); large rounded sheets (28-32 px). Light sheets: cream / white / lavender gradient. Dark sheets: #161616 with #222 inner cards.
+- One accent, lavender #a78bda (fills, dark ink on it); #6b49b8 for text on light, #8e6fd0 for the big wordmark. Verdict colours are a separate muted set and always carry an icon and letters.
+- Geist and Geist Mono (self-hosted). Wordmark `verdict:` with the colon in the accent colour; hairline circuit-trace dividers; small uppercase eyebrows.
+- Hero: huge wordmark, the headline, an original SVG icosahedron (crystal.js; drifts and leans toward the pointer; static on phones and under reduced motion).
+- Inside the app: flat and calm. Statement on a light sheet, editor on a dark sheet with the verdict BESIDE the code, standings on a dark sheet.
+- Honest data only: the timeline shows Received / Judging / Judged from stored records (`submitted_at`, `judged_at`); the board shows "Updated N s ago" measured in the browser, and "Reconnecting..." while keeping the last good board. No queue position, no "By the numbers", no placeholders. Unsupported ideas live in a private, uncommitted backlog.

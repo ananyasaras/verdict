@@ -3,7 +3,7 @@
 // output are attacker-controlled. The page's CSP also forbids inline script.
 const $ = (s) => document.querySelector(s);
 const state = { me: null, contest: null, tab: "problem", timers: [], pending: null, attempt: null, lastSubmission: null, demo: false };
-const HOME_ANCHORS = ["#home", "#how", "#demo", "#practice", "#run"], IN_PAGE = ["#how", "#demo", "#practice", "#run"];   // in-page anchors of the homepage: the browser scrolls, nothing re-renders
+const HOME_ANCHORS = ["#home", "#run-sheet", "#how", "#trust", "#demo", "#practice", "#run"], IN_PAGE = ["#run-sheet", "#how", "#trust", "#demo", "#practice", "#run"];   // in-page anchors of the homepage: the browser scrolls, nothing re-renders
 const LANG_NAME = { python: "Python 3", cpp: "C++17" };
 const clockS = (epoch) => new Date(epoch * 1000).toISOString().slice(11, 19);
 const short = (id) => String(id).slice(0, 8);
@@ -55,6 +55,7 @@ function renderShell() {
   for (const [id, label] of tabs) {
     nav.append(h("button", { "data-tab": id, "aria-current": state.tab === id ? "page" : null, onclick: () => go(id) }, label));
   }
+  const cc = $("#contest-chip"); if (cc && state.contest) { const c = contestChip(); cc.className = "chip" + (c.live ? " live" : ""); cc.replaceChildren(h("i", { "aria-hidden": "true" }), c.text); }
   const who = $("#who"); who.replaceChildren();
   if (state.me) {
     who.append(h("span", { "data-testid": "who" }, state.me.name, h("span", { class: "who-role" }, ` (${state.me.role})`)), h("button", { id: "logout", onclick: logout }, "Sign out"));
@@ -302,6 +303,18 @@ function chip(attempt, s) {                                          // the verd
   c.className = attempt && s && s.status === "DONE" ? `chip verdict ${s.verdict}` : "chip";
   c.textContent = !attempt ? "" : s && s.status === "DONE" ? `Attempt ${attempt.no || short(attempt.id)}: ${s.verdict}` : `Attempt ${attempt.no || short(attempt.id)}: judging…`;
 }
+// The contestant's timeline. Only what the stored record backs: Received (submitted_at), PENDING, RUNNING, DONE (judged_at). There is no queue position in the API, so none is shown.
+function timeline(s) {
+  const st = s ? s.status : "PENDING", done = st === "DONE";
+  const step = (cls, label, when) => h("li", { class: `tl-${cls}` }, h("span", { class: "dot", "aria-hidden": "true" }), h("span", { class: "tl-t" }, label), when ? h("span", { class: "tl-when mono" }, when) : "");
+  const took = done && s.judged_at && s.submitted_at ? Math.max(0, s.judged_at - s.submitted_at) : null;
+  return h("div", { class: "tl-wrap" },
+    h("ol", { class: "tl", "data-testid": "timeline" },
+      step("done", "Received", s && s.submitted_at ? clockS(s.submitted_at) : ""),
+      step(done ? "done" : "now", done ? "Judged" : st === "RUNNING" ? "Judging" : "Waiting for a judge", ""),
+      step(done ? "done" : "next", "Verdict", done && s.judged_at ? clockS(s.judged_at) : "")),
+    took !== null ? h("p", { class: "tl-total mono", "data-testid": "took" }, `${took} s from submit to verdict`) : "");
+}
 function showResult(result, attempt, s) {
   chip(attempt, s);
   if (!attempt) { result.replaceChildren(h("p", { class: "empty" }, "Submit (or press Ctrl+Enter) to see your verdict here. Your code stays in the editor.")); return; }
@@ -309,9 +322,10 @@ function showResult(result, attempt, s) {
   const head = h("div", { class: "attempt-head", "data-testid": "attempt-head" }, `Attempt ${attempt.no ? attempt.no + " · " : ""}${short(attempt.id)} · ${LANG_NAME[attempt.lang] || attempt.lang}${when}`,
     h("button", { class: "linklike", "data-testid": "view-attempt", onclick: () => go("code", attempt.id) }, "View code"));
   const slot = h("div", { "data-slot": "changed" });
-  if (!s || s.status !== "DONE") { result.replaceChildren(h("div", { "data-testid": "pending-box" }, head, h("div", { class: "judging", "data-testid": "pending" }, "Judging…"), slot)); return; }
+  if (!s || s.status !== "DONE") { result.replaceChildren(h("div", { "data-testid": "pending-box" }, head, h("div", { class: "judging", "data-testid": "pending" }, s && s.status === "RUNNING" ? "Judging…" : "Waiting for a judge…"), timeline(s), slot)); return; }
   const kids = [head, h("div", { class: "verdict-line" }, h("span", { class: `verdict big ${s.verdict}`, "data-testid": "verdict" }, s.verdict), h("span", {}, VERDICT_TEXT[s.verdict] || s.verdict))];
   if (s.verdict !== "IE") kids.push(h("div", { class: "muted mono small" }, `${s.time_ms} ms · ${kb(s.mem_kb)} MB`));
+  kids.push(timeline(s));
   if (s.detail) kids.push(h("pre", { class: "detail", "data-testid": "detail" }, s.detail));
   result.replaceChildren(h("div", { "data-id": s.id }, kids, slot));
 }
@@ -360,6 +374,7 @@ async function viewCode(main, id) {
     h("div", { class: "pane-head" }, h("h2", {}, `Attempt ${short(v.id)}`),
       v.status === "DONE" ? h("span", { class: `verdict ${v.verdict}`, "data-testid": "code-verdict" }, v.verdict) : h("span", { class: "muted" }, "Still judging…")),
     h("p", { class: "muted mono pad", "data-testid": "code-meta" }, `Problem ${v.problem} · ${LANG_NAME[v.lang] || v.lang} · submitted ${clockS(v.submitted_at)}`),
+    h("div", { class: "pad" }, timeline(v)),
     h("textarea", { readonly: true, "data-testid": "snapshot", "aria-label": "Submitted code (read only)", class: "snapshot" }),
     h("p", { class: "muted pad" }, "Read-only snapshot of exactly what you submitted. Editing the editor does not change it.")));
   $("[data-testid=snapshot]").value = v.source;                      // set as a property: the text is never parsed as markup
@@ -399,26 +414,33 @@ function boardTable(b) {
 }
 
 async function viewBoard(main) {
-  main.append(h("div", { class: "row between" }, h("h2", {}, "Leaderboard")), h("p", { class: "lead-sm" }, "Ranked by problems solved, then by lower penalty (minutes)."));
+  const fresh = h("span", { class: "chip live", "data-testid": "refreshed", role: "status" }, "Loading…");
+  main.append(h("div", { class: "row between flush" }, h("h2", {}, "Leaderboard"), fresh), h("p", { class: "lead-sm" }, "Ranked by problems solved, then by lower penalty (minutes)."));
   const box = h("div", {}); main.append(box);
+  let lastOk = 0, failing = false;
+  const ago = () => { const n = Math.round((Date.now() - lastOk) / 1000); return n < 2 ? "just now" : `${n} s ago`; };
+  const paintFresh = () => { if (!lastOk) return; fresh.className = "chip " + (failing ? "warn" : "live"); fresh.textContent = failing ? `Reconnecting… showing the board from ${ago()}` : `Updated ${ago()}`; fresh.title = "Measured by this browser: time since the last successful refresh. The browser asks every 2 s; the server may serve a board a few seconds old."; };
   const load = async () => {
     const r = await api("GET", "/api/board");
-    if (!r.ok) return;
+    if (!r.ok) { failing = true; paintFresh(); return; }           // keep the last good board on screen
+    failing = false; lastOk = Date.now(); paintFresh();
     const sig = JSON.stringify([r.data.frozen, r.data.rows]);
-    if (sig === box.dataset.sig && box.firstChild) { const ref = box.querySelector("[data-testid=refreshed]"); if (ref) ref.textContent = `Refreshed ${new Date().toLocaleTimeString()} (your clock). May lag the judges by several seconds.`; return; }
+    if (sig === box.dataset.sig && box.firstChild) return;
     box.dataset.sig = sig;
     const active = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("note") ? document.activeElement.closest("tr").dataset.user + "|" + document.activeElement.closest("td").cellIndex : null;
     const open = box.querySelector("button.note.open");                 // a refresh must not close a tip the reader is looking at
     const openKey = open ? open.closest("tr").dataset.user + "|" + open.closest("td").cellIndex : null;
+    const tops = new Map([...box.querySelectorAll("tbody tr[data-user]")].map((tr) => [tr.dataset.user, tr.getBoundingClientRect().top]));
     box.replaceChildren(
-      r.data.frozen ? h("div", { class: "msg warn", "data-testid": "frozen-banner" }, `The scoreboard is frozen. Submissions made after ${clock(state.contest.end - state.contest.freeze_min * 60)} are not shown until the organizers unfreeze it. You still see your own verdicts.`) : "",
-      boardTable(r.data),
-      h("p", { class: "legend" }, h("code", {}, "+1 (60)"), " = solved at minute 60 after 1 wrong try. ", h("code", {}, "+ (12)"), " = solved at minute 12 first time. ", h("code", {}, "−2"), " = 2 wrong tries, unsolved. Penalty = solve minute + 20 per wrong try, summed over solved problems. Focus or tap a cell for its meaning."),
-      h("p", { class: "muted small", "data-testid": "refreshed" }, `Refreshed ${new Date().toLocaleTimeString()} (your clock). May lag the judges by several seconds.`));
+      r.data.frozen ? h("div", { class: "msg warn", "data-testid": "frozen-banner" }, `Scoreboard frozen. Submissions made after ${clock(state.contest.end - state.contest.freeze_min * 60)} are not shown until the organizers unfreeze it. You still see your own verdicts.`) : "",
+      h("div", { class: "sheet-dark" }, boardTable(r.data)),
+      h("p", { class: "legend" }, h("code", {}, "+1 (60)"), " = solved at minute 60 after 1 wrong try. ", h("code", {}, "+ (12)"), " = solved at minute 12 first time. ", h("code", {}, "−2"), " = 2 wrong tries, unsolved. Penalty = solve minute + 20 per wrong try, summed over solved problems. Focus or tap a cell for its meaning."));
+    if (tops.size && !matchMedia("(prefers-reduced-motion: reduce)").matches)          // rows that changed position slide to their new place (300 ms)
+      box.querySelectorAll("tbody tr[data-user]").forEach((tr) => { const was = tops.get(tr.dataset.user); if (was === undefined) return; const d = was - tr.getBoundingClientRect().top; if (d) tr.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.22,1,.36,1)" }); });
     if (openKey) { const [u, ci] = openKey.split("|"); const tr = box.querySelector(`tr[data-user="${CSS.escape(u)}"]`); const b = tr && tr.cells[+ci] && tr.cells[+ci].querySelector("button.note"); if (b) { b.classList.add("open"); placeTip(b); } }
     if (active) { const [u, ci] = active.split("|"); const tr = box.querySelector(`tr[data-user="${CSS.escape(u)}"]`); const b = tr && tr.cells[+ci] && tr.cells[+ci].querySelector("button.note"); if (b) b.focus(); }
   };
-  await load(); every(2000, load);
+  await load(); every(2000, load); every(1000, paintFresh);
 }
 
 async function viewAdmin(main) {

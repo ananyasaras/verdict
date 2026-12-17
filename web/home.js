@@ -7,13 +7,27 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
 const count = (el, to, ms) => { if (reducedMotion() || !ms) { el.textContent = String(to); return; } const t0 = performance.now(); const tick = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = String(Math.round(to * k)); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
 const mb = (kbytes) => (kbytes / 1024).toFixed(1);
 
+// Run fn once, when el is at least partly on screen (so the replay is seen from its first moment).
+function whenVisible(el, fn) {
+  if (!("IntersectionObserver" in window)) { fn(); return; }
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { threshold: 0.5 });
+  io.observe(el); state.timers.push({ cancel: () => io.disconnect() });
+}
+// The contest chip is computed from the contest's real start and end times (the server's, compared with this browser's clock).
+function contestChip() {
+  const c = state.contest, now = Date.now() / 1000, span = (s) => { const d = Math.floor(s / 86400), hh = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60); return d ? `${d}d ${hh}h` : hh ? `${hh}h ${m}m` : `${Math.max(1, m)}m`; };
+  if (now < c.start) return { live: false, text: `Opens in ${span(c.start - now)}` };
+  if (now >= c.end) return { live: false, text: "Contest ended" };
+  return { live: true, text: `Contest live · ${span(c.end - now)} left` };
+}
+
 function homeNav() {
   return h("header", { class: "hnav" },
-    h("a", { class: "hbrand", href: "#home", "aria-label": "Verdict home", translate: "no" }, "Verdict"),
+    h("a", { class: "hbrand", href: "#home", "aria-label": "verdict: home", translate: "no" }, "verdict", h("span", { class: "colon" }, ":")),
     h("nav", { "aria-label": "Homepage" },
-      h("a", { class: "hlink", href: "#practice" }, "Contest"),
-      h("a", { class: "hlink", href: "#run" }, "Recorded run"),
+      h("a", { class: "hlink", href: "#run-sheet" }, "Watch it judge"),
       h("a", { class: "hlink", href: "#how" }, "How it works"),
+      h("a", { class: "hlink", href: "#practice" }, "Contest"),
       h("a", { class: "hlink", href: "#leaderboard" }, "Leaderboard")),
     h("a", { class: "hbtn", href: "#contest" }, "Open contest"));
 }
@@ -98,80 +112,112 @@ async function sceneFigure(run) {
   const ctl = h("div", { class: "ctl" }, pauseBtn, skipBtn, replay);
   fig.append(h("div", { class: "slab-wrap" }, h("span", { class: "tilt" }, "Recorded run"), h("div", { class: "slab", role: "img", "aria-label": description }, scn.root)), ctl);
   if (reducedMotion()) { scn.showAll(); replay.textContent = "Replay without animation"; pauseBtn.disabled = true; skipBtn.disabled = true; }
-  else { scn.sets[0](); const start = () => setTimeout(player.play, 900); /* after the entrance has settled */ document.readyState === "complete" ? start() : addEventListener("load", start, { once: true }); }
+  else { scn.sets[0](); whenVisible(fig, () => setTimeout(player.play, 500)); }   // the replay starts when the scene is actually on screen
   fig.player = player;
   return { fig };
 }
 
-// ---------------------------------------------------------------------------------------------------- how judging works
-function howSection(run) {
-  const a = run && run.attempts, A = run ? run.problem.label : "A";
+// ---------------------------------------------------------------------------------------------------- the sheets below the hero
+const trace = () => h("div", { class: "trace", "aria-hidden": "true" });
+const eyebrow = (t) => h("p", { class: "eyebrow" }, t);
+
+function replaySheet(fig, run) {
+  return h("section", { class: "sheet dark overlap", id: "run-sheet", "aria-labelledby": "run-h" },
+    h("div", { class: "split" },
+      h("div", { class: "split-text" },
+        eyebrow("Recorded run"),
+        h("h2", { id: "run-h" }, "One wrong line, one fix, one verdict."),
+        trace(),
+        h("p", { class: "lead" }, run ? `This is a real run on Verdict's own judge (${run.where}, ${run.captured}). The first attempt printed a + b + 1 and got ${run.attempts[0].verdict}. Removing the + 1 got ${run.attempts[1].verdict}.` : "A recording of a real run is not available."),
+        h("p", { class: "lead soft" }, "The timings and standings from this run are in the detail section below."),
+        h("a", { class: "hbtn ghost", href: "#run" }, "See the run in detail")),
+      fig));
+}
+
+function travelSheet(run) {
+  const a = run && run.attempts, b1 = run && run.board_after;
   const steps = [
-    ["Submit", "The API checks your size and cooldown, stores the code under your account and answers at once. Your code stays in the editor.", "POST /api/submissions → 202 Accepted"],
-    ["Queue", "The attempt waits in a queue. If the queue delivers the same message twice, it is judged once and scored once.", "one attempt, one verdict, one score"],
-    ["Judge", "A sandbox with no network runs your program on hidden tests with a CPU and memory limit, and compares the output.", a ? `attempt 1: ${a[0].verdict} · ${a[0].time_ms} ms · ${mb(a[0].mem_kb)} MB` : ""],
-    ["Score", "The verdict goes into a ledger, and the leaderboard is worked out from it. The first Accepted counts. Each earlier wrong try adds 20 penalty minutes.", run ? `attempt 2: ${a[1].verdict}, so ${run.contestant} has ${run.board_after.solved} solved, penalty ${run.board_after.penalty}` : ""],
+    ["Submit", "The API checks size and cooldown, stores your code and its timestamp under your account, and answers at once. The code stays in your editor.", "POST /api/submissions → 202"],
+    ["Queued", "The attempt waits with the status PENDING. If the queue delivers the same message twice, it is judged once and scored once.", "status: PENDING"],
+    ["Judging", "A sandbox with no network runs your program on hidden tests with CPU and memory limits and compares the output.", a ? `attempt 1: ${a[0].time_ms} ms · ${mb(a[0].mem_kb)} MB` : "status: RUNNING"],
+    ["Verdict", "The verdict is written with the score, and the standings are worked out from that ledger. The first Accepted counts; each earlier wrong try adds 20 penalty minutes.", b1 ? `${run.contestant}: ${b1.solved} solved, penalty ${b1.penalty}` : "status: DONE"],
   ];
-  return h("section", { class: "band how", id: "how", "aria-labelledby": "how-h" }, h("div", { class: "band-in" },
-    h("h2", { id: "how-h" }, "How judging works"),
-    h("p", { class: "how-lead" }, run ? "Follow the attempt from the recording, print(a + b + 1), through the four stages." : "Follow one attempt through the four stages."),
-    h("ol", { class: "steps" }, steps.map(([t, d, ev], i) => h("li", {}, h("span", { class: "sn", "aria-hidden": "true" }, String(i + 1)), h("h3", {}, t), h("p", {}, d), ev ? h("code", { class: "ev" }, ev) : ""))),
-    h("p", { class: "how-foot" }, "Verdicts: AC accepted, WA wrong answer, TLE time limit, MLE memory limit, RE runtime error, CE compile error."),
-    h("div", { class: "how-cta" }, h("a", { class: "hbtn", href: "#contest" }, "Open contest"), h("a", { class: "hlink quiet", href: "#leaderboard" }, "See the leaderboard"))));
+  return h("section", { class: "sheet light", id: "how", "aria-labelledby": "how-h" },
+    eyebrow("How a submission travels"), h("h2", { id: "how-h" }, "From your editor to the standings."), trace(),
+    h("ol", { class: "route" }, steps.map(([t, d, ev], i) => h("li", {}, h("span", { class: "node", "aria-hidden": "true" }, String(i + 1)), h("h3", {}, t), h("p", {}, d), h("code", { class: "ev" }, ev)))),
+    h("p", { class: "fine" }, "Verdicts: AC accepted, WA wrong answer, TLE time limit, MLE memory limit, RE runtime error, CE compile error."));
 }
 
-// ---------------------------------------------------------------------------------------------------- the white content area
-function practiceSection(run) {
-  const A = run ? run.problem.label : "A", title = run ? run.problem.title : "A + B";
-  return h("section", { class: "band", id: "practice", "aria-labelledby": "practice-h" },
-    h("div", { class: "band-in two" },
-      h("div", {},
-        h("h2", { id: "practice-h" }, "Practice contest"),
-        h("p", { class: "band-lead" }, `${state.contest.name}. Pick the problem, write Python or C++, and submit. A short cooldown separates submissions, and you can keep editing while you wait.`),
-        h("p", { class: "band-lead soft" }, "Sign in or create an account to enter. The leaderboard is public.")),
-      h("div", { class: "pcard" },
-        h("div", { class: "pcard-top" }, h("span", { class: "tag" }, A), h("h3", {}, title)),
-        h("dl", { class: "pmeta" },
-          h("div", {}, h("dt", {}, "Languages"), h("dd", {}, `${LANG_NAME.python} · ${LANG_NAME.cpp}`)),
-          h("div", {}, h("dt", {}, "Scoring"), h("dd", {}, "ICPC-style: solved, then penalty"))),
-        h("div", { class: "pcard-cta" }, h("a", { class: "hbtn", href: "#contest" }, "Open contest"), h("a", { class: "hlink quiet", href: "#leaderboard" }, "View the leaderboard")))));
+function trustSheet() {
+  const tiles = [
+    ["One verdict, one score", "A retry or a duplicate message is judged once and scored once. The score is written in the same transaction as the verdict.", "Checked locally: 200 scripted submissions with 60 duplicate messages and a killed worker, 1 verdict and 1 score each."],
+    ["Status read from records", "Every state you see (waiting, judging, verdict) is read from your submission's stored record, with its stored timestamps. Nothing is estimated.", "The page shows no queue position, because the API does not record one."],
+    ["A crash does not lose a submission", "A submission is stored before it is queued. If a judge stops mid-run, another one takes over when the lease runs out. A sweeper re-queues anything that never reached the queue.", "Checked locally, including a worker killed with kill -9. Not yet run on AWS."],
+  ];
+  return h("section", { class: "sheet dark overlap", id: "trust", "aria-labelledby": "trust-h" },
+    eyebrow("Why you can trust the scoreboard"), h("h2", { id: "trust-h" }, "Three promises, each checked."), trace(),
+    h("div", { class: "tiles" }, tiles.map(([t, d, n]) => h("article", { class: "tile" }, h("h3", {}, t), h("p", {}, d), h("p", { class: "tile-note" }, n)))));
 }
 
-function runSection(run) {
+function runSheet(run) {
   if (!run) return "";
   const A = run.problem.label, [a1, a2] = run.attempts, b0 = run.board_before, b1 = run.board_after;
   const cell = (c) => (c.solved ? `+${c.tries - 1 || ""} (${c.minute})` : `−${c.tries}`);
   const line = (a) => a.source.split("\n")[1];
   const att = (i, a) => h("tr", {}, h("td", {}, `Attempt ${i}`), h("td", { class: "vc" }, h("span", { class: `badge verdict ${a.verdict}` }, a.verdict), " ", a.verdict === "AC" ? "Accepted" : "Wrong answer"), h("td", { class: "num" }, `${a.time_ms} ms`), h("td", { class: "num" }, `${mb(a.mem_kb)} MB`), h("td", {}, h("code", {}, line(a))));
   const brow = (label, b) => h("tr", {}, h("td", {}, label), h("td", { class: "num" }, String(b.rank)), h("td", { class: "num" }, String(b.solved)), h("td", { class: "num" }, String(b.penalty)), h("td", { class: `num ${b.problems[A].solved ? "cell-ok" : "cell-bad"}` }, cell(b.problems[A])));
-  return h("section", { class: "band tint", id: "run", "aria-labelledby": "run-h" },
-    h("div", { class: "band-in" },
-      h("h2", { id: "run-h" }, "The recorded run, in detail"),
-      h("p", { class: "band-lead" }, `One real run on Verdict's own judge (${run.where}, ${run.captured}). Contestant ${run.contestant} submitted twice, with a ${run.cooldown_s} second cooldown between the attempts.`),
-      h("div", { class: "detail-grid" },
-        h("div", {}, h("h3", {}, "Attempts"), h("div", { class: "table-wrap" }, h("table", {},
-          h("thead", {}, h("tr", {}, ["Attempt", "Verdict", "Time", "Memory", "Line 2 of the code"].map((t, i) => h("th", { class: i === 2 || i === 3 ? "num" : "" }, t)))),
-          h("tbody", {}, att(1, a1), att(2, a2))))),
-        h("div", {}, h("h3", {}, "Standings after each attempt"), h("div", { class: "table-wrap" }, h("table", {},
-          h("thead", {}, h("tr", {}, h("th", {}, "After"), h("th", { class: "num" }, "Rank"), h("th", { class: "num" }, "Solved"), h("th", { class: "num" }, "Penalty (min)"), h("th", { class: "num" }, A))),
-          h("tbody", {}, brow("Attempt 1", b0), brow("Attempt 2", b1)))),
-          h("p", { class: "legend" }, `Only one contestant was in this recording, so the rank is 1 both times. Penalty is the minute of the first Accepted (${b1.problems[A].minute}) plus 20 for each earlier wrong try.`)))));
+  return h("section", { class: "sheet light", id: "run", "aria-labelledby": "run-d-h" },
+    eyebrow("The recorded run, in detail"), h("h2", { id: "run-d-h" }, "What the judge recorded."), trace(),
+    h("p", { class: "lead" }, `Contestant ${run.contestant} submitted twice, with a ${run.cooldown_s} second cooldown between the attempts.`),
+    h("div", { class: "detail-grid" },
+      h("div", {}, h("h3", {}, "Attempts"), h("div", { class: "table-wrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, ["Attempt", "Verdict", "Time", "Memory", "Line 2 of the code"].map((t, i) => h("th", { class: i === 2 || i === 3 ? "num" : "" }, t)))),
+        h("tbody", {}, att(1, a1), att(2, a2))))),
+      h("div", {}, h("h3", {}, "Standings after each attempt"), h("div", { class: "table-wrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, h("th", {}, "After"), h("th", { class: "num" }, "Rank"), h("th", { class: "num" }, "Solved"), h("th", { class: "num" }, "Penalty (min)"), h("th", { class: "num" }, A))),
+        h("tbody", {}, brow("Attempt 1", b0), brow("Attempt 2", b1)))),
+        h("p", { class: "legend" }, `Only one contestant was in this recording, so the rank is 1 both times. Penalty is the minute of the first Accepted (${b1.problems[A].minute}) plus 20 for each earlier wrong try.`))));
+}
+
+function practiceSheet(run) {
+  const A = run ? run.problem.label : "A", title = run ? run.problem.title : "A + B";
+  return h("section", { class: "sheet light", id: "practice", "aria-labelledby": "practice-h" },
+    h("div", { class: "split" },
+      h("div", { class: "split-text" }, eyebrow("Practice contest"), h("h2", { id: "practice-h" }, state.contest.name), trace(),
+        h("p", { class: "lead" }, "Pick the problem, write Python or C++, and submit. A short cooldown separates submissions, and you can keep editing while you wait."),
+        h("p", { class: "lead soft" }, "Sign in or create an account to enter. The leaderboard is public.")),
+      h("div", { class: "pcard" },
+        h("div", { class: "pcard-top" }, h("span", { class: "tag" }, A), h("h3", {}, title)),
+        h("dl", { class: "pmeta" },
+          h("div", {}, h("dt", {}, "Languages"), h("dd", {}, `${LANG_NAME.python} · ${LANG_NAME.cpp}`)),
+          h("div", {}, h("dt", {}, "Scoring"), h("dd", {}, "ICPC-style: solved, then penalty")),
+          h("div", {}, h("dt", {}, "Freeze"), h("dd", {}, `Public board freezes ${state.contest.freeze_min} minutes before the end`))),
+        h("div", { class: "pcard-cta" }, h("a", { class: "hbtn", href: "#contest" }, "Open contest"), h("a", { class: "hlink quiet", href: "#leaderboard" }, "View the leaderboard")))));
+}
+
+function homeFooter() {
+  return h("footer", { class: "sheet dark foot-sheet" },
+    h("p", { class: "foot-mark", translate: "no" }, "verdict", h("span", { class: "colon" }, ":")),
+    h("nav", { class: "foot-links", "aria-label": "Footer" }, h("a", { href: "#contest" }, "Open contest"), h("a", { href: "#leaderboard" }, "Leaderboard"), h("a", { href: "#how" }, "How it works"), h("a", { href: "#run-sheet" }, "Watch it judge")),
+    h("p", { class: "fine" }, `${state.contest.name}. Typeset in Geist (SIL Open Font License).`));
 }
 
 async function viewHome(main) {
-  document.title = "Verdict: solve a problem, climb the standings";
+  document.title = "verdict: solve a problem, climb the standings";
   let run = null; try { const r = await fetch("/demo-run.json", { credentials: "same-origin" }); if (r.ok) run = await r.json(); } catch (_) { /* no recording: the scene is simply left out */ }
   const { fig } = await sceneFigure(run);
+  const chip = contestChip(), crystalHost = h("div", { class: "crystal", "aria-hidden": "true" });
   main.append(h("div", { class: "home-wrap" },
-    h("section", { class: "hero" }, homeNav(),
-      h("h1", {}, "Solve a problem.", h("br"), "Climb the standings."),
-      h("div", { class: "hero-grid" },
-        fig,
-        h("div", { class: "hero-side" },
-          h("p", { class: "hero-sub" }, "Submit Python or C++, watch a sandboxed judge run it against hidden tests, and see the ICPC-style standings move."),
-          h("div", { class: "hero-cta" }, h("a", { class: "hbtn big", href: "#contest" }, "Open contest")),
-          h("p", { class: "hero-cap" }, h("a", { class: "hlink quiet", href: "#run" }, "See the recorded run in detail"))))),
-    practiceSection(run), runSection(run), howSection(run),
-    h("footer", { class: "hfoot" }, h("span", { translate: "no" }, "Verdict"), h("span", { class: "muted" }, state.contest.name), h("a", { class: "hlink", href: "#contest" }, "Open contest"), h("a", { class: "hlink", href: "#leaderboard" }, "Leaderboard"))));
+    h("section", { class: "sheet light hero" }, homeNav(),
+      crystalHost,
+      h("p", { class: "bigmark", "aria-hidden": "true", translate: "no" }, "verdict", h("span", { class: "colon" }, ":")),
+      h("h1", {}, "Solve a problem. ", h("br"), "Climb the standings."),
+      h("div", { class: "hero-row" },
+        h("p", { class: "hero-sub" }, "Submit Python or C++, watch a sandboxed judge run it against hidden tests, and see the ICPC-style standings move."),
+        h("div", { class: "hero-cta" },
+          h("span", { class: "chip" + (chip.live ? " live" : ""), "data-testid": "contest-chip" }, h("i", { "aria-hidden": "true" }), chip.text),
+          h("a", { class: "hbtn big", href: "#contest" }, "Open contest"), h("a", { class: "hbtn outline big", href: "#leaderboard" }, "Leaderboard")))),
+    run ? replaySheet(fig, run) : "", travelSheet(run), trustSheet(), runSheet(run), practiceSheet(run), homeFooter()));
+  const crystal = makeCrystal(crystalHost); state.timers.push({ cancel: () => crystal.stop() });
   if (fig.player) state.timers.push({ cancel: () => fig.player.stop() });
 }

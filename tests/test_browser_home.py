@@ -26,7 +26,9 @@ def page_for(b, url, reduced="no-preference", size=(1440, 900)):
     ctx = b.new_context(viewport={"width": size[0], "height": size[1]}, reduced_motion=reduced); pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "401" not in m.text else None)
-    pg.goto(url); pg.wait_for_selector(".scene"); return ctx, pg, errs
+    pg.goto(url); pg.wait_for_selector(".scene")
+    if reduced == "no-preference": pg.evaluate("document.querySelector('.scene').scrollIntoView({block: 'center'})")      # the replay starts when the scene is on screen
+    return ctx, pg, errs
 
 
 def test_recording_is_real_and_the_scene_replays_it_then_open_contest_leads_to_sign_in(stack):
@@ -35,7 +37,7 @@ def test_recording_is_real_and_the_scene_replays_it_then_open_contest_leads_to_s
     with pw.sync_playwright() as p:
         b = launch(p); ctx, pg, errs = page_for(b, stack.url + "/")
         try:
-            assert pg.inner_text("h1").replace("\n", " ") == "Solve a problem. Climb the standings."
+            assert " ".join(pg.inner_text("h1").split()) == "Solve a problem. Climb the standings."
             assert pg.is_visible("#top") is False                                          # the app header is not on the homepage
             assert pg.query_selector("#source") is None and pg.query_selector("[data-testid=login-form]") is None   # account forms live in the contest entry flow
             pg.wait_for_selector('.scene[data-step="2"]', timeout=8000)

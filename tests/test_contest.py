@@ -431,3 +431,11 @@ def test_view_is_a_whitelist_and_hides_failed_test_index_and_internals():
     assert submission_view({**meta, "verdict": "CE", "detail": "x.py:1: error"})["detail"] == "x.py:1: error"
     assert submission_view({**meta, "verdict": "IE", "detail": "tainted environment: /tmp/x"}).get("detail") is None
     assert "verdict" not in submission_view({**meta, "status": "RUNNING"})
+
+
+def test_contestant_view_carries_judged_at_only_when_done():
+    base = {"id": "s1", "problem": "A", "lang": "py", "submitted_at": 100}
+    done = submission_view({**base, "status": "DONE", "verdict": "AC", "judged_at": 103})
+    assert done["judged_at"] == 103 and done["submitted_at"] == 100
+    assert "judged_at" not in submission_view({**base, "status": "RUNNING", "judged_at": 103})      # a record that is not DONE shows no completion time
+    assert "judged_at" not in submission_view({**base, "status": "DONE", "verdict": "AC"})         # and nothing is invented when the record has none
