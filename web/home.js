@@ -99,17 +99,45 @@ const PHOTOS = {
   summit: { who: "Simon Infanger", url: "https://unsplash.com/photos/C8JCb3rYZiQ", w: 2000, h: 811 },
   peak: { who: "Pascal Debrunner", url: "https://unsplash.com/photos/xsbLx28ewOw", w: 1400, h: 933 },
 };
-function photo(k) {              // a full-bleed <picture> (WebP with a JPG fallback); the hero one is the largest paint, so it loads first
-  const P = PHOTOS[k], eager = k === "hero", mob = eager ? [h("source", { media: "(max-width: 700px)", srcset: "/img/hero-m.webp", type: "image/webp" }), h("source", { media: "(max-width: 700px)", srcset: "/img/hero-m.jpg" })] : [];
+// ------------------------------------------------------------------------------------------------ time-of-day look of the hero (the visitor's own clock; ?time=morning|midday|night pins one for previews)
+const LOOKS = ["morning", "midday", "night"];
+const lookAt = (d) => { const m = d.getHours() * 60 + d.getMinutes(); return m >= 300 && m < 660 ? "morning" : m >= 660 && m < 1110 ? "midday" : "night"; };   // 05:00-11:00, 11:00-18:30, else night
+const pinnedLook = () => { const q = new URLSearchParams(location.search).get("time"); return LOOKS.includes(q) ? q : null; };
+const currentLook = () => pinnedLook() || lookAt(new Date());
+const msToNextLook = () => { const d = new Date(), m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60, edges = [300, 660, 1110], next = edges.find((e) => e > m) ?? edges[0] + 1440; return Math.max(1000, Math.round((next - m) * 60000)); };
+function heroPicture(look) {     // night is the original photo and keeps its own files; the other looks use their own, so a visit downloads one hero image only
+  const night = look === "night", base = night ? "hero" : `hero-${look}`, mob = night ? "hero-m" : `${base}-m`;
+  const img = h("img", { src: `/img/${base}.jpg`, alt: "", width: night ? "2400" : "1344", height: night ? "1600" : "896", decoding: "async" });
+  img.setAttribute("fetchpriority", "high");
+  return h("picture", { class: "hero-photo", "data-look": look, "aria-hidden": "true" },
+    h("source", { media: "(max-width: 700px)", srcset: `/img/${mob}.webp`, type: "image/webp" }), h("source", { media: "(max-width: 700px)", srcset: `/img/${mob}.jpg` }),
+    h("source", { srcset: `/img/${base}.webp`, type: "image/webp" }), img);
+}
+function startLookClock(hero) {  // swaps the hero photo when the clock crosses a boundary while the page is open: cross-fade over 1.2 s, instant with reduced motion
+  if (!hero || pinnedLook()) return;
+  const apply = () => {
+    const next = lookAt(new Date()); if (next === hero.dataset.look) return;
+    const prev = hero.dataset.look, old = hero.querySelector(".hero-photo"), pic = heroPicture(next), img = pic.querySelector("img");
+    hero.dataset.look = next; pic.classList.add("xf"); old.after(pic);       // hidden until its own image has loaded
+    const go = () => { if (reducedMotion()) { old.remove(); pic.classList.remove("xf"); return; }
+      void pic.offsetWidth; pic.classList.add("in"); setTimeout(() => { old.remove(); pic.classList.remove("xf", "in"); }, 1300); };
+    if (img.complete && img.naturalWidth) go(); else { img.addEventListener("load", go, { once: true }); img.addEventListener("error", () => { pic.remove(); hero.dataset.look = prev; }, { once: true }); }
+  };
+  const tick = () => { apply(); setTimeout(tick, msToNextLook()); };
+  setTimeout(tick, msToNextLook()); document.addEventListener("visibilitychange", () => { if (!document.hidden) apply(); });
+}
+function photo(k) {              // a full-bleed <picture> (WebP with a JPG fallback); lazy except the hero, which is built by heroPicture()
+  const P = PHOTOS[k];
   const img = h("img", { src: `/img/${k}.jpg`, alt: "", width: String(P.w), height: String(P.h), decoding: "async" });
-  if (eager) img.setAttribute("fetchpriority", "high"); else img.setAttribute("loading", "lazy");
-  return h("picture", { class: eager ? "hero-photo" : `bgp ${k}`, "aria-hidden": "true" }, ...mob, h("source", { srcset: `/img/${k}.webp`, type: "image/webp" }), img);
+  img.setAttribute("loading", "lazy");
+  return h("picture", { class: `bgp ${k}`, "aria-hidden": "true" }, h("source", { srcset: `/img/${k}.webp`, type: "image/webp" }), img);
 }
 
 // ------------------------------------------------------------------------------------------------ the scenes
 function heroScene(chip, crystalHost) {
-  return h("section", { class: "scene hero", id: "top", "aria-label": "Verdict" },
-    photo("hero"),
+  const look = currentLook();
+  return h("section", { class: "scene hero", id: "top", "aria-label": "Verdict", "data-look": look },
+    heroPicture(look),
     h("div", { class: "stage" },
       homeNav(), crystalHost,
       h("p", { class: "hero-chip" }, h("span", { class: "chip" + (chip.live ? " live" : ""), "data-testid": "contest-chip" }, h("i", { "aria-hidden": "true" }), chip.text)),
@@ -241,6 +269,7 @@ async function viewHome(main) {
       box.style.setProperty("--l", `${c.offsetLeft - 8}px`); box.style.setProperty("--t", `${c.offsetTop - 8}px`); box.style.setProperty("--w", `${c.offsetWidth + 16}px`); box.style.setProperty("--h", `${c.offsetHeight + 16}px`);
     },
   };
+  startLookClock(film.querySelector(".hero"));
   const eng = engine(film, scenes);
 
   const loadBoard = async () => {

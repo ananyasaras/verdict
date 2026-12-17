@@ -231,3 +231,16 @@ h1, h2, h3, button:not(.linklike):not(.note), a.hbtn { font-family:"Bricolage VF
 }
 /* a button label never wraps while its letters swell: the button keeps its size and the label spills evenly into the side padding */
 button .pxc, a.hbtn .pxc { white-space:nowrap; }
+
+/* time-of-day looks. Night is the original rules above, untouched (violet duotone + indigo overlay). Morning and midday show their photo as-is,
+   with only a neutral dark gradient on the left and bottom so the headline, sentence and button keep AA contrast. */
+.hero-photo[data-look=morning] img, .hero-photo[data-look=midday] img { filter:none; }
+.hero-photo[data-look=morning]::after { background:linear-gradient(90deg, rgba(8,8,10,.8) 0%, rgba(8,8,10,.74) 22%, rgba(8,8,10,.6) 50%, rgba(8,8,10,.22) 76%, rgba(8,8,10,0) 100%), linear-gradient(0deg, rgba(8,8,10,.85) 0%, rgba(8,8,10,0) 36%); }
+.hero-photo[data-look=midday]::after { background:linear-gradient(90deg, rgba(8,8,10,.86) 0%, rgba(8,8,10,.8) 22%, rgba(8,8,10,.74) 50%, rgba(8,8,10,.28) 76%, rgba(8,8,10,0) 100%), linear-gradient(0deg, rgba(8,8,10,.85) 0%, rgba(8,8,10,0) 36%); }
+.hero-photo.xf { opacity:0; pointer-events:none; } .hero-photo.xf.in { opacity:1; transition:opacity 1.2s ease; }
+.hero-photo.xf img { animation:none !important; }
+/* the wireframe polyhedron on the hero: violet at night (default), amber in the morning, light blue at midday */
+.hero[data-look=morning] .crystal:not(.crystal-judge) .cl { stroke:#f0a64a; } .hero[data-look=morning] .crystal:not(.crystal-judge) .cd { fill:#ffd08a; } .hero[data-look=morning] .crystal:not(.crystal-judge) .cf { fill:#f0a64a; }
+.hero[data-look=midday] .crystal:not(.crystal-judge) .cl { stroke:#bfe0ff; } .hero[data-look=midday] .crystal:not(.crystal-judge) .cd { fill:#e4f2ff; } .hero[data-look=midday] .crystal:not(.crystal-judge) .cf { fill:#bfe0ff; }
+.hero[data-look=morning] .crystal:not(.crystal-judge), .hero[data-look=midday] .crystal:not(.crystal-judge) { filter:drop-shadow(0 0 6px rgba(8,8,10,.4)); }
+@media (prefers-reduced-motion: reduce) { .hero-photo.xf.in { transition:none; } }
