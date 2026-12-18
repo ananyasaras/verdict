@@ -73,4 +73,4 @@ Photographs from Unsplash, used under the Unsplash License: [Sirisvisual](https:
 
 ## Licence
 
-Not chosen yet. Until one is added, all rights are reserved.
+The code is released under the [MIT License](LICENSE). The photographs and fonts listed under Credits keep their own licences.
